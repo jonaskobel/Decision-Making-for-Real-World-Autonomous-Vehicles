@@ -19,8 +19,8 @@ CREATE LOCAL REPOSITORY
 - git commit -m "message" status - 
 
 WORK ON LOCAL REPOSITORY:
-- remove files from git from commit: git rm --cached filename (then delete file from disk)
-- remove files from commit & delete from disk: git rm --filename
+- remove files from git from commit: git rm --cached -- filename (then delete file from disk)
+- remove files from commit & delete from disk: git rm -- filename
 
 - remove last commit: git reset --mixed HEAD~1 (then delete file from disk)
 - remove just one file from last commit: git checkout HEAD^ -- dateiname
