@@ -42,3 +42,20 @@ REMOVE FILES:
 - git commit -m "message"
 - git push
 
+
+GIT BRANCHES:
+- show branches: git branch
+- create a new branch: git branch feature/test
+- change branch: git switch feauture/test | (git checkout feauture/test)
+- push branch to github: git push --set-upstream origin feature/test
+- info: behind | ahead -> behind: wie viele commits sind in der main branch daazugekommen, ahead: wie viele commits sind wir vor der main branch seit dem Zeigpunkt
+main: 
+- branches zeigen immer auf einen commit 
+- der head zeigt immer auf den zuletzt gepushten stand auf github (wird gepusht bewegt sich der head einen commit weiter)
+- rename branch: git brand -m  feauture/test1 (von git brand -m  feauture/test) m steht für move 
+- delete branch: git branch -d feature/test1
+- merge branches: git merge feauture/branch 
+
+
+HELPERS:
+- git status 
