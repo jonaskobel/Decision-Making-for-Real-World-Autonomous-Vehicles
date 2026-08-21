@@ -53,7 +53,8 @@ main:
 - branches zeigen immer auf einen commit 
 - der head zeigt immer auf den zuletzt gepushten stand auf github (wird gepusht bewegt sich der head einen commit weiter)
 - rename branch: git brand -m  feauture/test1 (von git brand -m  feauture/test) m steht für move 
-- delete branch: git branch -d feature/test1
+- delete branch: git branch -d feature/test1 (local)
+- delete brach from github: git push origin --delete feauture/test
 - merge branches: git merge feauture/branch 
 
 
