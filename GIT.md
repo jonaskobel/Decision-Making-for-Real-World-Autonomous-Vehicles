@@ -15,7 +15,7 @@ GIT SETUP:
 CREATE LOCAL REPOSITORY
 - git init : create a repository in local folder
 - Create files : status U (untracked)
-- git add . or git add "file name" : status A (added) or M (modified)
+- git add . or git add "file name" : status A (added) or M (modified) OR just do + in source control
 - git commit -m "message" status - 
 
 WORK ON LOCAL REPOSITORY:
@@ -36,3 +36,9 @@ BRANCHES:
 GITHUB:
 - git remote add orgin "HTTPS from github" : To connect to repo on github
 - git push -u origin main : to push files to the main branch on github
+
+REMOVE FILES:
+- git rm -cached -- filename
+- git commit -m "message"
+- git push
+
