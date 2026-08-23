@@ -18,10 +18,32 @@ class Processing:
         iterator_factory: Callable[[], Iterator[Any]],
     ):
         self._iterator_factory = iterator_factory
+        self._first_timestamp_ns: Optional[int] = None
         self._last_timestamp_ns: Optional[int] = None
 
     def __iter__(self) -> Iterator[Any]:
         return self._iterator_factory()
+
+    @staticmethod
+    def _timestamp_ns(message: Any) -> int:
+        """Zeitstempel verschiedener ROS-Nachrichten auslesen."""
+
+        header = getattr(message, "header", None)
+
+        if header is not None and hasattr(header, "stamp"):
+            stamp = header.stamp
+        elif hasattr(message, "stamp"):
+            stamp = message.stamp
+        else:
+            raise AttributeError(
+                f"{type(message).__name__} besitzt weder "
+                "'header.stamp' noch 'stamp'."
+            )
+
+        return (
+            int(stamp.sec) * 1_000_000_000
+            + int(stamp.nanosec)
+        )
 
     def extract(
         self,
@@ -37,17 +59,16 @@ class Processing:
 
         for message in self:
 
-            stamp = message.header.stamp
-            timestamp_ns = (
-                stamp.sec * 1_000_000_000
-                + stamp.nanosec
-            )
+            timestamp_ns = self._timestamp_ns(message)
 
             if start_ns is not None and timestamp_ns < start_ns:
                 continue
 
             if end_ns is not None and timestamp_ns > end_ns:
                 continue
+
+            if yielded == 0: 
+                self._first_timestamp_ns = timestamp_ns
 
             yielded += 1
 
@@ -152,7 +173,24 @@ class Processing:
             value: Any,
             prefix: str = "",
         ) -> dict[str, Any]:
-            """ROS-Nachrichten rekursiv in flache Spalten umwandeln."""
+            """ROS-Nachrichten, Arrays und Listen rekursiv auflösen."""
+
+            if isinstance(value, (list, tuple)):
+                result: dict[str, Any] = {}
+
+                if not value:
+                    return {prefix: []}
+
+                for index, item in enumerate(value):
+                    result.update(
+                        flatten_message(
+                            item,
+                            prefix=f"{prefix}[{index}]",
+                        )
+                    )
+
+                return result
+
             slots = getattr(value, "__slots__", None)
 
             if not slots:
@@ -194,16 +232,7 @@ class Processing:
             start_ns=start_ns,
             end_ns=end_ns,
         ):
-            try:
-                stamp = message.header.stamp
-                timestamp_ns = (
-                    int(stamp.sec) * 1_000_000_000
-                    + int(stamp.nanosec)
-                )
-            except AttributeError as error:
-                raise AttributeError(
-                    "Die Nachricht besitzt keinen header.stamp."
-                ) from error
+            timestamp_ns = self._timestamp_ns(message)
 
             if t0_ns is None:
                 t0_ns = timestamp_ns
@@ -241,7 +270,21 @@ class Processing:
             return pd.DataFrame(columns=columns)
 
         return dataframe
-    
+
+
+    def extract_first_timestamp(self, readable=False) -> Optional[int]:
+
+        if not readable: 
+            return self._first_timestamp_ns
+        else: 
+            return pd.Timestamp(
+                self._first_timestamp_ns,
+                unit="ns",
+                tz="UTC",
+            ).isoformat(
+                sep=" ",
+                timespec="nanoseconds",
+            )
 
     def extract_last_timestamp(self, readable=False) -> Optional[int]:
 
