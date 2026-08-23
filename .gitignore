@@ -1,21 +1,39 @@
 # macOS
 .DS_Store
+.AppleDouble
+.LSOverride
 
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.Python
+
+# Virtuelle Umgebungen
 .venv/
 venv/
+env/
+ENV/
 
 # Jupyter Notebook
 .ipynb_checkpoints/
-
-# Environment variables
+ 
+# Umgebungsvariablen
 .env
+.env.*
+!.env.example
 
 # IDEs
 .vscode/
 .idea/
+# Temporäre Dateien und Caches
 
-# Folders
-#/experiments
+dump/
+cache/
+*.tmp
+*.temp

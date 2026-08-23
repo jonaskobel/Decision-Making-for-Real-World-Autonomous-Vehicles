@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 from mcap.reader import make_reader
 from mcap_ros2.decoder import DecoderFactory
+import pandas as pd
 
 
 class Processing:
@@ -17,6 +18,7 @@ class Processing:
         iterator_factory: Callable[[], Iterator[Any]],
     ):
         self._iterator_factory = iterator_factory
+        self._last_timestamp_ns: Optional[int] = None
 
     def __iter__(self) -> Iterator[Any]:
         return self._iterator_factory()
@@ -31,30 +33,33 @@ class Processing:
 
         getter = attrgetter(*attributes) if attributes else None
         yielded = 0
+        self._last_timestamp_ns = None
 
         for message in self:
-            if start_ns is not None or end_ns is not None:
-                stamp = message.header.stamp
-                timestamp_ns = (
-                    stamp.sec * 1_000_000_000
-                    + stamp.nanosec
-                )
 
-                if start_ns is not None and timestamp_ns < start_ns:
-                    continue
+            stamp = message.header.stamp
+            timestamp_ns = (
+                stamp.sec * 1_000_000_000
+                + stamp.nanosec
+            )
 
-                if end_ns is not None and timestamp_ns > end_ns:
-                    continue
+            if start_ns is not None and timestamp_ns < start_ns:
+                continue
 
-            if cnt is not None and yielded >= cnt:
-                break
+            if end_ns is not None and timestamp_ns > end_ns:
+                continue
 
             yielded += 1
+
+            self._last_timestamp_ns = timestamp_ns
 
             if getter is None:
                 yield message
             else:
                 yield getter(message)
+
+            if cnt is not None and yielded >= cnt:
+                break
 
     def generate_video(
         self,
@@ -134,3 +139,121 @@ class Processing:
         )
         
         return image
+
+    def to_pd(
+        self,
+        attributes: Optional[tuple[str, ...]] = None,
+        cnt: Optional[int] = None,
+        start_ns: Optional[int] = None,
+        end_ns: Optional[int] = None,
+    ) -> pd.DataFrame:
+
+        def flatten_message(
+            value: Any,
+            prefix: str = "",
+        ) -> dict[str, Any]:
+            """ROS-Nachrichten rekursiv in flache Spalten umwandeln."""
+            slots = getattr(value, "__slots__", None)
+
+            if not slots:
+                return {prefix: value}
+
+            result: dict[str, Any] = {}
+
+            for field in slots:
+                field_value = getattr(value, field)
+                field_name = (
+                    f"{prefix}.{field}"
+                    if prefix
+                    else field
+                )
+
+                result.update(
+                    flatten_message(
+                        field_value,
+                        prefix=field_name,
+                    )
+                )
+
+            return result
+
+        getters = (
+            {
+                attribute: attrgetter(attribute)
+                for attribute in attributes
+            }
+            if attributes is not None
+            else None
+        )
+
+        rows: list[dict[str, Any]] = []
+        t0_ns: Optional[int] = None
+
+        for message in self.extract(
+            cnt=cnt,
+            start_ns=start_ns,
+            end_ns=end_ns,
+        ):
+            try:
+                stamp = message.header.stamp
+                timestamp_ns = (
+                    int(stamp.sec) * 1_000_000_000
+                    + int(stamp.nanosec)
+                )
+            except AttributeError as error:
+                raise AttributeError(
+                    "Die Nachricht besitzt keinen header.stamp."
+                ) from error
+
+            if t0_ns is None:
+                t0_ns = timestamp_ns
+
+            row: dict[str, Any] = {
+                "time_ns": timestamp_ns,
+                "t_s": (timestamp_ns - t0_ns) / 1e9,
+            }
+
+            if getters is None:
+                # Alle Felder rekursiv übernehmen
+                row.update(flatten_message(message))
+            else:
+                # Nur ausgewählte Felder übernehmen
+                for name, getter in getters.items():
+                    try:
+                        row[name] = getter(message)
+                    except AttributeError as error:
+                        available = getattr(message, "__slots__", ())
+                        raise AttributeError(
+                            f"Das Feld {name!r} existiert nicht. "
+                            f"Vorhandene Felder: {available}"
+                        ) from error
+
+            rows.append(row)
+
+        dataframe = pd.DataFrame.from_records(rows)
+
+        if dataframe.empty:
+            columns = [
+                "time_ns",
+                "t_s",
+                *(attributes or ()),
+            ]
+            return pd.DataFrame(columns=columns)
+
+        return dataframe
+    
+
+    def extract_last_timestamp(self, readable=False) -> Optional[int]:
+
+        if not readable: 
+            return self._last_timestamp_ns
+        else: 
+            return pd.Timestamp(
+                self._last_timestamp_ns,
+                unit="ns",
+                tz="UTC",
+            ).isoformat(
+                sep=" ",
+                timespec="nanoseconds",
+            )
+

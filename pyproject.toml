@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataloader"
+version = "0.1.0"
+description = "decision making modul for an autonomous driving vehicle stack"
+requires-python = ">=3.10"
+dependencies = [
+    "mcap",
+    "mcap-ros2-support",
+    "numpy",
+    "opencv-python",
+    "Pillow",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
