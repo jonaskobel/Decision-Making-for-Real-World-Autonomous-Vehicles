@@ -35,5 +35,6 @@ ENV/
 
 dump/
 cache/
+log/
 *.tmp
 *.temp
