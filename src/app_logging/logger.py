@@ -1,7 +1,7 @@
 import logging 
 from pathlib import Path
 
-class Log:
+class Logger:
     def __init__(
         self,
         name: str,

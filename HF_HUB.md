@@ -23,3 +23,9 @@ MODEL AND HF CACHE: (cach liegt unter: ~/.cache/huggingface/hub)
 
 - Xet-Cache prüfen:     du -sh "$HOME/.cache/huggingface/xet" 2>/dev/null
                         rm -rf "$HOME/.cache/huggingface/xet"
+
+
+HF_HUB_DOWNLOAD_TIMEOUT=300 \
+HF_HUB_ETAG_TIMEOUT=60 \
+HF_XET_NUM_CONCURRENT_RANGE_GETS=4 \
+hf download mlx-community/gemma-4-12B-it-4bit --max-workers 1
