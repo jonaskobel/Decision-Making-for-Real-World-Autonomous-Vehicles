@@ -12,6 +12,17 @@ from mcap_ros2.decoder import DecoderFactory
 import pandas as pd
 
 
+class FeatureProcessing:
+    def __init__(self, iterator_factory):
+        self._iterator_factory = iterator_factory
+
+    def __iter__(self):
+        return self._iterator_factory()
+
+    def to_pd(self):
+        return pd.DataFrame.from_records(self)
+
+
 class Processing:
     def __init__(
         self,
@@ -44,6 +55,37 @@ class Processing:
             int(stamp.sec) * 1_000_000_000
             + int(stamp.nanosec)
         )
+
+    def feature_extraction(self, features):
+        def iterator_factory():
+            processor = features() if isinstance(features, type) else features
+
+            process = (
+                processor.process
+                if hasattr(processor, "process")
+                else processor
+            )
+
+            for message in self:
+                result = process(message)
+
+                if result is not None:
+                    yield result
+
+        return FeatureProcessing(iterator_factory)
+
+    def feature_aggregation(self, features):
+        processor = (
+            features()
+            if isinstance(features, type)
+            else features
+        )
+
+        for message in self:
+            processor.process(message)
+
+        return processor.finalize()
+
 
     def extract(
         self,
