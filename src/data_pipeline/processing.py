@@ -20,7 +20,7 @@ class FeatureProcessing:
         return self._iterator_factory()
 
     def to_pd(self):
-        return pd.DataFrame.from_records(self)
+        return pd.DataFrame.from_records(list(self))
 
 
 class Processing:
