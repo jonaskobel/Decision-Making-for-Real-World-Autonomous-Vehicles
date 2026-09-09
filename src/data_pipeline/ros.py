@@ -1,55 +1,52 @@
-
-from contextlib import contextmanager
-from typing import Optional
-
+from data_pipeline.processing import Processing
 from mcap.reader import make_reader
 from mcap_ros2.decoder import DecoderFactory
-from data_pipeline.processing import Processing
-            
-            
+
 
 class ROS2:
-    def __init__(self, path: str, topic: str):
+    def __init__(self, path, topic):
         self.path = path
         self.topic = topic
 
-    @contextmanager
-    def open_reader(self):
-        with open(self.path, "rb") as stream:
-            reader = make_reader(
-                stream,
-                decoder_factories=[DecoderFactory()],
-            )
-            yield reader
-
     def messages(
         self,
-        start_ns: Optional[int] = None,
-        end_ns: Optional[int] = None,
-        cnt: Optional[int] = None,
-    ) -> Processing:
+        *,
+        start_ns=None,
+        end_ns=None,
+        require_index=True,
+    ):
+        if (
+            start_ns is not None
+            and end_ns is not None
+            and end_ns < start_ns
+        ):
+            raise ValueError("Das Ende liegt vor dem Start.")
 
         def iterator_factory():
-            reader_kwargs = {
-                "topics": [self.topic],
-            }
+            if start_ns is not None and start_ns == end_ns:
+                return
 
-            if start_ns is not None:
-                reader_kwargs["start_time"] = start_ns
+            with open(self.path, "rb") as stream:
+                reader = make_reader(
+                    stream,
+                    decoder_factories=[DecoderFactory()],
+                )
 
-            if end_ns is not None:
-                reader_kwargs["end_time"] = end_ns
+                if require_index:
+                    summary = reader.get_summary()
 
-            yielded = 0
+                    if summary is None or not summary.chunk_indexes:
+                        raise ValueError(
+                            "Die MCAP-Datei besitzt keine Chunk-Indizes. "
+                            "require_index=False erlaubt lineares Lesen."
+                        )
 
-            with self.open_reader() as reader:
                 for _, _, _, message in reader.iter_decoded_messages(
-                    **reader_kwargs
+                    topics=[self.topic],
+                    start_time=start_ns,
+                    end_time=end_ns,
+                    log_time_order=True,
                 ):
-                    if cnt is not None and yielded >= cnt:
-                        break
-
-                    yielded += 1
                     yield message
 
         return Processing(iterator_factory)
