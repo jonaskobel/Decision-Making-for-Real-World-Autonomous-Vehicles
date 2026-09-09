@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 from mcap.reader import make_reader
 from mcap_ros2.decoder import DecoderFactory
+from utils.helpers import RosMessageUtils
 import pandas as pd
 
 
@@ -31,30 +32,11 @@ class Processing:
         self._iterator_factory = iterator_factory
         self._first_timestamp_ns: Optional[int] = None
         self._last_timestamp_ns: Optional[int] = None
+        self._ros_massage_utils = RosMessageUtils()
 
     def __iter__(self) -> Iterator[Any]:
         return self._iterator_factory()
 
-    @staticmethod
-    def _timestamp_ns(message: Any) -> int:
-        """Zeitstempel verschiedener ROS-Nachrichten auslesen."""
-
-        header = getattr(message, "header", None)
-
-        if header is not None and hasattr(header, "stamp"):
-            stamp = header.stamp
-        elif hasattr(message, "stamp"):
-            stamp = message.stamp
-        else:
-            raise AttributeError(
-                f"{type(message).__name__} besitzt weder "
-                "'header.stamp' noch 'stamp'."
-            )
-
-        return (
-            int(stamp.sec) * 1_000_000_000
-            + int(stamp.nanosec)
-        )
 
     def feature_extraction(self, features):
         def iterator_factory():
@@ -101,7 +83,7 @@ class Processing:
 
         for message in self:
 
-            timestamp_ns = self._timestamp_ns(message)
+            timestamp_ns = self._ros_massage_utils.timestamp_ns(message)
 
             if start_ns is not None and timestamp_ns < start_ns:
                 continue
@@ -274,7 +256,7 @@ class Processing:
             start_ns=start_ns,
             end_ns=end_ns,
         ):
-            timestamp_ns = self._timestamp_ns(message)
+            timestamp_ns = self._ros_massage_utils.timestamp_ns(message)
 
             if t0_ns is None:
                 t0_ns = timestamp_ns
