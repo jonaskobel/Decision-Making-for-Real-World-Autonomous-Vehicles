@@ -15,12 +15,6 @@ class ROS2:
         end_ns=None,
         require_index=True,
     ):
-        if (
-            start_ns is not None
-            and end_ns is not None
-            and end_ns < start_ns
-        ):
-            raise ValueError("Das Ende liegt vor dem Start.")
 
         def iterator_factory():
             if start_ns is not None and start_ns == end_ns:
@@ -37,8 +31,8 @@ class ROS2:
 
                     if summary is None or not summary.chunk_indexes:
                         raise ValueError(
-                            "Die MCAP-Datei besitzt keine Chunk-Indizes. "
-                            "require_index=False erlaubt lineares Lesen."
+                            "The MCAP-Datei has no Chunk-Indizes. "
+                            "require_index=False enables linear reading."
                         )
 
                 for _, _, _, message in reader.iter_decoded_messages(
@@ -50,3 +44,5 @@ class ROS2:
                     yield message
 
         return Processing(iterator_factory)
+
+
