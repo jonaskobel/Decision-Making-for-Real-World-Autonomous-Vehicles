@@ -3,6 +3,7 @@
 .AppleDouble
 .LSOverride
 
+
 # Python
 __pycache__/
 *.py[cod]
@@ -32,6 +33,7 @@ ENV/
 .vscode/
 .idea/
 # Temporäre Dateien und Caches
+playground/
 
 dump/
 cache/
