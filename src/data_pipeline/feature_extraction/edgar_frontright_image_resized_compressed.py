@@ -1,27 +1,17 @@
-"""Features from /edgar/sensor/camera/basler/frontright/image_resized_compressed.
-
-Message schema: sensor_msgs/msg/CompressedImage, as recorded by EDGAR.
-One instance collects one window; finalize() returns an immutable result.
-"""
-
+"""Camera features and optional RGB pictures/MP4 for /edgar/sensor/camera/basler/frontright/image_resized_compressed."""
 from dataclasses import dataclass
-from ._sensor_features import extract_compressed_image
-from .extractor import TopicFeatureExtractor, TopicFeatures
+
+from ._camera import CameraFeatureExtractor, CameraFeatures
 
 
 @dataclass(frozen=True, slots=True, eq=False)
-class EdgarFrontrightImageResizedCompressedFeatures(TopicFeatures):
-    """Sample-aligned features for /edgar/sensor/camera/basler/frontright/image_resized_compressed."""
+class EdgarFrontrightImageResizedCompressedFeatures(CameraFeatures):
+    """Sample-aligned metadata and requested media for this camera topic."""
 
 
-class EdgarFrontrightImageResizedCompressed(TopicFeatureExtractor):
-    """Extract selected summaries and structured evidence from this topic."""
+class EdgarFrontrightImageResizedCompressed(CameraFeatureExtractor):
+    """Extract metadata, last N RGB pictures, and/or a direct H.264 MP4."""
 
     TOPIC = "/edgar/sensor/camera/basler/frontright/image_resized_compressed"
-    MESSAGE_TYPE = "sensor_msgs/msg/CompressedImage"
     RESULT_TYPE = EdgarFrontrightImageResizedCompressedFeatures
-    NUMERIC_FIELDS = frozenset(("payload_byte_count",))
-    RECORD_FIELDS = frozenset(("format",))
-
-    def _extract_row(self, message):
-        return extract_compressed_image(message)
+    VIDEO_NAME = "frontright"
