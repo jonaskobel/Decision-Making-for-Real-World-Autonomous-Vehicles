@@ -40,8 +40,12 @@ CAMERA_TOPICS = [
 PATH = Path(
     "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_6_cut.mcap"
 )
-# Enable only when a debug video is needed; RGB extraction is the fast default.
-DEBUG_VIDEO = True
+
+DUMP_PATH = Path(
+    "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Semesterarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/dump"
+)
+
+DEBUG_VIDEO = False
 
 
 ros2 = ROS2()
@@ -51,15 +55,12 @@ timeframe = TimeFrame(
     end_ns="2026-06-17 07:47:42.250000279+00:00",
 )
 
+EXTRACTORS["/edgar/sensor/camera/basler/frontcenter/image_resized_compressed"]
 
-# EXTRACTORS selects the matching concrete class for each camera topic.
-# Alternatives: cls() for metadata only, cls(last_n_picture=5) for RGB pictures.
-# A single bag pass processes the complete selected window for all cameras.
-# Recording times are supplied automatically; repeated camera stamps are safe.
 with ExitStack() as stack:
     processors = {
         topic: stack.enter_context(
-            EXTRACTORS[topic](last_n_picture=5, video=DEBUG_VIDEO)
+            EXTRACTORS[topic](last_n_picture=5, video=DEBUG_VIDEO, video_path=DUMP_PATH)
         )
         for topic in CAMERA_TOPICS
     }

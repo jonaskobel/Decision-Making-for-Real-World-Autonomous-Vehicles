@@ -1,11 +1,11 @@
 """Shared compressed-camera extraction with optional RGB tails and direct MP4."""
+
 from collections import deque
 from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from io import BytesIO
 from numbers import Integral
 from pathlib import Path
-from tempfile import mkdtemp
 
 import numpy as np
 from numpy.typing import NDArray
@@ -16,14 +16,10 @@ from .extractor import TopicFeatureExtractor, TopicFeatures
 
 @dataclass(frozen=True, slots=True, eq=False)
 class CameraFeatures(TopicFeatures):
-    """Metadata for all samples and optional media for the processed window."""
+    """Metadata and RGB pictures; debug video is only written to disk."""
 
     pictures: tuple[NDArray[np.uint8], ...] = field(default=(), repr=False)
     picture_timestamps_ns: tuple[int, ...] = ()
-    video: Path | None = None
-    video_encoder: str | None = None
-    video_timestamp_source: str | None = None
-    video_start_time_ns: int | None = None
 
 
 class CameraFeatureExtractor(TopicFeatureExtractor):
@@ -42,9 +38,10 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
     The last frame lasts one previous interval, or 50 ms for a single frame.
     Odd dimensions are padded on the right/bottom for yuv420p video only.
 
-    Debug videos default to a unique temporary directory. result.video returns
-    the full path. Optionally, video_path accepts a full .mp4 filename. Files are
-    never overwritten. An empty window produces no file and video remains None.
+    With video=True, video_path is the required OUTPUT DIRECTORY. The filename
+    is name + '.mp4', or the camera-specific VIDEO_NAME + '.mp4' by default.
+    Debug video and its metadata are not included in the returned features.
+    Files are never overwritten. An empty window produces no video file.
     get_values() finalizes media-enabled instances; use a new one per window.
     Use a context manager to release resources if the bag reader itself fails.
     """
@@ -56,30 +53,43 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
     VIDEO_NAME = "camera"
     _VIDEO_ENCODERS = ("libx264", "libopenh264", "h264_videotoolbox", "mpeg4")
 
-    def __init__(self, *, last_n_picture=0, video=False, video_path=None):
+    def __init__(self, *, last_n_picture=0, video=False, video_path=None, name=None):
         if isinstance(last_n_picture, bool) or not isinstance(last_n_picture, Integral):
             raise TypeError("last_n_picture must be a nonnegative integer.")
         if last_n_picture < 0:
             raise ValueError("last_n_picture must be nonnegative.")
         if not isinstance(video, bool):
             raise TypeError("video must be bool.")
-        if video_path is not None and not video:
-            raise ValueError("video_path requires video=True.")
-        path = Path(video_path).expanduser().resolve() if video_path is not None else None
-        if path is not None and path.suffix.lower() != ".mp4":
-            raise ValueError("The video output must use a .mp4 extension.")
+        path = None
+        if video:
+            if video_path is None:
+                raise ValueError(
+                    "video=True requires video_path: the output directory."
+                )
+            filename = self.VIDEO_NAME if name is None else name
+            if (
+                not isinstance(filename, str)
+                or not filename.strip()
+                or filename in (".", "..")
+                or Path(filename).name != filename
+            ):
+                raise ValueError("name must be a filename, not a path.")
+            if not filename.lower().endswith(".mp4"):
+                filename += ".mp4"
+            path = Path(video_path).expanduser().resolve() / filename
 
         super().__init__()
         self._tail = deque(maxlen=int(last_n_picture))
         self._video_enabled = video
-        self._requested_path = path
-        self._video_path = None
+        self._video_path = path
         self._av = None
         if video:
             try:
                 import av
             except ImportError as exc:
-                raise ImportError('MP4 export requires PyAV: pip install -e ".[video]"') from exc
+                raise ImportError(
+                    'MP4 export requires PyAV: pip install -e ".[video]"'
+                ) from exc
             self._av = av
         self._video_encoder = None
         self._video_time_base = Fraction(1, 1_000_000)
@@ -106,13 +116,21 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
             stamp = self._timestamps_ns[-1]
             if self._video_enabled:
                 video_stamp = stamp if timestamp_ns is None else timestamp_ns
-                source = self._timestamp_sources[-1] if timestamp_ns is None else "log_time"
-                if isinstance(video_stamp, bool) or not isinstance(video_stamp, Integral):
-                    raise TypeError("Video timestamp must be an integer in nanoseconds.")
+                source = (
+                    self._timestamp_sources[-1] if timestamp_ns is None else "log_time"
+                )
+                if isinstance(video_stamp, bool) or not isinstance(
+                    video_stamp, Integral
+                ):
+                    raise TypeError(
+                        "Video timestamp must be an integer in nanoseconds."
+                    )
                 if not -(2**63) <= video_stamp < 2**63:
                     raise ValueError("Video timestamp is outside the int64 range.")
                 if self._video_timestamp_source not in (None, source):
-                    raise ValueError("Video timestamp source changed within the stream.")
+                    raise ValueError(
+                        "Video timestamp source changed within the stream."
+                    )
                 self._write_video(payload, int(video_stamp))
                 self._video_timestamp_source = source
             if self._tail.maxlen:
@@ -124,6 +142,7 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
     @staticmethod
     def _decode_rgb(payload):
         from PIL import Image
+
         with Image.open(BytesIO(payload)) as image:
             rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
         rgb.setflags(write=False)
@@ -131,6 +150,7 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
 
     def _decode_video_frame(self, payload):
         from PIL import Image
+
         with Image.open(BytesIO(payload)) as image:
             codec = {"JPEG": "mjpeg", "PNG": "png"}.get(image.format)
         if codec is None:
@@ -157,22 +177,22 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
 
         # Convert JPEG full-range samples and metadata to video limited range.
         frame = frame.reformat(
-            format="yuv420p", src_color_range=frame.color_range,
+            format="yuv420p",
+            src_color_range=frame.color_range,
             dst_color_range=1,
         )
         frame.color_range = 1
 
         if self._container is None:
             self._select_video_encoder(frame)
-            path = self._requested_path
-            if path is None:
-                path = Path(mkdtemp(prefix="edgar-video-")) / f"{self.VIDEO_NAME}.mp4"
+            path = self._video_path
             path.parent.mkdir(parents=True, exist_ok=True)
             self._file = path.open("xb")
-            self._video_path = path
             self._container = self._av.open(self._file, mode="w", format="mp4")
             self._stream = self._container.add_stream(self._video_encoder, rate=20)
-            self._configure_encoder(self._stream.codec_context, self._video_encoder, frame)
+            self._configure_encoder(
+                self._stream.codec_context, self._video_encoder, frame
+            )
             self._stream.time_base = self._video_time_base
             self._frame_size = size
             self._origin_ns = origin
@@ -203,7 +223,11 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
         context.thread_count = 2
         context.color_range = 1
         if name == "libx264":
-            context.options = {"preset": "ultrafast", "crf": "20", "tune": "zerolatency"}
+            context.options = {
+                "preset": "ultrafast",
+                "crf": "20",
+                "tune": "zerolatency",
+            }
         else:
             context.bit_rate = max(2_000_000, frame.width * frame.height * 8)
             if name == "h264_videotoolbox":
@@ -243,10 +267,14 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
         for packet in packets:
             if self._pending_packet is not None:
                 previous = self._pending_packet
-                duration = (packet.pts * packet.time_base - previous.pts * previous.time_base)
+                duration = (
+                    packet.pts * packet.time_base - previous.pts * previous.time_base
+                )
                 previous.duration = int(duration / previous.time_base)
                 if previous.duration <= 0:
-                    raise ValueError("Encoder produced non-increasing video timestamps.")
+                    raise ValueError(
+                        "Encoder produced non-increasing video timestamps."
+                    )
                 self._last_packet_duration = previous.duration * previous.time_base
                 self._container.mux(previous)
             self._pending_packet = packet
@@ -275,7 +303,9 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
                 self._mux_packets(self._stream.encode())
             if self._pending_packet is not None:
                 duration = self._last_packet_duration or Fraction(1, 20)
-                self._pending_packet.duration = max(1, int(duration / self._pending_packet.time_base))
+                self._pending_packet.duration = max(
+                    1, int(duration / self._pending_packet.time_base)
+                )
                 self._container.mux(self._pending_packet)
             self._close_video()
             result = super().finalize()
@@ -283,10 +313,6 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
                 result,
                 pictures=pictures,
                 picture_timestamps_ns=picture_stamps,
-                video=self._video_path,
-                video_encoder=self._video_encoder,
-                video_timestamp_source=self._video_timestamp_source,
-                video_start_time_ns=self._origin_ns,
             )
             self._tail.clear()
             self._closed = True
@@ -296,7 +322,7 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
             raise
 
     def get_values(self):
-        """Return the original metadata lists plus requested media.
+        """Return metadata lists and requested RGB pictures, never debug video.
 
         With pictures/video enabled this finalizes the window, including the
         MP4 trailer. Repeated calls reuse the result. Metadata-only calls before
@@ -309,16 +335,13 @@ class CameraFeatureExtractor(TopicFeatureExtractor):
         result = self.finalize()
         values = {
             "format": list(result.format),
-            "payload_byte_count": [int(value) for value in result.payload_byte_count.values()],
+            "payload_byte_count": [
+                int(value) for value in result.payload_byte_count.values()
+            ],
         }
         if self._tail.maxlen:
             values["pictures"] = result.pictures
             values["picture_timestamps_ns"] = result.picture_timestamps_ns
-        if self._video_enabled:
-            values["video"] = result.video
-            values["video_encoder"] = result.video_encoder
-            values["video_timestamp_source"] = result.video_timestamp_source
-            values["video_start_time_ns"] = result.video_start_time_ns
         return values
 
     def close(self):
