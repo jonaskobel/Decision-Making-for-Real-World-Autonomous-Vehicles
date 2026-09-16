@@ -2,7 +2,7 @@ from collections import defaultdict
 from itertools import islice
 
 from mcap.reader import make_reader
-from mcap_ros2.decoder import DecoderFactory
+from data_pipeline.ros_decoder import EDGARDecoderFactory as DecoderFactory
 
 
 class ROS2:
@@ -16,7 +16,7 @@ class ROS2:
             raise ValueError("start_ns must be <= end_ns.")
 
     @staticmethod
-    def _group_processors_by_topic(extractors):
+    def _group_processors_by_topic(extractors, *, with_record_time=False):
         """
         {
             "/localization/kinematic_state": [Ego, Ego_Class_2],
@@ -26,7 +26,14 @@ class ROS2:
         processors = defaultdict(list)
 
         for topic, feature in extractors.values():
-            processors[topic].append(feature.process)
+            if not with_record_time:
+                process = feature.process
+            elif hasattr(feature, "process_record"):
+                process = feature.process_record
+            else:
+                # Keep third-party process(message) extractors compatible.
+                process = lambda message, timestamp_ns, callback=feature.process: callback(message)
+            processors[topic].append(process)
 
         return dict(processors)
 
@@ -58,10 +65,15 @@ class ROS2:
         require_index=True,
         log_time_order=True,
     ):
-        """Process selected messages and return finalized features."""
+        """Process messages selected by MCAP log time and finalize each extractor.
+
+        The filter interval is [start_ns, end_ns). Topic extractors retain source
+        stamps and receive log time as fallback for unstamped messages. This does
+        not synchronize topics or turn a recording timestamp into sensor time.
+        """
         self._validate_timestamps(start_ns, end_ns)
 
-        processors = self._group_processors_by_topic(extractors)
+        processors = self._group_processors_by_topic(extractors, with_record_time=True)
         empty_interval = (
             start_ns is not None and start_ns == end_ns
         )
@@ -80,9 +92,9 @@ class ROS2:
                     log_time_order=log_time_order,
                 )
 
-                for _, channel, _, message in messages:
+                for _, channel, record, message in messages:
                     for process in processors[channel.topic]:
-                        process(message)
+                        process(message, record.log_time)
 
         return {
             name: feature.finalize()
