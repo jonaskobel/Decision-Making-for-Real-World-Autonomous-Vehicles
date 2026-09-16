@@ -8,11 +8,7 @@ from data_pipeline.ros_decoder import EDGARDecoderFactory as DecoderFactory
 class ROS2:
     @staticmethod
     def _validate_timestamps(start_ns, end_ns):
-        if (
-            start_ns is not None
-            and end_ns is not None
-            and start_ns > end_ns
-        ):
+        if start_ns is not None and end_ns is not None and start_ns > end_ns:
             raise ValueError("start_ns must be <= end_ns.")
 
     @staticmethod
@@ -32,7 +28,11 @@ class ROS2:
                 process = feature.process_record
             else:
                 # Keep third-party process(message) extractors compatible.
-                process = lambda message, timestamp_ns, callback=feature.process: callback(message)
+                process = (
+                    lambda message, timestamp_ns, callback=feature.process: callback(
+                        message
+                    )
+                )
             processors[topic].append(process)
 
         return dict(processors)
@@ -74,9 +74,7 @@ class ROS2:
         self._validate_timestamps(start_ns, end_ns)
 
         processors = self._group_processors_by_topic(extractors, with_record_time=True)
-        empty_interval = (
-            start_ns is not None and start_ns == end_ns
-        )
+        empty_interval = start_ns is not None and start_ns == end_ns
 
         if processors and not empty_interval:
             with open(path, "rb") as stream:
@@ -96,10 +94,7 @@ class ROS2:
                     for process in processors[channel.topic]:
                         process(message, record.log_time)
 
-        return {
-            name: feature.finalize()
-            for name, (_, feature) in extractors.items()
-        }
+        return {name: feature.finalize() for name, (_, feature) in extractors.items()}
 
     def ros_bag_inspect(
         self,
@@ -127,13 +122,8 @@ class ROS2:
             if cnt < 0:
                 raise ValueError("cnt must be >= 0.")
 
-        topics = {
-            topic
-            for topic, _ in extractors.values()
-        }
-        empty_interval = (
-            start_ns is not None and start_ns == end_ns
-        )
+        topics = {topic for topic, _ in extractors.values()}
+        empty_interval = start_ns is not None and start_ns == end_ns
 
         if not topics or empty_interval or cnt == 0:
             return
@@ -156,9 +146,10 @@ class ROS2:
 
     @staticmethod
     def _flatten_message(message):
-        
+
         from array import array
         from collections.abc import Mapping
+
         """Flatten nested ROS fields into dotted column names."""
         result = {}
         scalar_types = (str, bytes, bool, int, float, type(None))
@@ -205,8 +196,7 @@ class ROS2:
 
             else:
                 raise TypeError(
-                    f"Unsupported value at {path!r}: "
-                    f"{type(value).__name__}"
+                    f"Unsupported value at {path!r}: " f"{type(value).__name__}"
                 )
 
             for name, item in fields:
@@ -229,6 +219,7 @@ class ROS2:
     ):
 
         import pandas as pd
+
         """Return up to cnt messages with flattened fields."""
         self._validate_timestamps(start_ns, end_ns)
 
@@ -241,9 +232,7 @@ class ROS2:
         topics = {topic for topic in extractors.values()}
         metadata_columns = ["time_ns", "t_s", "topic"]
 
-        empty_interval = (
-            start_ns is not None and start_ns == end_ns
-        )
+        empty_interval = start_ns is not None and start_ns == end_ns
 
         if not topics or empty_interval or cnt == 0:
             return pd.DataFrame(columns=metadata_columns)
@@ -278,12 +267,14 @@ class ROS2:
                         f"Message fields conflict with metadata: {conflicts}"
                     )
 
-                rows.append({
-                    "time_ns": time_ns,
-                    "t_s": (time_ns - first_time_ns) / 1_000_000_000,
-                    "topic": channel.topic,
-                    **fields,
-                })
+                rows.append(
+                    {
+                        "time_ns": time_ns,
+                        "t_s": (time_ns - first_time_ns) / 1_000_000_000,
+                        "topic": channel.topic,
+                        **fields,
+                    }
+                )
 
         if not rows:
             return pd.DataFrame(columns=metadata_columns)

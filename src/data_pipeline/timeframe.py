@@ -4,7 +4,6 @@ from typing import TypeAlias
 import numpy as np
 import pandas as pd
 
-
 TimeInput: TypeAlias = str | int | pd.Timestamp
 
 
@@ -25,9 +24,7 @@ class TimeFrame:
         end = self._to_ns(end_ns) if end_ns is not None else None
 
         if end is not None and end < start:
-            raise ValueError(
-                "Das Ende des Zeitfensters liegt vor dem Start."
-            )
+            raise ValueError("Das Ende des Zeitfensters liegt vor dem Start.")
 
         # Notwendig, weil die Dataclass frozen=True ist
         object.__setattr__(self, "start", start)
@@ -66,9 +63,8 @@ class TimeFrame:
         return self.duration_ns / 1e9
 
     def contains(self, timestamp_ns: int) -> bool:
-        return (
-            timestamp_ns >= self.start
-            and (self.end is None or timestamp_ns <= self.end)
+        return timestamp_ns >= self.start and (
+            self.end is None or timestamp_ns <= self.end
         )
 
 
@@ -91,16 +87,10 @@ class TimeFrameNs:
     ) -> None:
         start = self._validate_ns(start_ns)
 
-        end = (
-            self._validate_ns(end_ns)
-            if end_ns is not None
-            else None
-        )
+        end = self._validate_ns(end_ns) if end_ns is not None else None
 
         if end is not None and end < start:
-            raise ValueError(
-                "Das Ende des Zeitfensters liegt vor dem Start."
-            )
+            raise ValueError("Das Ende des Zeitfensters liegt vor dem Start.")
 
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "end", end)
@@ -133,10 +123,6 @@ class TimeFrameNs:
         return self.duration_ns / 1e9
 
     def contains(self, timestamp_ns: int) -> bool:
-        return (
-            timestamp_ns >= self.start
-            and (
-                self.end is None
-                or timestamp_ns <= self.end
-            )
+        return timestamp_ns >= self.start and (
+            self.end is None or timestamp_ns <= self.end
         )

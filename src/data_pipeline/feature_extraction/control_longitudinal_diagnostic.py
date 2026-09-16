@@ -3,6 +3,7 @@
 Message schema: tier4_debug_msgs/msg/Float32MultiArrayStamped, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -24,4 +25,10 @@ class ControlLongitudinalDiagnostic(TopicFeatureExtractor):
         "data": "data",
     }
     NUMERIC_FIELDS = frozenset(())
-    RECORD_FIELDS = frozenset(("layout_dim", "layout_data_offset", "data",))
+    RECORD_FIELDS = frozenset(
+        (
+            "layout_dim",
+            "layout_data_offset",
+            "data",
+        )
+    )

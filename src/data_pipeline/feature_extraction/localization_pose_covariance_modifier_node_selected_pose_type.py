@@ -3,6 +3,7 @@
 Message schema: std_msgs/msg/String, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -15,7 +16,9 @@ class LocalizationPoseCovarianceModifierNodeSelectedPoseTypeFeatures(TopicFeatur
 class LocalizationPoseCovarianceModifierNodeSelectedPoseType(TopicFeatureExtractor):
     """Extract the fields explicitly listed in FEATURES from this topic."""
 
-    TOPIC = "/localization/pose_estimator/pose_covariance_modifier_node/selected_pose_type"
+    TOPIC = (
+        "/localization/pose_estimator/pose_covariance_modifier_node/selected_pose_type"
+    )
     MESSAGE_TYPE = "std_msgs/msg/String"
     RESULT_TYPE = LocalizationPoseCovarianceModifierNodeSelectedPoseTypeFeatures
     FEATURES = {

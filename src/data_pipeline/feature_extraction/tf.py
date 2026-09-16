@@ -3,6 +3,7 @@
 Message schema: tf2_msgs/msg/TFMessage, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from ._array_features import extract_transforms
 from .extractor import TopicFeatureExtractor, TopicFeatures

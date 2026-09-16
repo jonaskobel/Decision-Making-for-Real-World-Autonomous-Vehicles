@@ -13,11 +13,12 @@ disable_progress_bars()
 
 PreparedImage: TypeAlias = PILImage
 
-# frozen: dataclass kann nicht erweitert werden, 
+
+# frozen: dataclass kann nicht erweitert werden,
 # slots: legt nur die ausdrücklich definierten Attribute an
 # kw_only: inputs müssen beim aufrufen als benannte Argumente übergeben werden
-@dataclass(frozen = True, slots= True, kw_only=True)
-class GenerationOptions: 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class GenerationOptions:
 
     max_tokens: int = 5_000
     temperature: float = 0.2
@@ -27,8 +28,8 @@ class GenerationOptions:
     thinking_end_token: str = "</think>"
 
     def __post_init__(self) -> None:
-        # add checks later 
-        pass 
+        # add checks later
+        pass
 
     def to_mlx_kwargs(self) -> dict[str, Any]:
 
@@ -80,15 +81,15 @@ class QWEN_359B:
         return mx.get_active_memory() / 1024**3
 
     @property
-    def model_id(self) -> str: 
+    def model_id(self) -> str:
         return self._model_id
 
     @property
-    def model(self) -> Any: 
+    def model(self) -> Any:
         return self._model
 
     @property
-    def processor(self) -> Any: 
+    def processor(self) -> Any:
         return self._processor
 
     def generate(
@@ -129,10 +130,7 @@ class QWEN_359B:
             self._logger.info(message)
 
     def __repr__(self) -> str:
-        return (
-            f"{type(self).__name__}("
-            f"model_id={self._model_id!r})"
-        )
+        return f"{type(self).__name__}(" f"model_id={self._model_id!r})"
 
     def unload(self) -> None:
         memory_before = self.active_memory_gib

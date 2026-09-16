@@ -3,6 +3,7 @@
 Message schema: sensor_msgs/msg/CompressedImage, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from ._sensor_features import extract_compressed_image
 from .extractor import TopicFeatureExtractor, TopicFeatures

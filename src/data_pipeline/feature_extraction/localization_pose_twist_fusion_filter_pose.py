@@ -3,6 +3,7 @@
 Message schema: geometry_msgs/msg/PoseStamped, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -27,5 +28,15 @@ class LocalizationPoseTwistFusionFilterPose(TopicFeatureExtractor):
         "pose_orientation_z": "pose.orientation.z",
         "pose_orientation_w": "pose.orientation.w",
     }
-    NUMERIC_FIELDS = frozenset(("pose_position_x", "pose_position_y", "pose_position_z", "pose_orientation_x", "pose_orientation_y", "pose_orientation_z", "pose_orientation_w",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "pose_position_x",
+            "pose_position_y",
+            "pose_position_z",
+            "pose_orientation_x",
+            "pose_orientation_y",
+            "pose_orientation_z",
+            "pose_orientation_w",
+        )
+    )
     RECORD_FIELDS = frozenset(())

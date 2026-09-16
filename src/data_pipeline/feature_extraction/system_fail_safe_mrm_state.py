@@ -3,6 +3,7 @@
 Message schema: autoware_adapi_v1_msgs/msg/MrmState, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -23,4 +24,9 @@ class SystemFailSafeMrmState(TopicFeatureExtractor):
         "behavior": "behavior",
     }
     NUMERIC_FIELDS = frozenset(())
-    RECORD_FIELDS = frozenset(("state", "behavior",))
+    RECORD_FIELDS = frozenset(
+        (
+            "state",
+            "behavior",
+        )
+    )

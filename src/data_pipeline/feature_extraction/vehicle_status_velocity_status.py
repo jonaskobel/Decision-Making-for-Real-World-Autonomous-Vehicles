@@ -3,6 +3,7 @@
 Message schema: autoware_vehicle_msgs/msg/VelocityReport, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -23,5 +24,11 @@ class VehicleStatusVelocityStatus(TopicFeatureExtractor):
         "lateral_velocity": "lateral_velocity",
         "heading_rate": "heading_rate",
     }
-    NUMERIC_FIELDS = frozenset(("longitudinal_velocity", "lateral_velocity", "heading_rate",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "longitudinal_velocity",
+            "lateral_velocity",
+            "heading_rate",
+        )
+    )
     RECORD_FIELDS = frozenset(())

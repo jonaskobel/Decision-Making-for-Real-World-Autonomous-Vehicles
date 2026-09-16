@@ -3,6 +3,7 @@
 Message schema: novatel_oem7_msgs/msg/BESTPOS, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -50,5 +51,41 @@ class EdgarCenterBestpos(TopicFeatureExtractor):
         "galileo_beidou_sig_mask": "galileo_beidou_sig_mask",
         "gps_glonass_sig_mask": "gps_glonass_sig_mask",
     }
-    NUMERIC_FIELDS = frozenset(("nov_header_idle_time", "lat", "lon", "hgt", "undulation", "lat_stdev", "lon_stdev", "hgt_stdev", "diff_age", "sol_age",))
-    RECORD_FIELDS = frozenset(("nov_header_message_name", "nov_header_message_id", "nov_header_message_type", "nov_header_sequence_number", "nov_header_time_status", "nov_header_gps_week_number", "nov_header_gps_week_milliseconds", "nov_header_receiver_status", "sol_status_status", "pos_type_type", "datum_id", "stn_id", "num_svs", "num_sol_svs", "num_sol_l1_svs", "num_sol_multi_svs", "reserved", "ext_sol_stat_status", "galileo_beidou_sig_mask", "gps_glonass_sig_mask",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "nov_header_idle_time",
+            "lat",
+            "lon",
+            "hgt",
+            "undulation",
+            "lat_stdev",
+            "lon_stdev",
+            "hgt_stdev",
+            "diff_age",
+            "sol_age",
+        )
+    )
+    RECORD_FIELDS = frozenset(
+        (
+            "nov_header_message_name",
+            "nov_header_message_id",
+            "nov_header_message_type",
+            "nov_header_sequence_number",
+            "nov_header_time_status",
+            "nov_header_gps_week_number",
+            "nov_header_gps_week_milliseconds",
+            "nov_header_receiver_status",
+            "sol_status_status",
+            "pos_type_type",
+            "datum_id",
+            "stn_id",
+            "num_svs",
+            "num_sol_svs",
+            "num_sol_l1_svs",
+            "num_sol_multi_svs",
+            "reserved",
+            "ext_sol_stat_status",
+            "galileo_beidou_sig_mask",
+            "gps_glonass_sig_mask",
+        )
+    )

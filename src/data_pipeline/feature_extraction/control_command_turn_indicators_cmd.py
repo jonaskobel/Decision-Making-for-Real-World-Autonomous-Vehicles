@@ -3,6 +3,7 @@
 Message schema: autoware_vehicle_msgs/msg/TurnIndicatorsCommand, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 

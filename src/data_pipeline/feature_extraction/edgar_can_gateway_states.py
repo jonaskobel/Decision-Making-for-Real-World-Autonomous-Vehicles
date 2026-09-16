@@ -3,6 +3,7 @@
 Message schema: tum_edgar_can_msgs/msg/TUMEdgarGatewayStates, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -30,4 +31,16 @@ class EdgarCanGatewayStates(TopicFeatureExtractor):
         "ebi_state": "ebi_state",
     }
     NUMERIC_FIELDS = frozenset(())
-    RECORD_FIELDS = frozenset(("ignition", "hdm_state", "thi_state", "si_state", "vi_state", "gi_state", "gw_state", "ai_state", "ebi_state",))
+    RECORD_FIELDS = frozenset(
+        (
+            "ignition",
+            "hdm_state",
+            "thi_state",
+            "si_state",
+            "vi_state",
+            "gi_state",
+            "gw_state",
+            "ai_state",
+            "ebi_state",
+        )
+    )

@@ -176,6 +176,7 @@ def extract_occupancy_grid(message: Any) -> dict[str, object]:
     from the declared map dimensions. Values outside [-1, 127] or nonintegral
     values are marked invalid rather than silently counted as known cells.
     """
+
     info = _read(message, "info")
     width = int(_read(info, "width"))
     height = int(_read(info, "height"))

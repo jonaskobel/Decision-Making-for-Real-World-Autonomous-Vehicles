@@ -3,6 +3,7 @@
 Message schema: geometry_msgs/msg/PoseWithCovarianceStamped, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -28,5 +29,15 @@ class LocalizationPoseEstimatorInitialPoseWithCovariance(TopicFeatureExtractor):
         "pose_pose_orientation_w": "pose.pose.orientation.w",
         "pose_covariance": "pose.covariance",
     }
-    NUMERIC_FIELDS = frozenset(("pose_pose_position_x", "pose_pose_position_y", "pose_pose_position_z", "pose_pose_orientation_x", "pose_pose_orientation_y", "pose_pose_orientation_z", "pose_pose_orientation_w",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "pose_pose_position_x",
+            "pose_pose_position_y",
+            "pose_pose_position_z",
+            "pose_pose_orientation_x",
+            "pose_pose_orientation_y",
+            "pose_pose_orientation_z",
+            "pose_pose_orientation_w",
+        )
+    )
     RECORD_FIELDS = frozenset(("pose_covariance",))

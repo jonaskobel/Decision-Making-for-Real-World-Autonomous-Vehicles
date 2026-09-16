@@ -3,6 +3,7 @@
 Message schema: nav_msgs/msg/Odometry, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -36,5 +37,27 @@ class LocalizationPoseTwistFusionFilterKinematicState(TopicFeatureExtractor):
         "twist_twist_angular_z": "twist.twist.angular.z",
         "twist_covariance": "twist.covariance",
     }
-    NUMERIC_FIELDS = frozenset(("pose_pose_position_x", "pose_pose_position_y", "pose_pose_position_z", "pose_pose_orientation_x", "pose_pose_orientation_y", "pose_pose_orientation_z", "pose_pose_orientation_w", "twist_twist_linear_x", "twist_twist_linear_y", "twist_twist_linear_z", "twist_twist_angular_x", "twist_twist_angular_y", "twist_twist_angular_z",))
-    RECORD_FIELDS = frozenset(("child_frame_id", "pose_covariance", "twist_covariance",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "pose_pose_position_x",
+            "pose_pose_position_y",
+            "pose_pose_position_z",
+            "pose_pose_orientation_x",
+            "pose_pose_orientation_y",
+            "pose_pose_orientation_z",
+            "pose_pose_orientation_w",
+            "twist_twist_linear_x",
+            "twist_twist_linear_y",
+            "twist_twist_linear_z",
+            "twist_twist_angular_x",
+            "twist_twist_angular_y",
+            "twist_twist_angular_z",
+        )
+    )
+    RECORD_FIELDS = frozenset(
+        (
+            "child_frame_id",
+            "pose_covariance",
+            "twist_covariance",
+        )
+    )

@@ -3,6 +3,7 @@
 Message schema: autoware_sensing_msgs/msg/GnssInsOrientationStamped, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -27,5 +28,15 @@ class AutowareOrientation(TopicFeatureExtractor):
         "orientation_rmse_rotation_y": "orientation.rmse_rotation_y",
         "orientation_rmse_rotation_z": "orientation.rmse_rotation_z",
     }
-    NUMERIC_FIELDS = frozenset(("orientation_orientation_x", "orientation_orientation_y", "orientation_orientation_z", "orientation_orientation_w", "orientation_rmse_rotation_x", "orientation_rmse_rotation_y", "orientation_rmse_rotation_z",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "orientation_orientation_x",
+            "orientation_orientation_y",
+            "orientation_orientation_z",
+            "orientation_orientation_w",
+            "orientation_rmse_rotation_x",
+            "orientation_rmse_rotation_y",
+            "orientation_rmse_rotation_z",
+        )
+    )
     RECORD_FIELDS = frozenset(())

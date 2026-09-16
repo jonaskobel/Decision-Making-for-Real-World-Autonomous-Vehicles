@@ -3,6 +3,7 @@
 Message schema: autoware_adapi_v1_msgs/msg/OperationModeState, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -28,4 +29,14 @@ class SystemOperationModeState(TopicFeatureExtractor):
         "is_remote_mode_available": "is_remote_mode_available",
     }
     NUMERIC_FIELDS = frozenset(())
-    RECORD_FIELDS = frozenset(("mode", "is_autoware_control_enabled", "is_in_transition", "is_stop_mode_available", "is_autonomous_mode_available", "is_local_mode_available", "is_remote_mode_available",))
+    RECORD_FIELDS = frozenset(
+        (
+            "mode",
+            "is_autoware_control_enabled",
+            "is_in_transition",
+            "is_stop_mode_available",
+            "is_autonomous_mode_available",
+            "is_local_mode_available",
+            "is_remote_mode_available",
+        )
+    )

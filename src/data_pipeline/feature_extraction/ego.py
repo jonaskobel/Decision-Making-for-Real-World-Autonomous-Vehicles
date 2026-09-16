@@ -1,10 +1,10 @@
 """Numeric ego measurements from /localization/kinematic_state."""
+
 from collections.abc import Mapping
 from dataclasses import dataclass
 
 from data_pipeline.numeric_stats import NumericSeries
 from .extractor import TopicFeatureExtractor, TopicFeatures
-
 
 FEATURES = {
     "longitudinal_velocity": "twist.twist.linear.x",

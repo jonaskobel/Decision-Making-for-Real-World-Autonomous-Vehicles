@@ -1,7 +1,6 @@
 from typing import Any
 
 
-
 def timestamp_ns_from_message(message: Any) -> int:
     """Extracting Timestamp of ros messages."""
 
@@ -13,12 +12,7 @@ def timestamp_ns_from_message(message: Any) -> int:
         stamp = message.stamp
     else:
         raise AttributeError(
-            f"{type(message).__name__} has no timestamp "
-            "No'header.stamp' or 'stamp'."
+            f"{type(message).__name__} has no timestamp " "No'header.stamp' or 'stamp'."
         )
 
-    return (
-        int(stamp.sec) * 1_000_000_000
-        + int(stamp.nanosec)
-    )
-    
+    return int(stamp.sec) * 1_000_000_000 + int(stamp.nanosec)

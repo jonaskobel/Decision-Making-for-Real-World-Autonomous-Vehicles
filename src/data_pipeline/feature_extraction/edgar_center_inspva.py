@@ -3,6 +3,7 @@
 Message schema: novatel_oem7_msgs/msg/INSPVA, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -39,5 +40,30 @@ class EdgarCenterInspva(TopicFeatureExtractor):
         "azimuth": "azimuth",
         "status_status": "status.status",
     }
-    NUMERIC_FIELDS = frozenset(("nov_header_idle_time", "latitude", "longitude", "height", "north_velocity", "east_velocity", "up_velocity", "roll", "pitch", "azimuth",))
-    RECORD_FIELDS = frozenset(("nov_header_message_name", "nov_header_message_id", "nov_header_message_type", "nov_header_sequence_number", "nov_header_time_status", "nov_header_gps_week_number", "nov_header_gps_week_milliseconds", "nov_header_receiver_status", "status_status",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "nov_header_idle_time",
+            "latitude",
+            "longitude",
+            "height",
+            "north_velocity",
+            "east_velocity",
+            "up_velocity",
+            "roll",
+            "pitch",
+            "azimuth",
+        )
+    )
+    RECORD_FIELDS = frozenset(
+        (
+            "nov_header_message_name",
+            "nov_header_message_id",
+            "nov_header_message_type",
+            "nov_header_sequence_number",
+            "nov_header_time_status",
+            "nov_header_gps_week_number",
+            "nov_header_gps_week_milliseconds",
+            "nov_header_receiver_status",
+            "status_status",
+        )
+    )

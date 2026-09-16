@@ -3,6 +3,7 @@
 Message schema: tier4_planning_msgs/msg/VelocityLimit, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -27,5 +28,18 @@ class PlanningScenarioPlanningMaxVelocity(TopicFeatureExtractor):
         "constraints_min_jerk": "constraints.min_jerk",
         "sender": "sender",
     }
-    NUMERIC_FIELDS = frozenset(("max_velocity", "constraints_max_acceleration", "constraints_min_acceleration", "constraints_max_jerk", "constraints_min_jerk",))
-    RECORD_FIELDS = frozenset(("use_constraints", "sender",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "max_velocity",
+            "constraints_max_acceleration",
+            "constraints_min_acceleration",
+            "constraints_max_jerk",
+            "constraints_min_jerk",
+        )
+    )
+    RECORD_FIELDS = frozenset(
+        (
+            "use_constraints",
+            "sender",
+        )
+    )

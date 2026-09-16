@@ -1,4 +1,5 @@
 """Reported control modes; a non-autonomous mode is not itself a failure."""
+
 from dataclasses import dataclass
 from numbers import Integral
 from typing import Any
@@ -31,6 +32,10 @@ class FailureModeDetection(TopicFeatureExtractor):
 
     def _extract_row(self, message: Any) -> dict[str, Any]:
         mode = message.mode
-        if isinstance(mode, bool) or not isinstance(mode, Integral) or not 0 <= mode <= 255:
+        if (
+            isinstance(mode, bool)
+            or not isinstance(mode, Integral)
+            or not 0 <= mode <= 255
+        ):
             raise ValueError("Control mode must be a uint8 value.")
         return {"mode": int(mode)}

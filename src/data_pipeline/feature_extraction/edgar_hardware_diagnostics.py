@@ -3,6 +3,7 @@
 Message schema: diagnostic_msgs/msg/DiagnosticStatus, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from ._array_features import extract_diagnostic_status
 from .extractor import TopicFeatureExtractor, TopicFeatures
@@ -19,8 +20,22 @@ class EdgarHardwareDiagnostics(TopicFeatureExtractor):
     TOPIC = "/edgar/hardware/diagnostics"
     MESSAGE_TYPE = "diagnostic_msgs/msg/DiagnosticStatus"
     RESULT_TYPE = EdgarHardwareDiagnosticsFeatures
-    NUMERIC_FIELDS = frozenset(("status_count", "ok_count", "warn_count", "error_count", "stale_count", "unknown_level_count",))
-    RECORD_FIELDS = frozenset(("statuses", "max_reported_level",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "status_count",
+            "ok_count",
+            "warn_count",
+            "error_count",
+            "stale_count",
+            "unknown_level_count",
+        )
+    )
+    RECORD_FIELDS = frozenset(
+        (
+            "statuses",
+            "max_reported_level",
+        )
+    )
 
     def _extract_row(self, message):
         return extract_diagnostic_status(message)

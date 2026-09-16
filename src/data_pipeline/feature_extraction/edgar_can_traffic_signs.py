@@ -3,6 +3,7 @@
 Message schema: tum_edgar_can_msgs/msg/TUMEdgarTrafficSigns, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -36,4 +37,22 @@ class EdgarCanTrafficSigns(TopicFeatureExtractor):
         "traffic_sign_5_additional_sign_code": "traffic_sign_5.additional_sign_code",
     }
     NUMERIC_FIELDS = frozenset(())
-    RECORD_FIELDS = frozenset(("traffic_sign_1_source", "traffic_sign_1_traffic_sign_code", "traffic_sign_1_additional_sign_code", "traffic_sign_2_source", "traffic_sign_2_traffic_sign_code", "traffic_sign_2_additional_sign_code", "traffic_sign_3_source", "traffic_sign_3_traffic_sign_code", "traffic_sign_3_additional_sign_code", "traffic_sign_4_source", "traffic_sign_4_traffic_sign_code", "traffic_sign_4_additional_sign_code", "traffic_sign_5_source", "traffic_sign_5_traffic_sign_code", "traffic_sign_5_additional_sign_code",))
+    RECORD_FIELDS = frozenset(
+        (
+            "traffic_sign_1_source",
+            "traffic_sign_1_traffic_sign_code",
+            "traffic_sign_1_additional_sign_code",
+            "traffic_sign_2_source",
+            "traffic_sign_2_traffic_sign_code",
+            "traffic_sign_2_additional_sign_code",
+            "traffic_sign_3_source",
+            "traffic_sign_3_traffic_sign_code",
+            "traffic_sign_3_additional_sign_code",
+            "traffic_sign_4_source",
+            "traffic_sign_4_traffic_sign_code",
+            "traffic_sign_4_additional_sign_code",
+            "traffic_sign_5_source",
+            "traffic_sign_5_traffic_sign_code",
+            "traffic_sign_5_additional_sign_code",
+        )
+    )

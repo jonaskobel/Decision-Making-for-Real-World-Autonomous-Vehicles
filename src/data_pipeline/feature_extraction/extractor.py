@@ -1,4 +1,5 @@
 """Shared, window-scoped extraction with atomic rows and explicit time sources."""
+
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -18,17 +19,21 @@ def freeze_value(value: Any) -> Any:
     """Snapshot projected records without retaining mutable ROS messages."""
 
     if isinstance(value, Mapping):
-        return MappingProxyType({key: freeze_value(item) for key, item in value.items()})
-    
+        return MappingProxyType(
+            {key: freeze_value(item) for key, item in value.items()}
+        )
+
     if isinstance(value, np.ndarray):
         return freeze_value(value.tolist())
-    
+
     if isinstance(value, (list, tuple)):
         return tuple(freeze_value(item) for item in value)
-    
+
     if isinstance(value, (str, bytes, bool, int, float, type(None), np.generic)):
         return value.item() if isinstance(value, np.generic) else value
-    raise TypeError(f"Project {type(value).__name__} into scalars or records before extraction.")
+    raise TypeError(
+        f"Project {type(value).__name__} into scalars or records before extraction."
+    )
 
 
 def plain_value(value: Any) -> Any:
@@ -36,27 +41,33 @@ def plain_value(value: Any) -> Any:
 
     if isinstance(value, (str, bytes, bool, int, float, type(None), np.generic)):
         return value.item() if isinstance(value, np.generic) else value
-    
+
     if isinstance(value, Mapping):
         return {key: plain_value(item) for key, item in value.items()}
-    
+
     if isinstance(value, np.ndarray):
         return value.tolist()
-    
+
     if hasattr(value, "get_fields_and_field_types"):
         names = value.get_fields_and_field_types()
         return {name: plain_value(getattr(value, name)) for name in names}
-    
+
     if hasattr(value, "__slots__"):
         names = value.__slots__
         if isinstance(names, str):
             names = (names,)
-        return {name.lstrip("_"): plain_value(getattr(value, name)) for name in names
-                if name not in {"__dict__", "__weakref__"}}
-    
+        return {
+            name.lstrip("_"): plain_value(getattr(value, name))
+            for name in names
+            if name not in {"__dict__", "__weakref__"}
+        }
+
     if hasattr(value, "__dict__"):
-        return {name: plain_value(item) for name, item in vars(value).items()
-                if not name.startswith("_")}
+        return {
+            name: plain_value(item)
+            for name, item in vars(value).items()
+            if not name.startswith("_")
+        }
     try:
         return tuple(plain_value(item) for item in value)
     except TypeError as exc:
@@ -65,21 +76,19 @@ def plain_value(value: Any) -> Any:
 
 def _stamp_ns(stamp: Any) -> int:
     seconds, nanoseconds = stamp.sec, stamp.nanosec
-    if any(isinstance(value, bool) or not isinstance(value, Integral)
-           for value in (seconds, nanoseconds)):
+    if any(
+        isinstance(value, bool) or not isinstance(value, Integral)
+        for value in (seconds, nanoseconds)
+    ):
         raise TypeError("ROS timestamp components must be integers.")
-    
+
     if not 0 <= nanoseconds < 1_000_000_000:
         raise ValueError("ROS nanosec must be in [0, 1000000000).")
-    
+
     return int(seconds) * 1_000_000_000 + int(nanoseconds)
 
 
-def resolve_timestamp(
-        message: Any, 
-        timestamp_ns: int | None = None
-        ) -> tuple[int, str]:
-    
+def resolve_timestamp(message: Any, timestamp_ns: int | None = None) -> tuple[int, str]:
     """Prefer source stamps; recording time is only a fallback for unstamped types.
 
     A zero stamp is retained. Invalid stamps raise instead of silently using log time.
@@ -88,19 +97,19 @@ def resolve_timestamp(
     header = getattr(message, "header", None)
     if header is not None and hasattr(header, "stamp"):
         return _stamp_ns(header.stamp), "header.stamp"
-    
+
     if hasattr(message, "stamp"):
         return _stamp_ns(message.stamp), "stamp"
-    
+
     if timestamp_ns is None:
         raise AttributeError(
             f"{type(message).__name__} has no header.stamp or stamp; "
             "pass timestamp_ns=record.log_time."
         )
-    
+
     if isinstance(timestamp_ns, bool) or not isinstance(timestamp_ns, Integral):
         raise TypeError("timestamp_ns must be an integer number of nanoseconds.")
-    
+
     return int(timestamp_ns), "log_time"
 
 
@@ -140,9 +149,8 @@ class FeatureExtractor:
 
         if self._values is None:
             raise RuntimeError("The value buffers have already been released.")
-        
-        return {name: list(values) 
-                for name, values in self._values.items()}
+
+        return {name: list(values) for name, values in self._values.items()}
 
     def _release_values(self) -> None:
         self._values = None
@@ -171,7 +179,7 @@ class TopicFeatures:
 
         if name.startswith("_"):
             raise AttributeError(name)
-        
+
         for attribute in ("numeric", "records"):
             try:
                 values = object.__getattribute__(self, attribute)
@@ -180,7 +188,7 @@ class TopicFeatures:
 
             if name in values:
                 return values[name]
-        
+
         raise AttributeError(f"{type(self).__name__} has no feature {name!r}.")
 
 
@@ -194,18 +202,18 @@ class TopicFeatureExtractor(FeatureExtractor):
     RECORD_FIELDS: ClassVar[frozenset[str]] = frozenset()
     RESULT_TYPE: ClassVar[type[TopicFeatures]] = TopicFeatures
 
-    def __init__(self, 
-                 features: Mapping[str, str] | None = None
-                 ) -> None:
-        
+    def __init__(self, features: Mapping[str, str] | None = None) -> None:
+
         if features is not None:
             if type(self)._extract_row is not TopicFeatureExtractor._extract_row:
-                raise ValueError("Projected topic extractors do not accept a field-path selection.")
-            
+                raise ValueError(
+                    "Projected topic extractors do not accept a field-path selection."
+                )
+
             unknown = set(features) - self.FEATURES.keys()
             if self.FEATURES and unknown:
                 raise ValueError(f"Unknown features: {sorted(unknown)}")
-            
+
             self.NUMERIC_FIELDS = self.NUMERIC_FIELDS & features.keys()
             self.RECORD_FIELDS = self.RECORD_FIELDS & features.keys()
 
@@ -215,55 +223,50 @@ class TopicFeatureExtractor(FeatureExtractor):
         self._timestamp_sources: list[str] = []
         self._result: TopicFeatures | None = None
 
-    def _extract_row(
-            self, message: Any
-            ) -> dict[str, Any]:
-        
+    def _extract_row(self, message: Any) -> dict[str, Any]:
+
         if self._getter is None:
             return {}
-        
+
         row = self._getter(message)
         if self._single_feature:
             row = (row,)
 
-        return {name: plain_value(value) 
-                for name, value in zip(self._features, row)}
+        return {name: plain_value(value) for name, value in zip(self._features, row)}
 
-    def process(
-            self, 
-            message: Any, 
-            *, 
-            timestamp_ns: int | None = None
-            ) -> None:
-        
+    def process(self, message: Any, *, timestamp_ns: int | None = None) -> None:
+
         if self._values is None:
-            raise RuntimeError("The extractor is closed. Use a new instance per window.")
-        
+            raise RuntimeError(
+                "The extractor is closed. Use a new instance per window."
+            )
+
         timestamp, source = resolve_timestamp(message, timestamp_ns)
 
         if not -(2**63) <= timestamp < 2**63:
             raise ValueError("Timestamp is outside the int64 nanosecond range.")
-        
+
         # Validate and snapshot the complete row before mutating any buffers.
-        row = {name: freeze_value(value) 
-               for name, value in self._extract_row(message).items()}
-        
+        row = {
+            name: freeze_value(value)
+            for name, value in self._extract_row(message).items()
+        }
+
         if self._timestamps_ns and row.keys() != self._values.keys():
             raise ValueError("Extracted feature names changed within a time window.")
-        
+
         for name in self.NUMERIC_FIELDS & row.keys():
 
             value = row[name]
-            
+
             if value is not None and not isinstance(value, Real):
                 raise TypeError(f"Numeric feature {name!r} is not a scalar number.")
-            
+
         frame_id = getattr(getattr(message, "header", None), "frame_id", None)
 
         if not self._timestamps_ns:
-            self._values = {name: [] 
-                            for name in row}
-            
+            self._values = {name: [] for name in row}
+
         for name, value in row.items():
             self._values[name].append(value)
 
@@ -271,11 +274,7 @@ class TopicFeatureExtractor(FeatureExtractor):
         self._frame_ids.append(frame_id)
         self._timestamp_sources.append(source)
 
-    def process_record(
-            self, 
-            message: Any, 
-            timestamp_ns: int
-            ) -> None:
+    def process_record(self, message: Any, timestamp_ns: int) -> None:
         """Reader adapter, including MCAP time for messages without a top-level stamp."""
 
         self.process(message, timestamp_ns=timestamp_ns)
@@ -283,26 +282,33 @@ class TopicFeatureExtractor(FeatureExtractor):
     def finalize(self) -> TopicFeatures:
         if self._result is not None:
             return self._result
-        
+
         if self._values is None:
             raise RuntimeError("The value buffers have already been released.")
-        
+
         numeric: dict[str, NumericSeries] = {}
         records: dict[str, tuple[Any, ...]] = {}
 
         # Include declared columns for empty windows as well.
-        values = {name: [] 
-                  for name in sorted(self.NUMERIC_FIELDS | self.RECORD_FIELDS)}
-        
+        values = {name: [] for name in sorted(self.NUMERIC_FIELDS | self.RECORD_FIELDS)}
+
         values.update(self._values)
 
         for name, samples in values.items():
             is_numeric = name in self.NUMERIC_FIELDS or (
-                name not in self.RECORD_FIELDS and not name.endswith("_ns") and bool(samples)
+                name not in self.RECORD_FIELDS
+                and not name.endswith("_ns")
+                and bool(samples)
                 and any(value is not None for value in samples)
-                and all(value is None or (isinstance(value, Real) and not isinstance(value, bool))
-                        for value in samples)
-                and not any(isinstance(value, Integral) and abs(value) > 2**53 for value in samples)
+                and all(
+                    value is None
+                    or (isinstance(value, Real) and not isinstance(value, bool))
+                    for value in samples
+                )
+                and not any(
+                    isinstance(value, Integral) and abs(value) > 2**53
+                    for value in samples
+                )
             )
             if is_numeric:
                 numeric[name] = NumericSeries(np.asarray(samples, dtype=np.float64))

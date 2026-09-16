@@ -3,6 +3,7 @@
 Message schema: tum_edgar_can_msgs/msg/TUMEdgarMotion, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -24,5 +25,12 @@ class EdgarCanMotionVw(TopicFeatureExtractor):
         "lateral_acceleration": "lateral_acceleration",
         "vehicle_velocity": "vehicle_velocity",
     }
-    NUMERIC_FIELDS = frozenset(("yaw_rate", "longitudinal_acceleration", "lateral_acceleration", "vehicle_velocity",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "yaw_rate",
+            "longitudinal_acceleration",
+            "lateral_acceleration",
+            "vehicle_velocity",
+        )
+    )
     RECORD_FIELDS = frozenset(())

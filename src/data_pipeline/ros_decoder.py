@@ -74,10 +74,15 @@ _IDL_BODIES = {
 }
 
 _EXPECTED_INCLUDES = {
-    _LEGACY_TYPE: {"std_msgs/msg/Header.idl", "tier4_perception_msgs/msg/TrafficLight.idl"},
+    _LEGACY_TYPE: {
+        "std_msgs/msg/Header.idl",
+        "tier4_perception_msgs/msg/TrafficLight.idl",
+    },
     "std_msgs/msg/Header": {"builtin_interfaces/msg/Time.idl"},
     "builtin_interfaces/msg/Time": set(),
-    "tier4_perception_msgs/msg/TrafficLight": {"tier4_perception_msgs/msg/TrafficLightElement.idl"},
+    "tier4_perception_msgs/msg/TrafficLight": {
+        "tier4_perception_msgs/msg/TrafficLightElement.idl"
+    },
     "tier4_perception_msgs/msg/TrafficLightElement": set(),
 }
 
@@ -185,11 +190,16 @@ def _validate_legacy_idl(data: bytes) -> None:
     for name, expected in _IDL_BODIES.items():
         body = sections[name]
         includes = _INCLUDE.findall(body)
-        if len(includes) != len(set(includes)) or set(includes) != _EXPECTED_INCLUDES[name]:
+        if (
+            len(includes) != len(set(includes))
+            or set(includes) != _EXPECTED_INCLUDES[name]
+        ):
             raise _unsupported(f"unexpected dependency includes in {name}")
         body = _INCLUDE.sub(" ", body)
         if _tokens(body) != _tokens(expected):
-            raise _unsupported(f"module, field order/type, or constant differs in {name}")
+            raise _unsupported(
+                f"module, field order/type, or constant differs in {name}"
+            )
 
 
 class EDGARDecoderFactory(DecoderFactory):
@@ -219,7 +229,9 @@ class EDGARDecoderFactory(DecoderFactory):
         if cached is not None:
             original_data, translated = cached
             if original_data != schema.data:
-                raise _unsupported(f"schema ID {schema.id} was reused with different content")
+                raise _unsupported(
+                    f"schema ID {schema.id} was reused with different content"
+                )
         else:
             _validate_legacy_idl(schema.data)
             translated = Schema(

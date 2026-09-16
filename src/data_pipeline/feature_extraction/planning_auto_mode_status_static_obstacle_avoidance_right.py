@@ -3,6 +3,7 @@
 Message schema: tier4_rtc_msgs/msg/AutoModeStatus, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -23,4 +24,9 @@ class PlanningAutoModeStatusStaticObstacleAvoidanceRight(TopicFeatureExtractor):
         "is_auto_mode": "is_auto_mode",
     }
     NUMERIC_FIELDS = frozenset(())
-    RECORD_FIELDS = frozenset(("module_type", "is_auto_mode",))
+    RECORD_FIELDS = frozenset(
+        (
+            "module_type",
+            "is_auto_mode",
+        )
+    )

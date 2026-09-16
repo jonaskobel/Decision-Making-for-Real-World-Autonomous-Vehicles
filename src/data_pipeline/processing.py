@@ -1,5 +1,6 @@
 from contextlib import closing
 
+
 class FeatureProcessing:
     def __init__(self, iterator_factory):
         self._iterator_factory = iterator_factory
@@ -9,6 +10,7 @@ class FeatureProcessing:
 
     def to_pd(self):
         import pandas as pd
+
         return pd.DataFrame.from_records(list(self))
 
 
@@ -24,7 +26,6 @@ class Processing:
         feature = topic(**kwargs)
 
         with closing(iter(self)) as messages:
-            for message in messages: 
+            for message in messages:
                 feature.process(message)
         return feature.finalize()
-

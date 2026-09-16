@@ -12,7 +12,6 @@ from PIL.Image import Image as PILImage
 
 from app_logging.logger import Logger
 
-
 disable_progress_bars()
 
 
@@ -136,10 +135,7 @@ class GEMMA_4_12B:
             self._logger.info(message)
 
     def __repr__(self) -> str:
-        return (
-            f"{type(self).__name__}("
-            f"model_id={self._model_id!r})"
-        )
+        return f"{type(self).__name__}(" f"model_id={self._model_id!r})"
 
     def unload(self) -> None:
         memory_before = self.active_memory_gib

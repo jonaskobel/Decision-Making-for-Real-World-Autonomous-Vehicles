@@ -3,6 +3,7 @@
 Message schema: tum_edgar_can_msgs/msg/TUMEdgarPowertrain1, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -26,5 +27,17 @@ class EdgarCanPowertrain1(TopicFeatureExtractor):
         "engine_running": "engine_running",
         "requested_torque_engine": "requested_torque_engine",
     }
-    NUMERIC_FIELDS = frozenset(("throttle_pedal_pos", "engine_speed",))
-    RECORD_FIELDS = frozenset(("gear", "actual_torque_engine", "engine_running", "requested_torque_engine",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "throttle_pedal_pos",
+            "engine_speed",
+        )
+    )
+    RECORD_FIELDS = frozenset(
+        (
+            "gear",
+            "actual_torque_engine",
+            "engine_running",
+            "requested_torque_engine",
+        )
+    )

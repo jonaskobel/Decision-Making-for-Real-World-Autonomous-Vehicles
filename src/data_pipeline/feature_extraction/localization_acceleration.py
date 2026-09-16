@@ -3,6 +3,7 @@
 Message schema: geometry_msgs/msg/AccelWithCovarianceStamped, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
@@ -27,5 +28,14 @@ class LocalizationAcceleration(TopicFeatureExtractor):
         "accel_accel_angular_z": "accel.accel.angular.z",
         "accel_covariance": "accel.covariance",
     }
-    NUMERIC_FIELDS = frozenset(("accel_accel_linear_x", "accel_accel_linear_y", "accel_accel_linear_z", "accel_accel_angular_x", "accel_accel_angular_y", "accel_accel_angular_z",))
+    NUMERIC_FIELDS = frozenset(
+        (
+            "accel_accel_linear_x",
+            "accel_accel_linear_y",
+            "accel_accel_linear_z",
+            "accel_accel_angular_x",
+            "accel_accel_angular_y",
+            "accel_accel_angular_z",
+        )
+    )
     RECORD_FIELDS = frozenset(("accel_covariance",))

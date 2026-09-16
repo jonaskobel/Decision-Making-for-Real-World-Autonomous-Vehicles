@@ -3,6 +3,7 @@
 Message schema: tier4_control_msgs/msg/GateMode, as recorded by EDGAR.
 One instance collects one window; finalize() returns an immutable result.
 """
+
 from dataclasses import dataclass
 from .extractor import TopicFeatureExtractor, TopicFeatures
 
