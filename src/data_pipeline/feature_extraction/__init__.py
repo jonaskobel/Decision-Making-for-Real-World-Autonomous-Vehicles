@@ -180,10 +180,14 @@ def build_extractors(topics: Iterable[str] | None = None) -> dict:
     """
     if isinstance(topics, str):
         raise TypeError("Pass a sequence of topic names, not a single string.")
+    
     selected = list(EXTRACTORS if topics is None else topics)
+
     unknown = set(selected) - EXTRACTORS.keys()
+
     if unknown:
         raise ValueError(f"Unregistered ROS topics: {sorted(unknown)}")
+    
     return {topic: (topic, EXTRACTORS[topic]()) for topic in selected}
 
 
