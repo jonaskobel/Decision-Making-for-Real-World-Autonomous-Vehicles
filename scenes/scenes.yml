@@ -1,0 +1,15 @@
+# Relative Pfade werden relativ zu dieser YAML-Datei aufgelöst.
+# Die Beschreibungen benennen vorerst nur die vorhandenen Aufnahmen;
+# eine inhaltliche Beschreibung der Fahrsituationen steht noch aus.
+scenes:
+  - alias: scene1
+    description: "Scene 1: Police car on the right side blocking the road"
+    paths:
+      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_6_cut.mcap
+      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_7_cut.mcap
+
+  - alias: scene2
+    description: "Aufnahme scen2.2, bestehend aus den MCAP-Teilen 31 und 32."
+    paths:
+      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_31_cut.mcap
+      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_32_cut.mcap
