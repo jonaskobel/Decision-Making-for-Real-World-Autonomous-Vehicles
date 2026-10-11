@@ -16,3 +16,18 @@ def timestamp_ns_from_message(message: Any) -> int:
         )
 
     return int(stamp.sec) * 1_000_000_000 + int(stamp.nanosec)
+
+
+def ns_to_timestamp(ns: int) -> str:
+
+    import pandas as pd
+
+    return pd.Timestamp(ns, unit="ns", tz="UTC").isoformat(
+        sep=" ", timespec="nanoseconds"
+    )
+
+
+def timestamp_to_ns(timestamp: str) -> int:
+    import pandas as pd
+
+    return pd.Timestamp(timestamp).value

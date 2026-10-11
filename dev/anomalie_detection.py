@@ -3,7 +3,9 @@ from data_pipeline.timeframe import TimeFrame
 from data_pipeline.feature_extraction import EXTRACTORS, build_extractors
 from contextlib import ExitStack
 from dataclasses import replace
+from html import escape
 from pathlib import Path
+from textwrap import wrap
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
@@ -47,7 +49,7 @@ CAMERA_TOPICS = [
 class RecordingTimeExtractor:
     """Use MCAP observation times for a plot without changing source extractors.
 
-    Status messages can repeat a stamp from before the recording began. Both
+    Status messages can repeat a stamp from before the recording began. All
     topics must use log_time here to compare their observations on the same clock.
     The wrapped extractor retains its original result with source timestamps.
     """
@@ -245,21 +247,33 @@ def check_control_mode(scene, dump_path):
     fig.show()
 
 
-def plot_velocity_operation_mode(kinematic_state, operation_mode, path: Path):
+def plot_velocity_operation_mode(
+    kinematic_state, operation_mode, current_gate_mode, diagnostic, path: Path
+):
     """Plot results from RecordingTimeExtractor on a shared observation timeline."""
     if any(
         source != "log_time"
-        for result in (kinematic_state, operation_mode)
+        for result in (kinematic_state, operation_mode, current_gate_mode, diagnostic)
         for source in result.timestamp_sources
     ):
         raise ValueError(
-            "Für diesen Plot beide Topics mit RecordingTimeExtractor laden."
+            "Load all four topics with RecordingTimeExtractor for this plot."
         )
     timestamps_ns = np.asarray(kinematic_state.timestamps_ns)
     mode_timestamps_ns = np.asarray(operation_mode.timestamps_ns)
-    if not len(timestamps_ns) or not len(mode_timestamps_ns):
+    gate_timestamps_ns = np.asarray(current_gate_mode.timestamps_ns)
+    diagnostic_timestamps_ns = np.asarray(diagnostic.timestamps_ns)
+    if any(
+        not len(times)
+        for times in (
+            timestamps_ns,
+            mode_timestamps_ns,
+            gate_timestamps_ns,
+            diagnostic_timestamps_ns,
+        )
+    ):
         raise ValueError(
-            "Geschwindigkeits- und Operation-Mode-Messwerte werden benötigt."
+            "Speed, operation mode, current gate mode and diagnostic samples are required."
         )
     if (
         kinematic_state.longitudinal_velocity is None
@@ -276,9 +290,30 @@ def plot_velocity_operation_mode(kinematic_state, operation_mode, path: Path):
     mode_order = mode_order[keep]
     mode_timestamps_ns = mode_timestamps_ns[keep]
 
-    origin_ns = min(timestamps_ns[0], mode_timestamps_ns[0])
+    gate_order = np.argsort(gate_timestamps_ns, kind="stable")
+    gate_timestamps_ns = gate_timestamps_ns[gate_order]
+    keep = np.r_[gate_timestamps_ns[1:] != gate_timestamps_ns[:-1], True]
+    gate_order = gate_order[keep]
+    gate_timestamps_ns = gate_timestamps_ns[keep]
+
+    diagnostic_order = np.argsort(diagnostic_timestamps_ns, kind="stable")
+    # Keep every message for hover labels, even when timestamps or levels repeat.
+    diagnostic_message_order = diagnostic_order.copy()
+    diagnostic_timestamps_ns = diagnostic_timestamps_ns[diagnostic_order]
+    keep = np.r_[diagnostic_timestamps_ns[1:] != diagnostic_timestamps_ns[:-1], True]
+    diagnostic_order = diagnostic_order[keep]
+    diagnostic_timestamps_ns = diagnostic_timestamps_ns[keep]
+
+    origin_ns = min(
+        timestamps_ns[0],
+        mode_timestamps_ns[0],
+        gate_timestamps_ns[0],
+        diagnostic_timestamps_ns[0],
+    )
     time_s = (timestamps_ns - origin_ns) / 1e9
     mode_time_s = (mode_timestamps_ns - origin_ns) / 1e9
+    gate_time_s = (gate_timestamps_ns - origin_ns) / 1e9
+    diagnostic_time_s = (diagnostic_timestamps_ns - origin_ns) / 1e9
     speed_mps = np.hypot(
         kinematic_state.longitudinal_velocity.values(),
         kinematic_state.lateral_velocity.values(),
@@ -294,6 +329,46 @@ def plot_velocity_operation_mode(kinematic_state, operation_mode, path: Path):
     }
     # Constants from the OperationModeState schema embedded in the recording.
     mode_names = {0: "Unknown", 1: "Stop", 2: "Autonomous", 3: "Local", 4: "Remote"}
+    # GateMode defines only AUTO and EXTERNAL; retain any unexpected values too.
+    gate_names = {0: "Auto", 1: "External"}
+    gate_colors = {"Auto": "#008B8B", "External": "#7B3294"}
+    diagnostic_names = {0: "OK", 1: "WARN", 2: "ERROR", 3: "STALE", None: "None"}
+    # Dedicated diagnostic palette; colors do not depend on encounter order.
+    diagnostic_colors = {
+        "OK": "#2E7D32",
+        "WARN": "#F59E0B",
+        "ERROR": "#D32F2F",
+        "STALE": "#EC4899",
+        "None": "#2563EB",
+    }
+    timeline_rows = [
+        (
+            label,
+            mode_time_s,
+            [operation_mode.records[field][i] for i in mode_order],
+            mode_names if field == "mode" else None,
+            None,
+        )
+        for field, label in fields.items()
+    ]
+    timeline_rows.append(
+        (
+            "Current gate mode",
+            gate_time_s,
+            [current_gate_mode.data[i] for i in gate_order],
+            gate_names,
+            gate_colors,
+        )
+    )
+    timeline_rows.append(
+        (
+            "Diagnostics: maximum reported level",
+            diagnostic_time_s,
+            [diagnostic.max_reported_level[i] for i in diagnostic_order],
+            diagnostic_names,
+            diagnostic_colors,
+        )
+    )
     fig = make_subplots(
         rows=2,
         cols=1,
@@ -302,7 +377,7 @@ def plot_velocity_operation_mode(kinematic_state, operation_mode, path: Path):
         vertical_spacing=0.12,
         subplot_titles=(
             "Ego speed",
-            "Operation mode timeline: bars indicate True; colors identify the mode",
+            "Status timelines: bars indicate True; colors identify modes and diagnostic levels",
         ),
     )
     fig.add_trace(
@@ -319,24 +394,39 @@ def plot_velocity_operation_mode(kinematic_state, operation_mode, path: Path):
         col=1,
     )
     colors = px.colors.qualitative.Plotly
-    for row_index, field in enumerate(fields):
-        values = [operation_mode.records[field][i] for i in mode_order]
+    for row_index, (
+        row_label,
+        status_time_s,
+        values,
+        state_names,
+        state_colors,
+    ) in enumerate(timeline_rows):
         # A state applies until the next change, at most to the last status sample.
         starts = [0] + [i for i in range(1, len(values)) if values[i] != values[i - 1]]
         segments = {}
         for start, stop in zip(starts, starts[1:] + [len(values) - 1]):
             value = values[start]
-            if value is None or (field != "mode" and not bool(value)):
+            if state_names is None and not bool(value):
+                continue
+            if value is None and None not in state_names:
                 continue
             label = (
-                mode_names.get(value, f"Unrecognized ({value})")
-                if field == "mode"
+                state_names.get(value, f"Unrecognized ({value})")
+                if state_names is not None
                 else "True"
             )
             segments.setdefault(label, []).extend(
-                [mode_time_s[start], mode_time_s[stop], None]
+                [status_time_s[start], status_time_s[stop], None]
             )
         for color_index, (label, x_values) in enumerate(segments.items()):
+            color = (
+                state_colors.get(label, "#6B7280")
+                if state_colors is not None
+                else colors[
+                    (color_index if state_names is not None else row_index)
+                    % len(colors)
+                ]
+            )
             fig.add_trace(
                 go.Scatter(
                     x=x_values,
@@ -344,33 +434,94 @@ def plot_velocity_operation_mode(kinematic_state, operation_mode, path: Path):
                     mode="lines+markers",
                     line=dict(
                         width=14,
-                        color=colors[
-                            (color_index if field == "mode" else row_index)
-                            % len(colors)
-                        ],
+                        color=color,
                     ),
-                    marker=dict(size=5),
-                    name=label if field == "mode" else fields[field],
-                    showlegend=field == "mode",
+                    marker=dict(size=5, color=color),
+                    name=label if state_names is not None else row_label,
+                    showlegend=state_names is not None,
+                    legendgroup=row_label,
+                    legendgrouptitle_text=(
+                        row_label if state_names is not None else None
+                    ),
+                    # Diagnostic details are attached to individual messages below,
+                    # not the endpoints of merged intervals. OK has no hover label.
+                    hoverinfo="skip" if state_colors is diagnostic_colors else None,
                     hovertemplate=(
-                        f"{fields[field]}: {label}<br>Time: %{{x:.3f}} s<extra></extra>"
+                        None
+                        if state_colors is diagnostic_colors
+                        else f"{row_label}: {label}<br>Time: %{{x:.3f}} s<extra></extra>"
                     ),
                 ),
                 row=2,
                 col=1,
             )
 
+    # A severity can remain unchanged while its messages change. Place hover
+    # targets at every WARN/ERROR/STALE message instead of only at level changes.
+    diagnostic_events = {}
+    for index in diagnostic_message_order:
+        level = diagnostic.max_reported_level[index]
+        if level not in (1, 2, 3):
+            continue
+        details = []
+        for status in diagnostic.statuses[index]:
+            if status["level"] not in (1, 2, 3):
+                continue
+            message = "<br>".join(
+                escape(line) for line in wrap(str(status["message"]), width=90)
+            )
+            details.append(
+                f"<b>{diagnostic_names[status['level']]}: "
+                f"{escape(str(status['name']))}</b><br>{message}"
+            )
+        timestamp_ns = int(diagnostic.timestamps_ns[index])
+        event = diagnostic_events.setdefault(
+            timestamp_ns, {"level": level, "details": []}
+        )
+        event["level"] = level
+        # Messages at identical timestamps share a tooltip so none is obscured.
+        event["details"].append("<br><br>".join(details))
+
+    for level in (1, 2, 3):
+        events = [
+            (timestamp, event)
+            for timestamp, event in diagnostic_events.items()
+            if event["level"] == level
+        ]
+        if not events:
+            continue
+        label = diagnostic_names[level]
+        fig.add_trace(
+            go.Scatter(
+                x=[(timestamp - int(origin_ns)) / 1e9 for timestamp, _ in events],
+                y=[len(timeline_rows) - 1] * len(events),
+                mode="markers",
+                marker=dict(size=8, color=diagnostic_colors[label]),
+                name=label,
+                showlegend=False,
+                legendgroup="Diagnostics: maximum reported level",
+                customdata=["<br><br>".join(event["details"]) for _, event in events],
+                hovertemplate=("Time: %{x:.3f} s<br><br>%{customdata}<extra></extra>"),
+                hoverlabel=dict(align="left"),
+            ),
+            row=2,
+            col=1,
+        )
+
     fig.update_yaxes(title_text="Speed [m/s]", row=1, col=1)
     fig.update_yaxes(
         tickmode="array",
-        tickvals=list(range(len(fields))),
-        ticktext=list(fields.values()),
-        range=[len(fields) - 0.5, -0.5],
+        tickvals=list(range(len(timeline_rows))),
+        ticktext=[row[0] for row in timeline_rows],
+        range=[len(timeline_rows) - 0.5, -0.5],
         row=2,
         col=1,
     )
     fig.update_xaxes(
-        range=[0, max(time_s[-1], mode_time_s[-1])],
+        range=[
+            0,
+            max(time_s[-1], mode_time_s[-1], gate_time_s[-1], diagnostic_time_s[-1]),
+        ],
         row=2,
         col=1,
     )
@@ -380,11 +531,11 @@ def plot_velocity_operation_mode(kinematic_state, operation_mode, path: Path):
         col=1,
     )
     fig.update_layout(
-        title="Ego speed and operation mode",
-        height=850,
+        title="Ego speed, operation mode, gate mode and diagnostics",
+        height=950,
         template="plotly_white",
         margin=dict(l=270),
-        legend_title_text="Operation mode",
+        legend_title_text="",
     )
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -396,7 +547,7 @@ def plot_velocity_operation_mode(kinematic_state, operation_mode, path: Path):
 def main():
 
     DUMP_PATH = Path(
-        "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Semesterarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/dump"
+        "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Semesterarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/analysis/scene2"
     )
 
     timeframe = TimeFrame(
@@ -404,7 +555,7 @@ def main():
         end_ns="2026-06-17 07:47:40.250000279+00:00",
     )
 
-    scene = load_scene("scene1")
+    scene = load_scene("scene2")
 
     # check_control_mode(scene, DUMP_PATH)
 
@@ -412,6 +563,7 @@ def main():
         "/localization/kinematic_state",
         "/control/vehicle_cmd_gate/operation_mode",
         "/control/current_gate_mode",
+        "/diagnostics",
     ]
 
     llm_topic_extractor = build_extractors(CONTROL_AUTHORITY)
@@ -430,8 +582,14 @@ def main():
     kinematic_state = results["/localization/kinematic_state"]
     operation_mode = results["/control/vehicle_cmd_gate/operation_mode"]
     current_gate_mode = results["/control/current_gate_mode"]
+    diagnostic = results["/diagnostics"]
+
     plot_velocity_operation_mode(
-        kinematic_state, operation_mode, DUMP_PATH / "speed_operation_mode.html"
+        kinematic_state,
+        operation_mode,
+        current_gate_mode,
+        diagnostic,
+        DUMP_PATH / "speed_operation_mode.html",
     )
 
 

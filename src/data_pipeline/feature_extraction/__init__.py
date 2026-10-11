@@ -578,7 +578,7 @@ def build_extractors(topics: Iterable[str] | None = None) -> dict:
     unknown = set(selected) - EXTRACTORS.keys()
 
     if unknown:
-        raise ValueError(f"Unregistered ROS topics: {sorted(unknown)}")
+        raise ValueError(f"unregistered ROS topics: {sorted(unknown)}")
 
     return {topic: (topic, EXTRACTORS[topic]()) for topic in selected}
 

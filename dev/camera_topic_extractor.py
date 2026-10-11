@@ -3,6 +3,7 @@ from data_pipeline.timeframe import TimeFrame
 from data_pipeline.feature_extraction import EXTRACTORS
 from contextlib import ExitStack
 from pathlib import Path
+from data_pipeline.scene_loader import load_scene, Scene
 
 LLM_TOPICS = [
     # Egozustand
@@ -36,10 +37,7 @@ CAMERA_TOPICS = [
     "/edgar/sensor/camera/basler/frontright/image_resized_compressed",
 ]
 
-# define paths
-PATH = Path(
-    "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_6_cut.mcap"
-)
+scene = load_scene("scene2")
 
 DUMP_PATH = Path(
     "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Semesterarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/dump"
@@ -65,12 +63,12 @@ with ExitStack() as stack:
         for topic in CAMERA_TOPICS
     }
     results = ros2.ros_bag_extract(
-        PATH,
+        path=scene.paths,
         extractors={
             topic: (topic, processor) for topic, processor in processors.items()
         },
-        start_ns=timeframe.start,
-        end_ns=timeframe.end,
+        # start_ns=timeframe.start,
+        # end_ns=timeframe.end,
     )
 
 for topic, processor in processors.items():
