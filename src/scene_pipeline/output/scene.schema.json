@@ -1,0 +1,418 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:scene-pipeline:scene:1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "decision_time_ns": {
+      "type": "string",
+      "pattern": "^-?[0-9]+$"
+    },
+    "route": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "number_of_total_lanes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "number_of_lanes_in_same_direction": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "left_lane_available": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "direction",
+        "number_of_total_lanes",
+        "number_of_lanes_in_same_direction",
+        "left_lane_available"
+      ],
+      "additionalProperties": false
+    },
+    "left_lane": {
+      "type": "object",
+      "properties": {
+        "same_direction": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "legal_for_ego": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "clear_to_stop_line": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rear_gap_safe": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "predicted_conflict": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "same_direction",
+        "legal_for_ego",
+        "clear_to_stop_line",
+        "rear_gap_safe",
+        "predicted_conflict"
+      ],
+      "additionalProperties": false
+    },
+    "ego": {
+      "type": "object",
+      "properties": {
+        "speed_mps": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "gear": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "speed_mps",
+        "gear"
+      ],
+      "additionalProperties": false
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^O[1-9][0-9]*$"
+          },
+          "class": {
+            "enum": [
+              "UNKNOWN",
+              "CAR",
+              "TRUCK",
+              "BUS",
+              "TRAILER",
+              "MOTORCYCLE",
+              "BICYCLE",
+              "PEDESTRIAN"
+            ]
+          },
+          "distance_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "relative_position_m": {
+            "type": "object",
+            "properties": {
+              "forward": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "left": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "forward",
+              "left"
+            ],
+            "additionalProperties": false
+          },
+          "lane": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "speed_mps": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "longitudinal_velocity_mps": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "stationary_for_s": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "stationary_duration_is_lower_bound": {
+            "type": "boolean"
+          },
+          "blocks_ego_corridor": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "predicted_conflict": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "activity_cues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "relevance": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "relevant",
+                  "unknown"
+                ]
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "status",
+              "reasons"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "class",
+          "distance_m",
+          "relative_position_m",
+          "lane",
+          "speed_mps",
+          "longitudinal_velocity_mps",
+          "stationary_for_s",
+          "stationary_duration_is_lower_bound",
+          "blocks_ego_corridor",
+          "predicted_conflict",
+          "activity_cues",
+          "relevance"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "traffic_signal": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "red",
+            "amber",
+            "green",
+            null
+          ]
+        },
+        "distance_to_stop_line_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "planner_reference_distance_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "planner_reference": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "observations": {
+          "type": "array"
+        },
+        "associated_with_ego": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "state",
+        "distance_to_stop_line_m",
+        "planner_reference_distance_m",
+        "planner_reference",
+        "observations",
+        "associated_with_ego"
+      ],
+      "additionalProperties": false
+    },
+    "intersection": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "distance_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "planner_geometry_available": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "present",
+        "distance_m",
+        "planner_geometry_available"
+      ],
+      "additionalProperties": false
+    },
+    "ego_waiting": {
+      "type": "object",
+      "properties": {
+        "time_waiting_in_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "duration_is_lower_bound": {
+          "type": "boolean"
+        },
+        "blocking_object_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "blocking_object_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "causal_relationship": {
+          "const": "not_established"
+        }
+      },
+      "required": [
+        "time_waiting_in_seconds",
+        "duration_is_lower_bound",
+        "blocking_object_id",
+        "blocking_object_ids",
+        "causal_relationship"
+      ],
+      "additionalProperties": false
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "corridor_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "distance_reference": {
+          "type": "string"
+        },
+        "blocking_definition": {
+          "type": "string"
+        },
+        "conflict_definition": {
+          "type": "string"
+        },
+        "horizon_s": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "map_available": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "corridor_source",
+        "distance_reference",
+        "blocking_definition",
+        "conflict_definition",
+        "horizon_s",
+        "map_available"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "decision_time_ns",
+    "route",
+    "left_lane",
+    "ego",
+    "objects",
+    "traffic_signal",
+    "intersection",
+    "ego_waiting",
+    "analysis"
+  ],
+  "additionalProperties": false
+}

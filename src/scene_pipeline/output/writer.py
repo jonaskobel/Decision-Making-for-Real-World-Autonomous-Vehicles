@@ -1,0 +1,63 @@
+"""Non-overwriting sample export; manifest is the completion marker."""
+
+import json
+from pathlib import Path
+
+from ..types import LLMSample
+from .summary import validate_summary
+
+
+class SampleWriter:
+    """Disk output.
+
+    Args: directory is the destination root. Existing sample directories are not overwritten.
+    """
+
+    def __init__(self, directory: str | Path):
+        """Store destination. Args: directory is a path. Returns: None."""
+        self.directory = Path(directory)
+
+    def write(self, sample: LLMSample) -> Path:
+        """Persist a sample.
+
+        Args: sample contains JSON, optional image and Plotly figures.
+        Returns: Created directory; incomplete directories have no manifest.
+        Raises: FileExistsError for an existing sample.
+        """
+        validate_summary(sample.summary)
+        manifest = json.dumps(
+            sample.manifest, ensure_ascii=False, indent=2, allow_nan=False
+        )
+        target = self.directory / sample.sample_id
+        target.mkdir(parents=True, exist_ok=False)
+        (target / "scene.json").write_text(
+            json.dumps(sample.summary, ensure_ascii=False, indent=2, allow_nan=False),
+            encoding="utf-8",
+        )
+        if sample.image_jpeg is not None:
+            (target / "camera.jpg").write_bytes(sample.image_jpeg)
+        for name, figure in sample.plots.items():
+            figure.write_html(
+                str(target / f"scene_{name}.html"),
+                include_plotlyjs=True,
+                auto_play=False,
+            )
+        (target / "manifest.json").write_text(manifest, encoding="utf-8")
+        return target
+
+    def write_events(self, events, filename: str = "events.jsonl") -> Path:
+        """Write episode audit records.
+
+        Args: events is a JSON-compatible iterable; filename is a new basename.
+        Returns: Created audit path. Raises: FileExistsError rather than overwriting.
+        """
+        if Path(filename).name != filename:
+            raise ValueError("filename must be a basename")
+        self.directory.mkdir(parents=True, exist_ok=True)
+        target = self.directory / filename
+        with target.open("x", encoding="utf-8") as stream:
+            for event in events:
+                stream.write(
+                    json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n"
+                )
+        return target

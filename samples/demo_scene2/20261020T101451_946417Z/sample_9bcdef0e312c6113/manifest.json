@@ -1,0 +1,165 @@
+{
+  "sample_id": "sample_9bcdef0e312c6113",
+  "schema_version": "1.0",
+  "scene_id": "scene2",
+  "source_recordings": [
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_31_cut.mcap",
+      "size_bytes": 538234358,
+      "modified_ns": "1784122996000000000"
+    },
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_32_cut.mcap",
+      "size_bytes": 2837202795,
+      "modified_ns": "1784122974000000000"
+    }
+  ],
+  "trigger_time_ns": "1781683473340488476",
+  "confirmation_time_ns": "1781683478340488476",
+  "trigger_group": "stopped_vehicle",
+  "trigger_anchors": [
+    "f930ae67-ce7a-9949-2fb0-e46c28f724c4"
+  ],
+  "trigger_evidence": {
+    "stopped_vehicle_ahead": {
+      "status": "true",
+      "anchors": [
+        "f930ae67-ce7a-9949-2fb0-e46c28f724c4"
+      ],
+      "stationary_for_s": {
+        "f930ae67-ce7a-9949-2fb0-e46c28f724c4": 6.299982138
+      },
+      "corridor_source": "planned_trajectory",
+      "reason": "stationary_vehicle_occupies_reference_corridor"
+    }
+  },
+  "config": {
+    "timeframe": {
+      "start_ns": null,
+      "end_ns": null
+    },
+    "observation_duration_s": 5.0,
+    "max_age_s": 0.5,
+    "history_s": 60.0,
+    "rearm_duration_s": 1.0,
+    "tick_s": 0.1,
+    "camera_topic": "/edgar/sensor/camera/basler/frontcenter/image_resized_compressed",
+    "camera_info_topic": "/edgar/sensor/camera/basler/frontcenter/camera_info",
+    "camera_max_age_s": 0.5,
+    "require_camera": true,
+    "stopped": {
+      "opening_angle_deg": 30.0,
+      "radius_m": 40.0,
+      "min_distance_m": 1.0,
+      "max_stationary_speed_mps": 0.3,
+      "min_stationary_duration_s": 1.0,
+      "min_vehicle_count": 1,
+      "require_corridor_overlap": true
+    },
+    "queue": {
+      "enabled": false,
+      "min_following_vehicle_count": 2,
+      "max_longitudinal_gap_m": 15.0,
+      "lateral_tolerance_m": 1.5,
+      "max_speed_mps": 0.5
+    },
+    "analysis": {
+      "opening_angle_deg": 100.0,
+      "radius_m": 60.0,
+      "corridor_half_width_m": 1.5,
+      "horizon_s": 5.0,
+      "ego_length_m": 4.8,
+      "ego_width_m": 2.0,
+      "maneuver_context_radius_m": 30.0
+    }
+  },
+  "object_id_map": {
+    "O1": "7bb8e525-8876-3c9f-6cf5-37cfd1a6df5f",
+    "O2": "2e9a4381-3f46-3d27-5f8d-86a9c94a6f6e",
+    "O3": "11f35bb7-b377-b4a4-066c-008bd4b40692",
+    "O4": "11a6fdd4-256a-dbea-cdda-9fb9396c34c8",
+    "O5": "7e16c7c8-1905-e12a-bc0e-ece3626f752a",
+    "O6": "79701862-4a57-eb0a-4f5d-f4122e5860f6",
+    "O7": "f930ae67-ce7a-9949-2fb0-e46c28f724c4",
+    "O8": "6ef2a6ea-6a79-7108-8eb4-903c79f12049",
+    "O9": "1d0f3c17-26ec-e73b-7603-3ad434bd6aa2",
+    "O10": "e5b34b3c-241a-f9ee-7624-f9b91b6f8b51",
+    "O11": "7d0e8d87-9096-9288-1aa8-2de78c5a4818",
+    "O12": "14143136-6d08-367f-47a1-0ca1b91f663d",
+    "O13": "3b233c8f-ce31-be00-6620-da82ef134b11",
+    "O14": "f2b1100f-b867-277e-f83f-81ffaed7cb62",
+    "O15": "6b2c90ac-2f73-3a18-e75d-22db21b6977b"
+  },
+  "run": {
+    "recorded_types": {
+      "/localization/kinematic_state": "nav_msgs/msg/Odometry",
+      "/vehicle/status/gear_status": "autoware_vehicle_msgs/msg/GearReport",
+      "/planning/scenario_planning/trajectory": "autoware_planning_msgs/msg/Trajectory",
+      "/perception/object_recognition/objects": "autoware_perception_msgs/msg/PredictedObjects",
+      "/planning/scenario_planning/lane_driving/behavior_planning/behavior_path_planner/drivable_lanes/static_obstacle_avoidance": "visualization_msgs/msg/MarkerArray",
+      "/planning/scenario_planning/lane_driving/behavior_planning/behavior_velocity_planner/debug/intersection": "visualization_msgs/msg/MarkerArray",
+      "/perception/traffic_light_recognition/traffic_signals": "autoware_perception_msgs/msg/TrafficLightGroupArray",
+      "/perception/traffic_light_recognition/frontcenter/classification/traffic_signals": "tier4_perception_msgs/msg/TrafficLightArray",
+      "/perception/traffic_light_recognition/frontcenter_long/classification/traffic_signals": "tier4_perception_msgs/msg/TrafficLightArray",
+      "/api/planning/velocity_factors": "autoware_adapi_v1_msgs/msg/VelocityFactorArray",
+      "/tf": "tf2_msgs/msg/TFMessage",
+      "/tf_static": "tf2_msgs/msg/TFMessage",
+      "/edgar/sensor/camera/basler/frontcenter/camera_info": "sensor_msgs/msg/CameraInfo",
+      "/edgar/sensor/camera/basler/frontcenter/image_resized_compressed": "sensor_msgs/msg/CompressedImage"
+    },
+    "missing_topics": [],
+    "trigger_groups": [
+      {
+        "name": "stopped_vehicle",
+        "class": "scene_pipeline.trigger.base.TriggerGroup",
+        "requires": [
+          "ego.motion",
+          "objects.tracked"
+        ],
+        "operator": "all",
+        "require_same_anchor": true,
+        "children": [
+          {
+            "name": "stopped_vehicle_ahead",
+            "class": "scene_pipeline.trigger.stopped_vehicle.StoppedVehicleAheadTrigger",
+            "requires": [
+              "ego.motion",
+              "objects.tracked"
+            ],
+            "parameters": {
+              "opening_angle_deg": 30.0,
+              "radius_m": 40.0,
+              "min_distance_m": 1.0,
+              "max_stationary_speed_mps": 0.3,
+              "min_stationary_duration_s": 1.0,
+              "min_vehicle_count": 1,
+              "require_corridor_overlap": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "camera": {
+    "status": "available",
+    "topic": "/edgar/sensor/camera/basler/frontcenter/image_resized_compressed",
+    "source_time_ns": "1781683478300000279",
+    "received_time_ns": "1781683478322152809",
+    "age_s": 0.040488197
+  },
+  "channel_ages_s": {
+    "transforms.dynamic": 0.00027112,
+    "ego.motion": 0.000432081,
+    "lanes.markers": 0.068940464,
+    "camera.calibration": 0.018858927,
+    "ego.gear": 0.015989935,
+    "ego.trajectory": 0.055434911,
+    "traffic.front": 0.011678171,
+    "traffic.signals": 0.011617561,
+    "transforms.static": 0.041532159,
+    "traffic.long": 0.062392848,
+    "objects.tracked": 0.052128848,
+    "traffic.intersection_markers": 0.002351592,
+    "traffic.planning_factors": 0.017119116
+  }
+}

@@ -36,6 +36,7 @@ ENV/
 playground/
 
 dump/
+backlog/
 /analysis
 cache/
 log/

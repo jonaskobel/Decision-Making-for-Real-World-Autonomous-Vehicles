@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "decision_time_ns": "1781682450680247877",
+  "route": {
+    "direction": null,
+    "number_of_total_lanes": null,
+    "number_of_lanes_in_same_direction": null,
+    "left_lane_available": null
+  },
+  "left_lane": {
+    "same_direction": null,
+    "legal_for_ego": null,
+    "clear_to_stop_line": null,
+    "rear_gap_safe": null,
+    "predicted_conflict": null
+  },
+  "ego": {
+    "speed_mps": 1.746259683270948,
+    "gear": "DRIVE"
+  },
+  "objects": [
+    {
+      "id": "O1",
+      "class": "CAR",
+      "distance_m": 3.376346889094667,
+      "relative_position_m": {
+        "forward": -0.8177019579338776,
+        "left": 3.2758329968864928
+      },
+      "lane": null,
+      "speed_mps": 9.982877002421436,
+      "longitudinal_velocity_mps": 9.982157757493848,
+      "stationary_for_s": 0.0,
+      "stationary_duration_is_lower_bound": true,
+      "blocks_ego_corridor": false,
+      "predicted_conflict": null,
+      "activity_cues": [],
+      "relevance": {
+        "status": "relevant",
+        "reasons": [
+          "nearby_maneuver_context",
+          "predicted_path_near_corridor"
+        ]
+      }
+    },
+    {
+      "id": "O2",
+      "class": "CAR",
+      "distance_m": 11.957511951130371,
+      "relative_position_m": {
+        "forward": 11.957453746212877,
+        "left": 0.03730909547647343
+      },
+      "lane": null,
+      "speed_mps": 0.17531208495049436,
+      "longitudinal_velocity_mps": 0.1752549537229462,
+      "stationary_for_s": 6.660001565,
+      "stationary_duration_is_lower_bound": true,
+      "blocks_ego_corridor": true,
+      "predicted_conflict": null,
+      "activity_cues": [],
+      "relevance": {
+        "status": "relevant",
+        "reasons": [
+          "inside_influence_sector",
+          "nearby_maneuver_context",
+          "occupies_reference_corridor",
+          "predicted_path_near_corridor",
+          "trigger_anchor"
+        ]
+      }
+    },
+    {
+      "id": "O3",
+      "class": "BICYCLE",
+      "distance_m": 33.3961398326171,
+      "relative_position_m": {
+        "forward": 32.34564725975906,
+        "left": -8.310310407376846
+      },
+      "lane": null,
+      "speed_mps": 6.986090939114868,
+      "longitudinal_velocity_mps": 6.985462154068761,
+      "stationary_for_s": 0.0,
+      "stationary_duration_is_lower_bound": true,
+      "blocks_ego_corridor": false,
+      "predicted_conflict": null,
+      "activity_cues": [],
+      "relevance": {
+        "status": "relevant",
+        "reasons": [
+          "inside_influence_sector"
+        ]
+      }
+    },
+    {
+      "id": "O4",
+      "class": "UNKNOWN",
+      "distance_m": 14.692981707238964,
+      "relative_position_m": {
+        "forward": 14.630984067432792,
+        "left": -1.3483384841302382
+      },
+      "lane": null,
+      "speed_mps": 0.21677404827556795,
+      "longitudinal_velocity_mps": 0.21208711811000708,
+      "stationary_for_s": 0.270002103,
+      "stationary_duration_is_lower_bound": true,
+      "blocks_ego_corridor": true,
+      "predicted_conflict": null,
+      "activity_cues": [],
+      "relevance": {
+        "status": "relevant",
+        "reasons": [
+          "inside_influence_sector",
+          "occupies_reference_corridor",
+          "predicted_path_near_corridor"
+        ]
+      }
+    }
+  ],
+  "traffic_signal": {
+    "state": null,
+    "distance_to_stop_line_m": null,
+    "planner_reference_distance_m": 174.0454864501953,
+    "planner_reference": {
+      "behavior": "traffic-signal",
+      "distance_m": 174.0454864501953,
+      "status": 1,
+      "detail": "",
+      "sequence": "",
+      "position": [
+        1990.9704955846562,
+        777.0186341900601,
+        528.9000937330761
+      ],
+      "orientation": [
+        -0.0002932144329006826,
+        0.0006298267245641502,
+        0.4220522319912689,
+        0.9065712497177382
+      ]
+    },
+    "observations": [],
+    "associated_with_ego": false
+  },
+  "intersection": {
+    "present": null,
+    "distance_m": null,
+    "planner_geometry_available": false
+  },
+  "ego_waiting": {
+    "time_waiting_in_seconds": 0.0,
+    "duration_is_lower_bound": true,
+    "blocking_object_id": "O2",
+    "blocking_object_ids": [
+      "O2",
+      "O4"
+    ],
+    "causal_relationship": "not_established"
+  },
+  "analysis": {
+    "corridor_source": "planned_trajectory",
+    "distance_reference": "ego_pose_reference_to_object_center_xy",
+    "blocking_definition": "bounding_rectangle_overlaps_reference_corridor",
+    "conflict_definition": "possible_time_aligned_bounding_circle_overlap",
+    "horizon_s": 5.0,
+    "map_available": false
+  }
+}

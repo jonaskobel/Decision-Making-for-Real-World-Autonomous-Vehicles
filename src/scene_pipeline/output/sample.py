@@ -1,0 +1,101 @@
+"""Assemble deterministic samples from one confirmed episode."""
+
+from dataclasses import asdict
+import hashlib
+import json
+
+from ..types import LLMSample, SceneSource, SceneWindow, AnalysisResult
+from ..config import PipelineConfig
+from .summary import SummaryBuilder
+from .plots import ScenePlotter
+
+
+class SampleBuilder:
+    """Sample assembly.
+
+    Args: config configures export semantics; plots enables interactive figures.
+    """
+
+    def __init__(self, config: PipelineConfig, plots: bool = True):
+        """Initialize builders. Args: config and plots flag. Returns: None."""
+        self.config = config
+        self.plots = plots
+        self.summary = SummaryBuilder(config)
+        self.plotter = ScenePlotter(config)
+
+    def build(
+        self,
+        source: SceneSource,
+        window: SceneWindow,
+        analysis: AnalysisResult,
+        camera,
+        run_metadata: dict,
+    ) -> LLMSample | None:
+        """Prepare one sample.
+
+        Args: source identifies input; window/analysis are confirmed; camera is
+            CameraBuffer; run_metadata documents schemas and trigger wiring.
+        Returns: LLMSample or None when a required camera frame is unavailable.
+        """
+        frame = camera.select(window.end_ns)
+        if frame is None and self.config.require_camera:
+            return None
+        summary, mapping = self.summary.build(window, analysis)
+        image, camera_status = None, "missing"
+        if frame is not None:
+            image = camera.decode(frame)
+            camera_status = "available"
+        settings = asdict(self.config)
+        sources = [
+            {
+                "path": str(path),
+                "size_bytes": path.stat().st_size,
+                "modified_ns": str(path.stat().st_mtime_ns),
+            }
+            for path in source.paths
+        ]
+        identity = {
+            "sources": sources,
+            "time": window.end_ns,
+            "event": window.event.key,
+            "config": settings,
+            "wiring": run_metadata.get("trigger_groups"),
+        }
+        digest = hashlib.sha256(
+            json.dumps(identity, sort_keys=True).encode()
+        ).hexdigest()[:16]
+        manifest = {
+            "sample_id": f"sample_{digest}",
+            "schema_version": "1.0",
+            "scene_id": source.name,
+            "source_recordings": sources,
+            "trigger_time_ns": str(window.start_ns),
+            "confirmation_time_ns": str(window.end_ns),
+            "trigger_group": window.event.result.name,
+            "trigger_anchors": window.event.result.anchors,
+            "trigger_evidence": window.event.result.evidence,
+            "config": settings,
+            "object_id_map": mapping,
+            "run": run_metadata,
+            "camera": {
+                "status": camera_status,
+                "topic": camera.topic,
+                "source_time_ns": None if frame is None else str(frame.source_ns),
+                "received_time_ns": None if frame is None else str(frame.received_ns),
+                "age_s": (
+                    None if frame is None else (window.end_ns - frame.source_ns) / 1e9
+                ),
+            },
+            "channel_ages_s": {
+                name: (window.end_ns - item.received_ns) / 1e9
+                for name, item in window.final_state.channels.items()
+            },
+        }
+        plots = {}
+        if self.plots:
+            reverse = {track: short for short, track in mapping.items()}
+            plots = {
+                mode: self.plotter.plot(window, analysis, mode, reverse)
+                for mode in ("all", "relevant")
+            }
+        return LLMSample(manifest["sample_id"], summary, manifest, image, plots)
