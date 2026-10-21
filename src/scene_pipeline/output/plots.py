@@ -7,12 +7,24 @@ from ..analysis.geometry import box_polygon, transform_points, transform_matrix
 from ..state.sampling import to_ego_matrix
 from ..types import AnalysisResult, SceneWindow
 from ..config import PipelineConfig
+from .plot_geometry import nearby_polygon, corridor_polygons
+
+EGO_COLOR = "#dc2626"
+ANCHOR_COLOR = "#9333ea"
+PREDICTION_COLOR = "#23766d"
+UNCERTAIN_COLOR = "#d97706"
+VEHICLE_COLOR = "#16a34a"
+OTHER_COLOR = "#2563eb"
+HISTORY_COLOR = "#74ad88"
 
 
-def add_line(figure, points, name, color, dash="solid", width=2, fill=None) -> None:
+def add_line(
+    figure, points, name, color, dash="solid", width=2, fill=None, fillcolor=None
+) -> None:
     """Append an XY trace.
 
     Args: figure is Plotly; points is XY; remaining arguments define appearance.
+        fillcolor sets surface opacity independently of the outline.
     Returns: None; figure is updated.
     """
     if not len(points):
@@ -26,8 +38,130 @@ def add_line(figure, points, name, color, dash="solid", width=2, fill=None) -> N
             name=name,
             line=dict(color=color, dash=dash, width=width),
             fill=fill,
+            fillcolor=fillcolor,
+            connectgaps=False,
         )
     )
+
+
+def object_color(analysis: AnalysisResult, row: int) -> str:
+    """Choose a consistent color for an object and its associated paths.
+
+    Args: analysis supplies recorded reasons, uncertainty and class; row selects
+        an aligned object. Anchor takes priority over uncertainty and prediction.
+    Returns: Hex color. Prediction means spatial proximity, not timed conflict.
+    """
+    reasons = analysis.reasons[row]
+    if "trigger_anchor" in reasons:
+        return ANCHOR_COLOR
+    if analysis.uncertain[row]:
+        return UNCERTAIN_COLOR
+    if "predicted_path_near_corridor" in reasons:
+        return PREDICTION_COLOR
+    if analysis.context.geometry.objects.labels[row] in (1, 2, 3, 4):
+        return VEHICLE_COLOR
+    return OTHER_COLOR
+
+
+def draw_regions(figure, analysis: AnalysisResult, config: PipelineConfig) -> None:
+    """Draw the sector, proximity circle and reference corridor behind objects.
+
+    Args: figure is the target; analysis supplies sector and corridor geometry;
+        config supplies the same radii and widths used by the analysis.
+    Returns: None. Missing corridor geometry is omitted.
+    """
+    cfg = config.analysis
+    add_line(
+        figure,
+        analysis.zone,
+        "Einflusszone",
+        "#328278",
+        width=1,
+        fill="toself",
+        fillcolor="rgba(50,130,120,0.14)",
+    )
+    add_line(
+        figure,
+        nearby_polygon(cfg.maneuver_context_radius_m),
+        f"Nähebereich ({cfg.maneuver_context_radius_m:g} m)",
+        "#d97706",
+        width=1,
+        fill="toself",
+        fillcolor="rgba(245,158,11,0.10)",
+    )
+    geometry = analysis.context.geometry
+    if geometry is None:
+        return
+    label = "Ego-Korridor"
+    if geometry.corridor_source == "straight_heading_fallback":
+        label += " (Referenzrichtung: Annahme)"
+    add_line(
+        figure,
+        corridor_polygons(geometry.corridor, cfg.corridor_half_width_m),
+        f"{label} ({2 * cfg.corridor_half_width_m:g} m breit)",
+        "#3b82f6",
+        width=0,
+        fill="toself",
+        fillcolor="rgba(59,130,246,0.22)",
+    )
+
+
+def draw_ego(figure, analysis: AnalysisResult, config: PipelineConfig) -> None:
+    """Draw the ego footprint and heading above background geometry.
+
+    Args: figure is the target; analysis supplies pose availability; config
+        defines ego dimensions and maximum measurement age.
+    Returns: None; an unavailable ego pose is not drawn.
+    """
+    if analysis.context.state.get("ego.motion", config.max_age_s) is None:
+        return
+    cfg = config.analysis
+    add_line(
+        figure,
+        box_polygon([0, 0], 0, [cfg.ego_length_m, cfg.ego_width_m]),
+        "Ego",
+        EGO_COLOR,
+        width=3,
+    )
+    figure.add_annotation(
+        x=5,
+        y=0,
+        ax=0,
+        ay=0,
+        xref="x",
+        yref="y",
+        axref="x",
+        ayref="y",
+        showarrow=True,
+        arrowcolor=EGO_COLOR,
+        arrowwidth=3,
+    )
+
+
+def draw_color_legend(figure, analysis: AnalysisResult, rows) -> None:
+    """Explain special object colors that occur in the selected plot.
+
+    Args: figure is the target; analysis and rows identify displayed objects.
+    Returns: None; legend-only marker traces do not add scene geometry.
+    """
+    colors = {object_color(analysis, row) for row in rows}
+    for color, label in (
+        (ANCHOR_COLOR, "Triggerobjekt"),
+        (PREDICTION_COLOR, "Prognose nahe Ego-Korridor"),
+        (UNCERTAIN_COLOR, "Geometrie unsicher"),
+    ):
+        if color not in colors:
+            continue
+        figure.add_trace(
+            go.Scatter(
+                x=[None],
+                y=[None],
+                mode="markers",
+                name=label,
+                marker=dict(color=color, size=10),
+                hoverinfo="skip",
+            )
+        )
 
 
 def draw_markers(figure, analysis, config) -> None:
@@ -107,9 +241,24 @@ def draw_history(figure, window, analysis, selected_ids, config) -> None:
         for identity, point in zip(update.data.ids, points):
             if selected_ids is None or str(identity) in selected_ids:
                 tracks.setdefault(str(identity), []).append(point[:2])
-    add_line(figure, ego_points, "Ego: zurückgelegter Pfad", "#dc2626", width=3)
+    add_line(figure, ego_points, "Ego: zurückgelegter Pfad", EGO_COLOR, width=3)
+    geometry = analysis.context.geometry
+    colors = (
+        {}
+        if geometry is None
+        else {
+            str(identity): object_color(analysis, row)
+            for row, identity in enumerate(geometry.ids)
+        }
+    )
     for identity, points in tracks.items():
-        add_line(figure, points, f"Track {identity[:8]}", "#74ad88", width=1)
+        add_line(
+            figure,
+            points,
+            f"Track {identity[:8]}",
+            colors.get(identity, HISTORY_COLOR),
+            width=1,
+        )
 
 
 def draw_objects(figure, analysis, selected_rows, id_map) -> None:
@@ -125,9 +274,7 @@ def draw_objects(figure, analysis, selected_rows, id_map) -> None:
             continue
         identity = str(geometry.ids[row])
         name = id_map.get(identity, identity[:8])
-        color = "#16a34a" if geometry.objects.labels[row] in (1, 2, 3, 4) else "#2563eb"
-        if analysis.uncertain[row]:
-            color = "#d97706"
+        color = object_color(analysis, row)
         width = 3 if analysis.relevant[row] else 1
         if geometry.valid[row]:
             polygon = box_polygon(
@@ -156,6 +303,7 @@ def draw_objects(figure, analysis, selected_rows, id_map) -> None:
                 mode="markers+text",
                 text=[name],
                 textposition="top center",
+                textfont=dict(color=color),
                 marker=dict(color=color),
                 showlegend=False,
                 hovertext=", ".join(analysis.reasons[row]),
@@ -191,7 +339,14 @@ def draw_predictions(figure, analysis, rows, config) -> None:
             times <= state.timestamp_ns + int(config.analysis.horizon_s * 1e9)
         )
         points = transform_points(batch.path_position[start:end], matrix)[keep, :2]
-        add_line(figure, points, "Objektprognose", "#74ad88", dash="dot", width=1)
+        add_line(
+            figure,
+            points,
+            "Objektprognose",
+            object_color(analysis, owner),
+            dash="dot",
+            width=1,
+        )
 
 
 class ScenePlotter:
@@ -213,32 +368,9 @@ class ScenePlotter:
         if mode not in ("all", "relevant"):
             raise ValueError("mode must be all or relevant")
         figure = go.Figure()
-        add_line(
-            figure, analysis.zone, "Einflusszone", "rgba(50,130,120,0.2)", fill="toself"
-        )
-        cfg = self.config.analysis
-        if analysis.context.state.get("ego.motion", self.config.max_age_s) is not None:
-            add_line(
-                figure,
-                box_polygon([0, 0], 0, [cfg.ego_length_m, cfg.ego_width_m]),
-                "Ego",
-                "#dc2626",
-                width=3,
-            )
-            figure.add_annotation(
-                x=5,
-                y=0,
-                ax=0,
-                ay=0,
-                xref="x",
-                yref="y",
-                axref="x",
-                ayref="y",
-                showarrow=True,
-                arrowcolor="#dc2626",
-                arrowwidth=3,
-            )
+        draw_regions(figure, analysis, self.config)
         geometry = analysis.context.geometry
+        rows = np.empty(0, dtype=int)
         selected_ids = None
         if geometry is not None:
             rows = (
@@ -249,14 +381,17 @@ class ScenePlotter:
             selected_ids = (
                 set(map(str, geometry.ids[rows])) if mode == "relevant" else None
             )
-            draw_objects(figure, analysis, rows, id_map)
+        draw_markers(figure, analysis, self.config)
+        draw_history(figure, window, analysis, selected_ids, self.config)
+        if geometry is not None:
             draw_predictions(figure, analysis, rows, self.config)
             label = (
                 "Geplante Trajektorie"
                 if geometry.corridor_source == "planned_trajectory"
                 else "Referenzrichtung (Annahme)"
             )
-            add_line(figure, geometry.corridor, label, "#dc2626", dash="dash")
+            add_line(figure, geometry.corridor, label, EGO_COLOR, dash="dash")
+            draw_objects(figure, analysis, rows, id_map)
             if analysis.uncertain.any():
                 figure.add_annotation(
                     x=0,
@@ -266,9 +401,9 @@ class ScenePlotter:
                     showarrow=False,
                     text=f"{int(analysis.uncertain.sum())} Objekte: Geometrie unvollständig",
                 )
-        draw_history(figure, window, analysis, selected_ids, self.config)
-        draw_markers(figure, analysis, self.config)
+        draw_ego(figure, analysis, self.config)
         self._draw_traffic(figure, analysis)
+        draw_color_legend(figure, analysis, rows)
         figure.update_layout(
             title=f"{'Gesamtszene' if mode == 'all' else 'Relevante Szene'} · "
             f"{(window.end_ns-window.start_ns)/1e9:.2f} s Beobachtung",

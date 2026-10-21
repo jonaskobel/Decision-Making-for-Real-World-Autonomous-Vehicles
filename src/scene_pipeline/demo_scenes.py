@@ -10,7 +10,7 @@ Jeder Standardlauf erhält einen eigenen Ausgabeordner unter samples/demo_<SCENE
 from __future__ import annotations
 
 # Szenenname aus scenes/scenes.yml; zum Wechseln beispielsweise "scene2" eintragen.
-SCENE = "scene2"
+SCENE = "scene1"
 
 import sys
 
@@ -49,10 +49,13 @@ def main(output_dir: str | Path | None = None, *, plots: bool = True) -> Path:
         output_dir = PROJECT_ROOT / "samples" / f"demo_{SCENE}" / run_id
     output_dir = Path(output_dir).expanduser().resolve()
 
+    from scene_pipeline.config import AnalysisConfig
+
     # Keine Zeitbegrenzung: die gesamte Aufnahme wird untersucht.
     config = PipelineConfig(
         timeframe=TimeFrame(),
         observation_duration_s=5.0,
+        analysis=AnalysisConfig(maneuver_context_radius_m=30.0),
     )
     pipeline = ScenePipeline(config, plots=plots)
     writer = SampleWriter(output_dir)

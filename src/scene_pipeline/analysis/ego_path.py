@@ -138,8 +138,11 @@ class EgoPathAnalyzer:
         Returns: One result shared by summary and both plots.
         """
         context = build_context(window.final_state, history, self.config)
+
         geometry = context.geometry
+
         map_context = self.map_provider.context(window.final_state)
+
         traffic = evaluate_traffic_context(
             window.final_state, map_context, self.config.max_age_s
         )
@@ -148,17 +151,35 @@ class EgoPathAnalyzer:
         )
         if geometry is None:
             return unknown_analysis(context, traffic, map_context, zone, self.config)
+
         cfg = self.config.analysis
         sector = sector_mask(geometry.position, cfg.opening_angle_deg, cfg.radius_m)
+
         nearby = (geometry.distance <= cfg.maneuver_context_radius_m) & np.isin(
             geometry.objects.labels, (1, 2, 3, 4, 5, 6)
         )
+
         spatial, conflicts = prediction_evidence(context, self.config)
+
         anchors = np.isin(geometry.ids, window.event.result.anchors)
+
+        # Objects get choosen when one of the following conditions ist TRUE:
+
+        # Sektor: Objektzentrum innerhalb von 100° Öffnungswinkel und 60 m Radius.
+        # Nähe: Fahrzeug einschließlich Fahrrad innerhalb von 30 m, unabhängig von der Richtung.
+        # Korridor: Objektfläche überschneidet den Ego-Referenzkorridor.
+        # Prognose: Vorhergesagter Objektpfad liegt räumlich nahe am Korridor.
+        # Anker: Objekt hat die bestätigte Trigger-Episode ausgelöst.
+
+        # => Export: Objekt ist im JSON und Relevanzplot enthalten.
+
         relevant = geometry.valid & (
             sector | nearby | geometry.corridor_overlap | spatial | anchors
         )
+
+        # translate the reasons in readable markings
         reasons = build_reasons(geometry, sector, nearby, spatial, anchors, conflicts)
+
         return AnalysisResult(
             context,
             relevant,

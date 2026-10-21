@@ -3,6 +3,11 @@
 Eine eigenständige Pipeline für **ROS-Bag → bestätigtes Ereignis → LLM-Sample**.
 Die Implementierung verwendet keine Module des alten Projekts.
 
+Für neue Erweiterungen gilt der Leitfaden
+[Coding Principles](CODING_PRINCIPLES.md). Er beschreibt Modulgrenzen,
+Schnittstellen, Dokumentation, Konfiguration und die Einbindung neuer
+Extraktoren und Trigger.
+
 ## Schnell starten
 
 Im Repository-Stamm, mit einer Python-Umgebung ab Version 3.10:
@@ -345,6 +350,20 @@ Die Plots zeigen den Zustand bei Bestätigung, gemessene Pfade aus dem Fenster
 und die dann bekannten Prognosen. Die HTML-Dateien sind interaktiv (Zoom,
 Hover, Legende); sie enthalten in dieser Version keine zeitliche Animation.
 Plotframes ändern die Analyse nicht.
+
+Beide Plotmodi zeigen den Einflusssektor in transparentem Türkis, den
+konfigurierten Nähebereich als orangefarbenen Kreis und den Ego-Korridor als
+blaues Band. Kreisradius und Korridorbreite stammen aus `AnalysisConfig`.
+Die Korridorfläche folgt denselben erweiterten Pfadsegmenten wie die
+Überschneidungsprüfung; ein gerader Ersatzpfad bleibt als Annahme bezeichnet.
+
+Triggerobjekte sind lila. Objekte mit dem Auswahlgrund
+`predicted_path_near_corridor` sind dunkeltürkis; diese Farbe bezeichnet
+räumliche Prognosenähe und keinen bestätigten zeitgleichen Konflikt.
+Lila hat Vorrang, wenn beide Gründe gelten. Umriss, Richtungspfeil,
+Prognosepfade und zugehörige Historie verwenden dieselbe Objektfarbe.
+Die Darstellung ändert weder Auswahlmasken noch JSON-Inhalte. Bereits
+gespeicherte HTML-Dateien müssen durch einen neuen Lauf neu erzeugt werden.
 
 `manifest.json` wird zuletzt geschrieben und kennzeichnet einen abgeschlossenen
 Export. Der Sample-Hash berücksichtigt Quellenmetadaten, Bestätigungszeitpunkt,

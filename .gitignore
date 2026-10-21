@@ -39,6 +39,7 @@ dump/
 backlog/
 /analysis
 cache/
+samples/
 log/
 *.tmp
 *.temp
