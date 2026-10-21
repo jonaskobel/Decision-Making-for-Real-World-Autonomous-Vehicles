@@ -15,6 +15,7 @@ dependencies = [
     "Pillow",
     "plotly",
     "PyYAML",
+    "jsonschema>=4",
 ]
 
 [project.optional-dependencies]
@@ -22,3 +23,6 @@ video = ["av>=14"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"scene_pipeline.output" = ["scene.schema.json"]

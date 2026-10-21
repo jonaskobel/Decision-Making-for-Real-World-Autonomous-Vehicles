@@ -8,6 +8,7 @@ from ..types import LLMSample, SceneSource, SceneWindow, AnalysisResult
 from ..config import PipelineConfig
 from .summary import SummaryBuilder
 from .plots import ScenePlotter
+from .data import build_sample_data
 
 
 class SampleBuilder:
@@ -90,6 +91,11 @@ class SampleBuilder:
                 name: (window.end_ns - item.received_ns) / 1e9
                 for name, item in window.final_state.channels.items()
             },
+            "selection_quality": {
+                "selection_policy": "relevant_only",
+                "excluded_uncertain_count": int(analysis.uncertain.sum()),
+                "geometry_available": analysis.context.geometry is not None,
+            },
         }
         plots = {}
         if self.plots:
@@ -98,4 +104,5 @@ class SampleBuilder:
                 mode: self.plotter.plot(window, analysis, mode, reverse)
                 for mode in ("all", "relevant")
             }
-        return LLMSample(manifest["sample_id"], summary, manifest, image, plots)
+        data = build_sample_data(summary, manifest)
+        return LLMSample(manifest["sample_id"], data.scene, manifest, image, plots, data)

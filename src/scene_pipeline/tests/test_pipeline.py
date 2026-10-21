@@ -189,8 +189,8 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(samples[0].manifest["trigger_group"], "extension")
         self.assertEqual(samples[0].summary["objects"][0]["stationary_for_s"], 0.0)
 
-    def test_unlocalized_observation_is_exported_as_unknown(self):
-        """Missing coordinate transforms do not silently remove known observations."""
+    def test_unlocalized_observation_is_reported_in_selection_quality(self):
+        """Unknown relevance stays in analysis and quality, outside prompt objects."""
         pipeline = self.pipeline()
         pipeline.store.update(ego_update(10_000_000_000))
         pipeline.store.update(object_update(10_000_000_000, frame="unavailable"))
@@ -200,10 +200,11 @@ class PipelineTests(unittest.TestCase):
         window = SceneWindow(state.timestamp_ns, state.timestamp_ns, (), state, event)
         analysis = pipeline.analyzer.analyze(window, pipeline.history)
         summary, _ = pipeline.builder.summary.build(window, analysis)
-        self.assertEqual(len(summary["objects"]), 1)
-        self.assertIsNone(summary["objects"][0]["distance_m"])
-        self.assertIsNone(summary["objects"][0]["blocks_ego_corridor"])
-        self.assertEqual(summary["objects"][0]["relevance"]["status"], "unknown")
+        self.assertEqual(summary["objects"], [])
+        self.assertEqual(int(analysis.uncertain.sum()), 1)
+        sample = pipeline.builder.build(self.source, window, analysis, pipeline.camera, {})
+        self.assertEqual(sample.data.objects, ())
+        self.assertEqual(sample.data.quality["excluded_uncertain_count"], 1)
 
 
 class RulesTests(unittest.TestCase):

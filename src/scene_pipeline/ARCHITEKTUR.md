@@ -7,6 +7,9 @@ aus einer Aufnahme ein Sample für ein LLM entsteht.
 Die kurze Anleitung zum Starten steht in [README.md](README.md).
 Der zentrale Ablauf steht in [pipeline.py](pipeline.py).
 
+Die anschließende Modellverarbeitung ist implementiert und ausführlich in der
+[Architektur der LLM-Pipeline](../llm_pipeline/ARCHITEKTUR.md) beschrieben.
+
 ## 1. Was die Pipeline macht
 
 Die Pipeline durchsucht eine ROS-Aufnahme nach definierten Situationen.
@@ -22,8 +25,9 @@ Erst nach dieser Bestätigung entstehen:
 4. Zwei Plots: gesamte darstellbare Szene und relevante Objekte.
 5. Ein Manifest mit Herkunft, Zeitstempeln, Einstellungen und Triggernachweisen.
 
-Die Pipeline führt selbst keinen LLM-Aufruf aus. Sie liefert die Daten, die
-ein späterer Modelladapter an ein LLM übergeben kann.
+Die Scene Pipeline führt selbst keinen LLM-Aufruf aus. Ihre Samples werden
+von der getrennten LLM-Pipeline geladen, durch Python-Templates beschrieben
+und über die vorhandenen Modellwrapper verarbeitet.
 
 ### Aufnahme, Episode und Sample sind unterschiedliche Dinge
 
@@ -721,9 +725,10 @@ Fehlt die Koordinatenbeziehung, können frische Objektbeobachtungen trotzdem
 als unsicher erhalten bleiben. Ihre Entfernungen werden dann beispielsweise
 `null`, und die Relevanz erhält den Status `unknown`.
 
-Der JSON-Export enthält `relevant OR uncertain`. Ein Objekt mit unbekannter
-Geometrie wird also nicht automatisch als irrelevant verworfen.
-Ohne Position lässt es sich allerdings nicht sinnvoll im Geometrieplot zeichnen.
+Der JSON-Export und der Relevanzplot enthalten ausschließlich `relevant`.
+Unsichere Objekte bleiben im Analysekontext erhalten; ihre Anzahl wird als
+`selection_quality.excluded_uncertain_count` im Manifest und in SampleData
+dokumentiert. Eine leere ausgewählte Objektliste beweist daher keine freie Straße.
 
 ### Bedeutung von „blockiert“
 
@@ -801,7 +806,7 @@ Die wichtigsten JSON-Bereiche sind:
 | `route` | Fahrtrichtung und Fahrspurinformationen, soweit belegt. |
 | `left_lane` | Eigenschaften der linken Spur, soweit belegt. |
 | `ego` | Geschwindigkeitsbetrag und Gang. |
-| `objects` | Relevante und unsichere Objekte mit Abständen, Bewegung und Gründen. |
+| `objects` | Ausschließlich relevante Objekte mit Abständen, Bewegung und Gründen. |
 | `traffic_signal` | Zugeordneter Signalzustand, Beobachtungen und Planerreferenz. |
 | `intersection` | Kartenkontext und Verfügbarkeit von Planergeometrie. |
 | `ego_waiting` | Beobachtete Wartezeit und geometrische Blockadekandidaten. |
@@ -862,6 +867,11 @@ Zeitschieberegler und keine Animation.
 `SampleBuilder.build(...)` verbindet Analyse, Zusammenfassung, Kamera und
 Plots zu einem `LLMSample`. Es liefert `None`, wenn ein erforderliches Bild fehlt.
 
+Zusätzlich erstellt es `SampleData`: eine vom laufenden Zustand unabhängige
+Kopie der relevanten Szenenfakten, Kamerametadaten und Auswahlqualität.
+Dieses Paket ist die gemeinsame Eingabe aller späteren Python-Templates.
+`summary` bleibt als Szenenbeschreibung für bestehende Aufrufer verfügbar.
+
 Das Manifest dokumentiert unter anderem:
 
 - Quelle und Dateimetadaten;
@@ -883,6 +893,7 @@ samples/run_001/
 ├── events.jsonl
 └── sample_<hash>/
     ├── scene.json
+    ├── sample_data.json
     ├── camera.jpg
     ├── scene_all.html
     ├── scene_relevant.html
@@ -1145,9 +1156,12 @@ passende Kalibrierung sowie die tatsächliche Bildskalierung und Verzerrung.
 `CameraInfoExtractor` und die TF-Kanäle liefern dafür Grundlagen, ersetzen
 aber nicht die Prüfung ihrer zeitlichen und geometrischen Zusammengehörigkeit.
 
-Ein LLM-Adapter kann anschließend `sample.summary` und `sample.image_jpeg`
-entgegennehmen. Modellaufruf, Prompt, Antwortprüfung und Speicherung der
-Modellantwort sind noch nicht Bestandteil dieser Pipeline.
+Die [LLM-Pipeline](../llm_pipeline/ARCHITEKTUR.md) verarbeitet gespeicherte Samples
+bereits mit vier Python-Templates und den bestehenden Qwen-/Gemma-Wrappern.
+System-Prompts und Aktionssets sind versionierte Ressourcen. Modellantworten
+und neutrale Gegenüberstellungen mit manueller Ground Truth werden unter
+`sample_.../llm_runs/<run_id>/` gespeichert. Der SampleWriter selbst bleibt
+für den Szenenexport zuständig.
 
 ## 17. Performance: Was bereits eingespart wird
 
@@ -1207,7 +1221,7 @@ Die Tests prüfen unter anderem:
 | `confirmed`, dann `sample_skipped` | Kein zulässiges Kamerabild bei erforderlicher Kamera. |
 | Keine erneute Ausgabe trotz anhaltender Blockade | Erwartetes Verhalten: eine Ausgabe pro bestätigter Episode bis zur Wiederfreigabe. |
 | Spur- oder Ampelfelder sind `null` | Zugehörige Kartenbeziehung oder belastbare Beobachtung fehlt. |
-| Nur wenige Objekte im JSON | Export enthält relevante und unsichere aktuelle Objekte, nicht sämtliche historischen IDs. |
+| Nur wenige Objekte im JSON | Export enthält ausschließlich relevante aktuelle Objekte; unsichere Auswahlen sind als Qualitätsinformation dokumentiert. |
 | `FileExistsError` beim Export | Neues Ausgabeziel verwenden; vorhandene Samples werden geschützt. |
 
 `events.jsonl` erklärt die Episodenübergänge.
@@ -1226,10 +1240,31 @@ Noch gesondert zu ergänzen sind:
 - ein konkreter Kartenimport mit belastbarer Spur- und Ampelzuordnung;
 - eine fachliche Prüfung von Spurwechsellegalität und sicheren rückwärtigen Lücken;
 - Bildprojektion von Objektboxen und visuelle Aktivitätserkennung;
-- ein Modelladapter für tatsächliche LLM-Anfragen;
+- fachliche Qualitäts-KPIs für die bereits angebundene LLM-Pipeline;
 - eine zeitliche Plotanimation;
 - gegebenenfalls einheitliche Szenenzusammenführung bei mehreren gleichzeitigen Triggerankern.
 
 Die Extraktion erhält viele Detailfelder der unterstützten Nachrichten,
 ist aber kein verlustloses Archiv sämtlicher ROS-Topics. Der Standard-JSON-Export
 ist eine bewusst ausgewählte Beschreibung des Entscheidungskontexts.
+
+## 20. Anschluss an die LLM-Pipeline
+
+```mermaid
+flowchart LR
+    Sample[SampleBuilder: SampleData und LLMSample] --> Writer[SampleWriter]
+    Writer --> Loader[SampleLoader]
+    Loader --> Prompts[PromptBuilder und Python-Templates]
+    Resources[System-Prompt und Aktionsset] --> Prompts
+    Prompts --> Models[ModelRunner: pro Modell alle Prompts]
+    Models --> Compare[Validation: Gegenüberstellung]
+    GT[Manuelle Ground Truth] --> Compare
+    Compare --> Review[Markdown-Review]
+```
+
+Der Einstieg ist `python -m llm_pipeline prepare` für die Eingabevorbereitung
+und `python -m llm_pipeline run` für Modellläufe. Beide verwenden gespeicherte
+Samples; ein erneuter Bag-Replay ist nicht erforderlich.
+Konkrete Befehle stehen in [LLM Pipeline README](../llm_pipeline/README.md).
+Die Datenverträge, Erweiterungspunkte und Modell-Lebenszyklen stehen im
+zusätzlichen [Architektur-Dokument](../llm_pipeline/ARCHITEKTUR.md).

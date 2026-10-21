@@ -376,7 +376,7 @@ class ScenePlotter:
             rows = (
                 np.arange(len(geometry.ids))
                 if mode == "all"
-                else np.flatnonzero(analysis.relevant | analysis.uncertain)
+                else np.flatnonzero(analysis.relevant)
             )
             selected_ids = (
                 set(map(str, geometry.ids[rows])) if mode == "relevant" else None

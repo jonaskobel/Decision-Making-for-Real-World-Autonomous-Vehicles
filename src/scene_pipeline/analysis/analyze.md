@@ -379,13 +379,14 @@ Der [SummaryBuilder](../output/summary.py) und der
 [ScenePlotter](../output/plots.py) verwenden für den gefilterten Output:
 
 ```python
-analysis.relevant | analysis.uncertain
+analysis.relevant
 ```
 
-Unsichere Beobachtungen werden also zusätzlich erhalten, statt sie als
-irrelevant zu behandeln. Ohne nutzbare Position kann ein Objekt zwar mit
-unbekannten Werten im JSON stehen, aber nicht geometrisch im Plot eingezeichnet
-werden.
+Unsichere Beobachtungen bleiben im Analyseergebnis erhalten, gehören aber nicht
+zur gefilterten Objektliste für Prompts. Der SampleBuilder dokumentiert ihre
+Anzahl als `excluded_uncertain_count` in der Auswahlqualität. Eine leere
+Objektliste darf deshalb nicht als Beweis einer freien Straße gelten.
+Der Gesamtplot verwendet weiterhin den vollständigen darstellbaren Kontext.
 
 ```mermaid
 flowchart TD
@@ -405,7 +406,7 @@ flowchart TD
     Map --> Result
     Zone[Einflusszone als Polygon] --> Result
     Unknown --> Result
-    Result --> JSON[JSON: relevante und unsichere Objekte]
+    Result --> JSON[JSON: ausschließlich relevante Objekte]
     Result --> RelevantPlot[Relevanzplot: ausgewählte darstellbare Objekte]
     Result --> AllPlot[Gesamtplot: alle darstellbaren aktuellen Objekte]
 ```

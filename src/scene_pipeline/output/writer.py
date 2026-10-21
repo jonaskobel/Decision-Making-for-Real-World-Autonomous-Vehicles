@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ..types import LLMSample
 from .summary import validate_summary
+from .data import build_sample_data
 
 
 class SampleWriter:
@@ -25,11 +26,16 @@ class SampleWriter:
         Raises: FileExistsError for an existing sample.
         """
         validate_summary(sample.summary)
+        data = sample.data or build_sample_data(sample.summary, sample.manifest)
         manifest = json.dumps(
             sample.manifest, ensure_ascii=False, indent=2, allow_nan=False
         )
         target = self.directory / sample.sample_id
         target.mkdir(parents=True, exist_ok=False)
+        (target / "sample_data.json").write_text(
+            json.dumps(data.to_dict(), ensure_ascii=False, indent=2, allow_nan=False),
+            encoding="utf-8",
+        )
         (target / "scene.json").write_text(
             json.dumps(sample.summary, ensure_ascii=False, indent=2, allow_nan=False),
             encoding="utf-8",

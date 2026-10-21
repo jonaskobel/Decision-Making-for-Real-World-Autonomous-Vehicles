@@ -323,6 +323,45 @@ class AnalysisResult:
 
 
 @dataclass(frozen=True)
+class SampleData:
+    """Decision-time facts passed to every prompt template.
+
+    Args:
+        scene: Validated scene dictionary containing only relevant objects.
+        camera: Image timing and availability, without image bytes.
+        quality: Selection policy and missing/uncertain information.
+
+    Nested mappings are read-only by contract; builders copy them from live state.
+    Ground truth, model answers and full unfiltered object batches never belong here.
+    """
+
+    scene: Mapping[str, Any]
+    camera: Mapping[str, Any]
+    quality: Mapping[str, Any]
+
+    @property
+    def objects(self) -> tuple[Mapping[str, Any], ...]:
+        """Access selected objects. Args: None. Returns: Ordered object records."""
+        return tuple(self.scene["objects"])
+
+    @property
+    def object_ids(self) -> tuple[str, ...]:
+        """Access stable sample-local IDs. Args: None. Returns: Ordered ID tuple."""
+        return tuple(obj["id"] for obj in self.objects)
+
+    def to_dict(self) -> dict:
+        """Copy exportable facts. Args: None. Returns: Independent JSON payload."""
+        from copy import deepcopy
+
+        return deepcopy({
+            "schema_version": "1.0",
+            "scene": dict(self.scene),
+            "camera": dict(self.camera),
+            "quality": dict(self.quality),
+        })
+
+
+@dataclass(frozen=True)
 class LLMSample:
     """Exportable multimodal sample.
 
@@ -332,6 +371,7 @@ class LLMSample:
         manifest: Provenance and quality information.
         image_jpeg: Selected JPEG bytes, or None.
         plots: Plotly figures keyed by all/relevant.
+        data: Frozen-in-time prompt facts; optional for older Python callers.
     """
 
     sample_id: str
@@ -339,3 +379,4 @@ class LLMSample:
     manifest: Mapping[str, Any]
     image_jpeg: bytes | None
     plots: Mapping[str, Any]
+    data: SampleData | None = None

@@ -4,9 +4,14 @@ Eine eigenständige Pipeline für **ROS-Bag → bestätigtes Ereignis → LLM-Sa
 Die Implementierung verwendet keine Module des alten Projekts.
 
 Für neue Erweiterungen gilt der Leitfaden
-[Coding Principles](CODING_PRINCIPLES.md). Er beschreibt Modulgrenzen,
+[Coding Principles](../../CODING_PRINCIPLES.md). Er beschreibt Modulgrenzen,
 Schnittstellen, Dokumentation, Konfiguration und die Einbindung neuer
 Extraktoren und Trigger.
+
+Die anschließende [LLM-Pipeline](../llm_pipeline/README.md) erstellt Python-
+Templatevarianten, führt Modellversuche aus und exportiert Gegenüberstellungen
+mit manueller Ground Truth. Ihre
+[Architektur](../llm_pipeline/ARCHITEKTUR.md) ergänzt die Szenenverarbeitung.
 
 ## Schnell starten
 

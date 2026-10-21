@@ -93,7 +93,7 @@ class SummaryBuilder:
         speed = (
             None if motion is None else finite(np.linalg.norm(motion.data.velocity[:2]))
         )
-        rows = np.flatnonzero(analysis.relevant | analysis.uncertain)
+        rows = np.flatnonzero(analysis.relevant)
         mapping = {
             f"O{i+1}": str(context.geometry.ids[row]) for i, row in enumerate(rows)
         }
@@ -168,6 +168,9 @@ def validate_summary(summary: dict) -> None:
     ids = [obj["id"] for obj in summary["objects"]]
     if len(ids) != len(set(ids)):
         raise ValueError("Duplicate output object IDs")
+    primary = summary["ego_waiting"]["blocking_object_id"]
+    if primary is not None and primary not in summary["ego_waiting"]["blocking_object_ids"]:
+        raise ValueError("Primary blocker must occur in blocking_object_ids")
     for identity in summary["ego_waiting"]["blocking_object_ids"]:
         if identity not in ids:
             raise ValueError("Blocking object reference does not exist")
