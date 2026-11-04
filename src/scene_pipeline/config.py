@@ -160,6 +160,7 @@ def load_config(path) -> PipelineConfig:
     values = yaml.safe_load(Path(path).read_text()) or {}
     if not isinstance(values, dict):
         raise ValueError("Configuration must be a YAML mapping")
+
     for name, constructor in (
         ("stopped", StoppedVehicleConfig),
         ("queue", QueueConfig),

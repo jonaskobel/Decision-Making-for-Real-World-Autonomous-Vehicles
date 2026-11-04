@@ -43,6 +43,7 @@ class CameraBuffer:
         Args: message must be a sensor_msgs/CompressedImage envelope.
         Returns: None; expired frames are released.
         """
+
         data = message.data
         self.frames.append(
             CameraFrame(
@@ -63,6 +64,7 @@ class CameraBuffer:
         Args: timestamp_ns is the decision cutoff.
         Returns: Frame with greatest source timestamp, or None.
         """
+
         eligible = [
             frame
             for frame in self.frames
@@ -77,6 +79,7 @@ class CameraBuffer:
         Args: frame is selected original compressed data.
         Returns: JPEG bytes. Raises: Pillow errors for corrupt/unsupported data.
         """
+
         with Image.open(BytesIO(frame.payload)) as image:
             target = BytesIO()
             image.convert("RGB").save(target, format="JPEG", quality=95)
@@ -93,6 +96,7 @@ class CameraInfoExtractor:
 
     def __init__(self, topic: str):
         """Store topic. Args: topic is an exact ROS name. Returns: None."""
+
         self.topics = (topic,)
 
     def extract(self, message: BagMessage) -> tuple[ChannelUpdate, ...]:
@@ -101,6 +105,7 @@ class CameraInfoExtractor:
         Args: message contains sensor_msgs/CameraInfo.
         Returns: Persistent calibration; image resizing is not silently assumed.
         """
+
         m = message.data
         data = {
             "width": int(m.width),

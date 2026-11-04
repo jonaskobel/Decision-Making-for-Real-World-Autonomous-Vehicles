@@ -12,16 +12,8 @@ Ein ROS-Bag wird hier nicht erneut verarbeitet.
 """
 
 from __future__ import annotations
-
-# Zum Wechseln der gespeicherten Szene beispielsweise "scene2" eintragen.
-SCENE = "scene1"
-
-# True führt zusätzlich alle konfigurierten Modelle aus und entlädt sie danach.
-RUN_MODELS = True
-
 import sys
 
-# Beim direkten Start darf das lokale types.py nicht die Standardbibliothek verdecken.
 if __name__ == "__main__" and not __package__:
     sys.path.pop(0)
 
@@ -38,10 +30,10 @@ from llm_pipeline.config import load_config
 from llm_pipeline.pipeline import LLMPipeline
 from llm_pipeline.sample_loader import discover_samples
 
-# Optional einen bestimmten Sample-Ordner oder Szenenlauf fest vorgeben.
-# None wählt automatisch den neuesten Lauf mit abgeschlossenen Samples.
 SAMPLES_DIR: str | Path | None = None
 EXPERIMENT_CONFIG = PROJECT_ROOT / "experiments" / "configs" / "baseline.yaml"
+SCENE = "scene2"
+RUN_MODELS = True
 
 
 def latest_sample_run(scene: str) -> Path:
@@ -86,15 +78,25 @@ def main(
         Absolute Pfade der neuen LLM-Läufe, jeweils im zugehörigen Sample-Ordner.
         Vorhandene Läufe bleiben erhalten.
     """
+
+    # select specific sample
     selected_dir = samples_dir if samples_dir is not None else SAMPLES_DIR
+
+    # or select latest sample of the scene
     if selected_dir is None:
         selected_dir = latest_sample_run(SCENE)
+
+    # get paths
     selected_dir = Path(selected_dir).expanduser().resolve()
     selected_config = Path(config_path or EXPERIMENT_CONFIG).expanduser().resolve()
     execute_models = RUN_MODELS if run_models is None else run_models
 
+    # check if scene.json & manifest.json for seleted sample exists
     samples = discover_samples([selected_dir])
+
+    # load the baseline file
     config = load_config(selected_config)
+
     pipeline = LLMPipeline(config)
 
     print(f"Samples aus: {selected_dir}", flush=True)
@@ -103,11 +105,13 @@ def main(
         f"{len(samples)} Samples, {len(config.variants)} Promptvarianten.",
         flush=True,
     )
+
     mode = "Modellläufe aktiviert" if execute_models else "Nur Prompts und Reviews"
     print(f"Modus: {mode}", flush=True)
 
     started = perf_counter()
     outputs = pipeline.run(samples, run_models=execute_models)
+
     for output in outputs:
         print(f"LLM-Lauf: {output}", flush=True)
         print(f"Review: {output / 'review.md'}", flush=True)

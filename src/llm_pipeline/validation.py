@@ -50,32 +50,43 @@ def ground_truth_status(
     """
     if document is None:
         return "missing", []
+
     if document.get("schema_version") != "1.0":
         return "invalid", ["Unsupported ground-truth schema_version"]
+
     if document.get("sample_id") != prompt.sample_id:
         return "incompatible", ["Ground truth belongs to another sample"]
+
     if document.get("action_set") != prompt.provenance["action_set"]:
         return "incompatible", ["Ground truth refers to another action-set version"]
+
     if document.get("status") == "draft":
         return "draft", []
+
     if document.get("status") != "complete":
         return "invalid", ["Ground-truth status must be draft or complete"]
+
     expected = document.get("expected")
+
     if not isinstance(expected, dict):
         return "invalid", ["expected must be a mapping"]
+
     schema = dict(prompt.response_schema)
     schema["required"] = ["scene_interpretation", "recommendation"]
     errors = schema_errors(expected, schema)
+
     if (
         not isinstance(document.get("description"), str)
         or not document["description"].strip()
     ):
         errors.append("A complete annotation needs a situation description")
+
     return ("invalid", errors) if errors else ("complete", [])
 
 
 def reject_constant(value: str) -> None:
     """Reject nonstandard numeric JSON. Args: value is NaN/Infinity. Raises: ValueError."""
+
     raise ValueError(f"Non-finite JSON token: {value}")
 
 
@@ -85,12 +96,15 @@ def parse_output(text: str) -> tuple[dict | None, list[str]]:
     Args: text is the unmodified model response.
     Returns: Object and no errors, or None and a parsing error.
     """
+
     try:
         document = json.loads(text, parse_constant=reject_constant)
     except ValueError as error:
         return None, [f"Invalid JSON: {error}"]
+
     if not isinstance(document, dict):
         return None, ["Model output must be a JSON object"]
+
     return document, []
 
 
@@ -100,6 +114,7 @@ def schema_errors(document: dict, schema: dict) -> list[str]:
     Args: document is parsed data; schema is the sample-bound output contract.
     Returns: Readable errors with field locations.
     """
+
     return [
         f"{'.'.join(map(str, error.absolute_path)) or 'output'}: {error.message}"
         for error in Draft202012Validator(schema).iter_errors(document)
@@ -115,6 +130,7 @@ def compare_output(
         manually maintained and is never used to build the model input.
     Returns: Parsing/contract diagnostics, annotation status and side-by-side rows.
     """
+
     parsed, errors = parse_output(result.raw_text)
     if parsed is not None:
         errors.extend(schema_errors(parsed, prompt.response_schema))

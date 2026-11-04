@@ -17,21 +17,26 @@ class SampleLoader:
         Returns: Relevant-only sample; manual annotations are never read here.
         Raises: ValueError for inconsistent sample data or missing required image.
         """
+
         directory = Path(directory).resolve()
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
         scene = json.loads((directory / "scene.json").read_text(encoding="utf-8"))
         data = build_sample_data(scene, manifest)
         data_path = directory / "sample_data.json"
+
         if data_path.exists():
             saved = json.loads(data_path.read_text(encoding="utf-8"))
             if saved != data.to_dict():
                 raise ValueError(f"Inconsistent sample_data.json in {directory}")
+
         image = directory / "camera.jpg"
+
         if (
             manifest.get("camera", {}).get("status") == "available"
             and not image.is_file()
         ):
             raise ValueError(f"Manifest references a missing camera image: {directory}")
+
         return LoadedSample(
             manifest["sample_id"],
             directory,
@@ -48,7 +53,9 @@ def discover_samples(paths: list[str | Path]) -> tuple[Path, ...]:
     Returns: Sorted unique sample paths; llm_runs provenance is excluded.
     Raises: ValueError when no completed samples exist.
     """
+
     found = set()
+
     for value in paths:
         path = Path(value).resolve()
         candidates = (
@@ -61,6 +68,8 @@ def discover_samples(paths: list[str | Path]) -> tuple[Path, ...]:
             ]
         )
         found.update(item for item in candidates if (item / "manifest.json").is_file())
+
     if not found:
         raise ValueError("No completed scene samples found")
+
     return tuple(sorted(found))

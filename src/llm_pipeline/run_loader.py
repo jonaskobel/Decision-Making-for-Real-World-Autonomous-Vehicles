@@ -12,9 +12,11 @@ def load_prompt(root: Path, variant_id: str) -> PreparedPrompt:
     Args: root is a prepared run; variant_id names its prompt subdirectory.
     Returns: Original text, schema, image reference and provenance.
     """
+
     directory = root / "prompts" / variant_id
     manifest = json.loads((root / "prepared.json").read_text(encoding="utf-8"))
     provenance = json.loads((directory / "provenance.json").read_text(encoding="utf-8"))
+
     return PreparedPrompt(
         manifest["sample_id"],
         variant_id,
@@ -31,7 +33,9 @@ def load_result(path: Path) -> ModelResult:
     Args: path points to result.json.
     Returns: ModelResult without rerunning the model.
     """
+
     document = json.loads(path.read_text(encoding="utf-8"))
+
     return ModelResult(
         **{
             name: document[name]

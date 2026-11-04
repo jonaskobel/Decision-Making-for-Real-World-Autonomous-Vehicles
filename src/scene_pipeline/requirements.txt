@@ -1,7 +1,0 @@
-mcap
-mcap-ros2-support
-numpy
-Pillow
-plotly
-PyYAML
-jsonschema>=4

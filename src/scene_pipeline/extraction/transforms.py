@@ -16,6 +16,7 @@ class TransformExtractor:
         Args: message contains TFMessage.
         Returns: One update containing parent-from-child transformations.
         """
+
         static = message.topic == "/tf_static"
         edges = tuple(
             {

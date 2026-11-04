@@ -13,6 +13,20 @@ Templatevarianten, führt Modellversuche aus und exportiert Gegenüberstellungen
 mit manueller Ground Truth. Ihre
 [Architektur](../llm_pipeline/ARCHITEKTUR.md) ergänzt die Szenenverarbeitung.
 
+## Ereignisprotokoll
+
+Neue `events.jsonl`-Dateien verwenden `start_time` und `time` im Format
+`2025-09-09 11:00:47.700`, mit `time_zone: "Europe/Berlin"`.
+`duration_ms` ist die verstrichene Beobachtungsdauer in Millisekunden.
+`outcome` ist bei Bestätigung `confirmed`, bei `cancelled`, `incomplete`
+oder einem übersprungenen Sample `failed`.
+`active_triggers`, `inactive_triggers` und `unknown_triggers` nennen die
+Blattregeln mit ihrem Gruppenpfad und beziehen sich auf das Fahrzeug dieser
+Episode. `unknown` bedeutet fehlende sichere Daten. Das Ende einer Aufnahme
+kann eine Episode auch bei zuletzt aktiven Triggern als `incomplete` beenden.
+Die detaillierten Messwerte stehen weiterhin in `evidence`.
+Bestehende Protokolle behalten ihr bisheriges Format.
+
 ## Schnell starten
 
 Im Repository-Stamm, mit einer Python-Umgebung ab Version 3.10:
@@ -33,7 +47,23 @@ PYTHONPATH=src /opt/miniconda3/envs/dl/bin/python -m scene_pipeline \
   --scene scene1 --output samples/run_001
 ```
 
-Direkte MCAP-Pfade:
+In `scenes/scenes.yml` kann `paths` auch ein Ordner statt einer Dateiliste sein:
+
+```yaml
+scenes:
+  - alias: countscen1.1
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1
+```
+
+Alle `.mcap`-Dateien darin, einschließlich Unterordnern, werden eingelesen.
+Relative Pfade gelten relativ zur `scenes.yml`. Bestehende Dateilisten sind
+weiterhin möglich. Auswahl im Szenenrunner:
+
+```bash
+python src/scene_pipeline/run_scenes.py --scene countscen1.1
+```
+
+Direkte MCAP-Pfade (auch Ordner sind möglich):
 
 ```bash
 PYTHONPATH=src python -m scene_pipeline \

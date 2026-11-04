@@ -28,11 +28,14 @@ class ExtractorRegistry:
         Args: extractor implements topics/provides/extract.
         Returns: None. Raises: ValueError for duplicate channels.
         """
+
         duplicate = set(extractor.provides) & self._providers.keys()
         if duplicate:
             raise ValueError(f"Duplicate channel providers: {sorted(duplicate)}")
+
         for channel in extractor.provides:
             self._providers[channel] = extractor
+
         for topic in extractor.topics:
             self._by_topic.setdefault(topic, []).append(extractor)
 
@@ -47,6 +50,7 @@ class ExtractorRegistry:
         Args: required lists channel names.
         Returns: None. Raises: ValueError for missing producers.
         """
+
         missing = set(required) - self._providers.keys()
         if missing:
             raise ValueError(f"No extractor provides: {sorted(missing)}")
@@ -57,17 +61,21 @@ class ExtractorRegistry:
         Args: message is the shared envelope.
         Returns: Updates from its registered consumers.
         """
+
         results = []
         for extractor in self._by_topic.get(message.topic, ()):
             updates = extractor.extract(message)
+
             if any(item.channel not in extractor.provides for item in updates):
                 raise ValueError("Extractor emitted an undeclared channel")
+
             results.extend(updates)
         return tuple(results)
 
 
 def default_registry() -> ExtractorRegistry:
     """Build standard wiring. Returns: Registry with ego/object/lane/traffic/TF producers."""
+
     return ExtractorRegistry(
         (
             EgoExtractor(),

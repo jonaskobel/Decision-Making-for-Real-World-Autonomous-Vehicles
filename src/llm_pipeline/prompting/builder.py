@@ -24,6 +24,7 @@ def template_sources(template: Template) -> dict[str, str]:
     Args: template identifies a registered Python function.
     Returns: Source text by relative module name, including an external template.
     """
+
     root = Path(__file__).parent
     sources = {
         str(path.relative_to(root)): path.read_text(encoding="utf-8")
@@ -52,6 +53,7 @@ class PromptBuilder:
         Returns: Complete model input with source snapshots and content hashes.
         Raises: ValueError for unavailable images, mutated facts or empty prompts.
         """
+
         template = self.manager.select(variant.template)
         actions = self.actions.load(variant.action_set)
         system = self.systems.load(variant.system_prompt)
@@ -69,10 +71,13 @@ class PromptBuilder:
         text = template.render(data, render_actions, system)
         if json_text(data.to_dict()) != before:
             raise ValueError(f"Template mutated SampleData: {template.reference}")
+
         if render_actions.document != actions.document:
             raise ValueError(f"Template mutated ActionSet: {template.reference}")
+
         if not isinstance(text, str) or not text.strip():
             raise ValueError(f"Template returned no text: {template.reference}")
+
         sources = template_sources(template)
         provenance = {
             "template": template.reference,

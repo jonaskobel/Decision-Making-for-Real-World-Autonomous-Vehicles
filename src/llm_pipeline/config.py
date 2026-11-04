@@ -109,6 +109,7 @@ def load_config(path: str | Path) -> ExperimentConfig:
     Args: path points to a YAML document.
     Returns: Validated ExperimentConfig. Raises: ValueError for unknown settings.
     """
+
     path = Path(path).resolve()
     document = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(document, dict) or set(document) - {

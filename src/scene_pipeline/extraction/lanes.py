@@ -14,6 +14,7 @@ def extract_marker(marker) -> dict:
     Args: marker is visualization_msgs/Marker.
     Returns: Geometry, identity, source time, appearance and lifetime.
     """
+
     return {
         "namespace": marker.ns,
         "id": int(marker.id),
@@ -44,6 +45,7 @@ class LaneExtractor:
         Args: message contains MarkerArray.
         Returns: One event-channel update, retaining DELETE/DELETEALL.
         """
+
         channel = self.provides[0 if message.topic == LANES else 1]
         return (
             update(

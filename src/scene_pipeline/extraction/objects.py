@@ -24,6 +24,7 @@ def extract_classifications(objects) -> tuple:
     Args: objects is the message object sequence.
     Returns: Best labels, offsets and all label/probability pairs.
     """
+
     labels, offsets, values = [], [0], []
     for obj in objects:
         classes = [(number(c.label), float(c.probability)) for c in obj.classification]
@@ -39,6 +40,7 @@ def append_paths(paths, owner: int, buffers: dict) -> None:
     Args: paths are recorded predictions; owner is the object index; buffers collect values.
     Returns: None; buffers are updated in place.
     """
+
     for path in paths:
         buffers["owner"].append(owner)
         buffers["step"].append(stamp(path.time_step))
@@ -54,12 +56,14 @@ def extract_paths(objects) -> tuple:
     Args: objects is the message sequence.
     Returns: Owner, offsets, step, confidence, position and orientation arrays.
     """
+
     buffers = {
         key: [] for key in ("owner", "step", "confidence", "position", "orientation")
     }
     buffers["offsets"] = [0]
     for index, obj in enumerate(objects):
         append_paths(obj.kinematics.predicted_paths, index, buffers)
+
     return (
         array(buffers["owner"], dtype="int64"),
         array(buffers["offsets"], dtype="int64"),
@@ -89,7 +93,9 @@ def extract_attributes(objects) -> dict:
     Args: objects is the message sequence.
     Returns: Immutable arrays for covariances, accelerations and metadata.
     """
+
     kin = [obj.kinematics for obj in objects]
+
     return {
         "existence_probability": array([obj.existence_probability for obj in objects]),
         "shape_type": array([number(obj.shape.type) for obj in objects], dtype="int64"),
@@ -126,6 +132,7 @@ class ObjectExtractor:
         Args: message contains PredictedObjects.
         Returns: One objects.tracked update; empty messages remain empty.
         """
+
         objects = message.data.objects
         poses = [o.kinematics.initial_pose_with_covariance.pose for o in objects]
         data = ObjectBatch(

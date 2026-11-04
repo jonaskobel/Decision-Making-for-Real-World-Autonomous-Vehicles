@@ -18,6 +18,7 @@ def ordered_records(
     Args: reader is an MCAP reader; topics/end_ns filter input; file_index breaks ties.
     Yields: Tuples ordered by receipt time, file index and per-file sequence.
     """
+
     records = reader.iter_decoded_messages(
         topics=topics, end_time=end_ns, log_time_order=True
     )
@@ -34,16 +35,21 @@ class BagReader:
 
     def topics(self) -> dict[str, str]:
         """Inspect recorded topic types. Returns: Mapping from topic to schema name."""
+
         result = {}
         for path in self.source.paths:
             with path.open("rb") as stream:
                 summary = make_reader(stream).get_summary()
+
                 if summary is None:
                     raise ValueError(f"Indexed MCAP summary required: {path}")
+
                 for channel in summary.channels.values():
                     name = summary.schemas[channel.schema_id].name
+
                     if channel.topic in result and result[channel.topic] != name:
                         raise ValueError(f"Conflicting schemas for {channel.topic}")
+
                     result[channel.topic] = name
         return result
 
@@ -58,14 +64,18 @@ class BagReader:
                 but must not trigger samples (enforced by ScenePipeline).
         Yields: BagMessage in receipt order. File handles close on generator.close().
         """
+
         if not topics:
             return
+
         with ExitStack() as stack:
             streams = []
+
             for index, path in enumerate(self.source.paths):
                 stream = stack.enter_context(path.open("rb"))
                 reader = make_reader(stream, decoder_factories=[RosDecoder()])
                 streams.append(ordered_records(reader, topics, timeframe.end_ns, index))
+
             for sequence, (_, _, _, record) in enumerate(merge(*streams)):
                 yield BagMessage(
                     record.channel.topic,

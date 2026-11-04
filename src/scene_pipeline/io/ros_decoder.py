@@ -78,8 +78,10 @@ def convert_idl_field(field: str) -> str:
     Args: field contains its IDL type and name.
     Returns: Corresponding ros2msg field declaration.
     """
+
     kind, name = field.rsplit(" ", 1)
     sequence = kind.startswith("sequence<")
+
     if sequence:
         kind = kind[len("sequence<") : -1]
     kind = kind.replace("::msg::", "/").replace("double", "float64")
@@ -95,8 +97,11 @@ class RosDecoder(DecoderFactory):
         Args: message_encoding and schema are supplied by mcap.
         Returns: A decoding callable or None for unsupported encodings.
         """
+
         if schema is not None and schema.encoding == "ros2idl":
+
             if schema.name != LEGACY:
                 raise ValueError(f"Unsupported IDL message: {schema.name}")
+
             schema = convert_legacy_schema(schema)
         return super().decoder_for(message_encoding, schema)

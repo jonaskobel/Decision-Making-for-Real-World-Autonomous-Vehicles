@@ -5,11 +5,13 @@ scenes:
   - alias: scene1
     description: "Scene 1: Police car on the right side blocking the road"
     paths:
-      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_6_cut.mcap
-      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_7_cut.mcap
+      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1
 
   - alias: scene2
     description: "Aufnahme scen2.2, bestehend aus den MCAP-Teilen 31 und 32."
     paths:
-      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_31_cut.mcap
-      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_32_cut.mcap
+      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2
+
+  - alias: countscen1.1
+    description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1

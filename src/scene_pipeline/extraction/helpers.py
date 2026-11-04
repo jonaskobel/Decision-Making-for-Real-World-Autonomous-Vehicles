@@ -48,8 +48,10 @@ def update(
         persistent identifies static/calibration information.
     Returns: ChannelUpdate with original source and receipt timestamps.
     """
+
     header = getattr(message.data, "header", None)
     timestamp = getattr(header, "stamp", getattr(message.data, "stamp", None))
+
     return ChannelUpdate(
         channel,
         message.received_ns,

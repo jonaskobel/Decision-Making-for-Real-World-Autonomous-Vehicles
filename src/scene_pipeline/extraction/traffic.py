@@ -17,6 +17,7 @@ def extract_signals(message, grouped: bool) -> tuple:
     Args: message is a signal array; grouped selects TrafficLightGroupArray.
     Returns: Signal dictionaries retaining each element.
     """
+
     signals = message.traffic_light_groups if grouped else message.signals
     id_field = "traffic_light_group_id" if grouped else "traffic_light_id"
     result = []

@@ -36,6 +36,7 @@ class LLMPipeline:
         runner: ModelRunner | None = None,
     ):
         """Store services without loading models. Args: config and optional services. Returns: None."""
+
         self.config = config
         self.builder = builder or PromptBuilder(config.resources)
         self.runner = runner or ModelRunner()
@@ -55,14 +56,19 @@ class LLMPipeline:
             enables weight loading; run_id optionally names a new run.
         Returns: One experiment directory per sample.
         """
+
         if not sample_directories:
             raise ValueError("At least one sample is required")
+
         if run_models and not self.config.models:
             raise ValueError("Model execution requires at least one configured model")
+
         for model in self.config.models:
             if model.id not in self.runner.factories:
                 raise ValueError(f"Unknown model: {model.id}")
+
         prepared = self.prepare(sample_directories, run_id or new_run_id())
+        print()
         for root, _ in prepared:
             load_ground_truth(root / "ground_truth.yaml")
         roots = {
@@ -70,10 +76,12 @@ class LLMPipeline:
         }
         prompts = tuple(prompt for _, group in prepared for prompt in group)
         lifecycles = {}
+
         if run_models:
             for model in self.config.models:
                 callback = partial(self.save_result, roots, model)
                 lifecycles[model.id] = self.runner.run(model, prompts, callback)
+
         for root, _ in prepared:
             ReviewExporter().export(root)
             status = "finished"
@@ -98,10 +106,12 @@ class LLMPipeline:
         Args: directories are source samples; run_id is a new shared identifier.
         Returns: Prepared run directories and saved prompt groups.
         """
+
         samples = [self.loader.load(path) for path in directories]
         ids = [sample.sample_id for sample in samples]
         if len(ids) != len(set(ids)):
             raise ValueError("Duplicate sample IDs in one experiment")
+
         groups = [
             tuple(
                 self.builder.build(sample, variant) for variant in self.config.variants
@@ -126,6 +136,7 @@ class LLMPipeline:
             describe the completed request.
         Returns: None.
         """
+
         root = roots[prompt.sample_id]
         ground_truth = load_ground_truth(root / "ground_truth.yaml")
         comparison = compare_output(result, prompt, ground_truth)
@@ -138,20 +149,25 @@ def validate_saved_run(root: Path, annotation: Path | None = None) -> Path:
     Args: root is an experiment run; annotation defaults to the sample's current YAML.
     Returns: New validation directory with its annotation snapshot and review.
     """
+
     root = Path(root).resolve()
     if not (root / "prepared.json").is_file():
         raise ValueError("Expected a prepared LLM run")
+
     annotation = annotation or root.parent.parent / "ground_truth.yaml"
     ground_truth = load_ground_truth(annotation)
     target = root / "validations" / new_run_id()
     target.mkdir(parents=True)
+
     if annotation.exists():
         shutil.copyfile(annotation, target / "ground_truth.yaml")
+
     for path in sorted((root / "models").glob("*/*/result.json")):
         prompt = load_prompt(root, path.parent.name)
         comparison = compare_output(load_result(path), prompt, ground_truth)
         output = target / "models" / path.parent.parent.name / path.parent.name
         output.mkdir(parents=True)
         write_json(output / "validation.json", comparison)
+
     ReviewExporter().export(root, target / "review.md", validation_root=target)
     return target

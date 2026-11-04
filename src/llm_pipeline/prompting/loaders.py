@@ -45,16 +45,21 @@ class ActionSetLoader:
         """
         path = self.directory / f"{identifier(reference)}.yaml"
         document = yaml.safe_load(path.read_text(encoding="utf-8"))
+
         if not isinstance(document, dict) or document.get("id") != reference:
             raise ValueError(f"Action-set ID mismatch: {reference}")
         if not isinstance(document.get("text"), str) or not document["text"].strip():
             raise ValueError("Action set needs a complete text definition")
+
         schema = document["response_schema"]
         Draft202012Validator.check_schema(schema)
+
         for name in ("recommendation", "scene_interpretation"):
             values = schema.get("properties", {}).get(name, {}).get("enum")
             if not values:
                 raise ValueError(f"Action set needs an enum for {name}")
+
         if "supporting_object_ids" not in schema.get("properties", {}):
             raise ValueError("Action set needs supporting_object_ids")
+
         return ActionSet(reference, document)
