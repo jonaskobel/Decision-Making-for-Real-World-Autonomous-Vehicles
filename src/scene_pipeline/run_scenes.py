@@ -26,9 +26,9 @@ from scene_pipeline import PipelineConfig, SampleWriter, ScenePipeline, TimeFram
 from scene_pipeline.config import load_config
 
 # Aliase aus scenes/scenes.yml; werden ohne --scene nacheinander verarbeitet.
-SCENE = ["scene1", "scene2"]
+SCENE = ["scene1"]
 RUN_PROFILE = "profile_02"
-SCENE_TYPE = "countscene1"
+SCENE_TYPE = "scene1"
 # RUN_PROFILE = None
 
 

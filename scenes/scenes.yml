@@ -2,15 +2,13 @@
 # Die Beschreibungen benennen vorerst nur die vorhandenen Aufnahmen;
 # eine inhaltliche Beschreibung der Fahrsituationen steht noch aus.
 scenes:
-  - alias: scene1
+  - alias: scene2.1
     description: "Scene 1: Police car on the right side blocking the road"
-    paths:
-      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1
+    paths: /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1
 
-  - alias: scene2
+  - alias: scene2.2
     description: "Aufnahme scen2.2, bestehend aus den MCAP-Teilen 31 und 32."
-    paths:
-      - /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2
+    paths: /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2
 
   - alias: countscen1.1
     description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus

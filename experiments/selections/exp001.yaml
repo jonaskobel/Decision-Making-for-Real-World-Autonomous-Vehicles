@@ -1,0 +1,9 @@
+scenes:
+  - type: scene2
+    scenes:
+      - scene2.1
+      - scene2.2
+
+  - type: countscen1
+    scenes:
+      - countscen1.1
