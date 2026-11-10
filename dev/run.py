@@ -2,6 +2,7 @@
 
 Examples from the project directory:
     python dev/run.py --run-scenes scene2.1 --no-plots
+    python dev/run.py --run-scenes countscen1.1 --timestamp "2026-06-17 10:07:07.291 AM"
     python dev/run.py --run-experiment exp001
     python dev/run.py --load-scenes scene2.1 --prepare
     python dev/run.py --load-experiment exp001 --models baseline
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
+from dataclasses import replace
 from datetime import datetime, timezone
 import logging
 from pathlib import Path
@@ -37,6 +39,8 @@ from llm_pipeline.config import load_config as load_llm_config
 from llm_pipeline.pipeline import LLMPipeline
 from llm_pipeline.sample_loader import discover_samples
 from scene_pipeline import PipelineConfig, SampleWriter, ScenePipeline, TimeFrame
+from scene_pipeline.cli import add_timestamp_argument
+from scene_pipeline.io.timestamps import parse_manual_timestamp
 from scene_pipeline.config import (
     AnalysisConfig,
     QueueConfig,
@@ -47,7 +51,7 @@ from scene_pipeline.config import (
 # Scenes: --prepare/--models use these defaults when no source is selected.
 SAMPLES_DIR: str | Path | None = None
 SCENE = "scene2.1"
-SCENE_PROFILE: str | Path | None = "profile_02"
+SCENE_PROFILE: str | Path | None = "profile_02_short"
 PLOTS = True
 
 # LLM: --models enables inference; --prepare only prepares prompt variants.
@@ -66,7 +70,6 @@ LOGGER = logging.getLogger("vehicle_runs")
 
 def latest_sample_run(scene: str, scene_type: str | None = None) -> Path:
     """Find the latest completed run for a scene.
-
     Args: scene is the alias; scene_type is the optional experiment group.
     Returns: Run directory in the current or legacy demo_<scene> layout.
     Raises: FileNotFoundError if no run contains completed samples.
@@ -105,13 +108,18 @@ def run_one_scene(
     *,
     plots: bool = PLOTS,
     scene_profile: str | Path | None = SCENE_PROFILE,
+    timestamp: str | int | None = None,
+    followup: bool = False,
+    followup_interval: float | None = None,
+    llm_config: str | Path | None = None,
 ) -> Path:
     """Process a recording and export samples with an event log.
-
     Args: scene is the alias; scene_type selects the parent output directory.
         output_dir overrides the default samples/<type>/<scene>/<UTC-run> path.
         plots enables HTML plots; scene_profile selects a profile or, when None,
         the manual parameters defined below.
+        timestamp selects one exact decision time instead of automatic triggers;
+        strings without a UTC offset use Europe/Berlin.
     Returns: Absolute output directory; existing samples are never overwritten.
     """
     if output_dir is None:
@@ -134,7 +142,7 @@ def run_one_scene(
             require_camera=True,
             stopped=StoppedVehicleConfig(
                 opening_angle_deg=30,
-                radius_m=40,
+                radius_m=10,
                 min_distance_m=1,
                 max_stationary_speed_mps=0.3,
                 min_stationary_duration_s=1,
@@ -164,6 +172,29 @@ def run_one_scene(
             profile = SCENE_CONFIGS / f"{scene_profile}.yml"
         config = load_scene_config(profile.resolve())
 
+    if timestamp is not None:
+        config = replace(config, manual_timestamp_ns=parse_manual_timestamp(timestamp))
+    if followup or config.followup.enabled:
+        from llm_pipeline.monitoring import run_monitored_scene
+
+        followup_config = replace(config.followup, enabled=True)
+        if followup_interval is not None:
+            followup_config = replace(
+                followup_config, sample_interval_s=followup_interval
+            )
+        config = replace(config, followup=followup_config)
+        LOGGER.info(
+            "Follow-up replay: interval=%g s; models and variants from LLM configuration",
+            config.followup.sample_interval_s,
+        )
+        return run_monitored_scene(
+            scene,
+            config,
+            load_llm_config(resolve_llm_config(llm_config or LLM_PIPELINE_CONFIG)),
+            output_dir,
+            plots=plots,
+            scenes_file=PROJECT_ROOT / "scenes" / "scenes.yml",
+        )
     pipeline = ScenePipeline(config, plots=plots)
     writer = SampleWriter(output_dir)
 
@@ -175,6 +206,8 @@ def run_one_scene(
     )
 
     LOGGER.info("Output: %s", output_dir)
+    if config.manual_timestamp_ns is not None:
+        LOGGER.info("Manual timestamp (Unix ns): %s", config.manual_timestamp_ns)
 
     started = perf_counter()
     sample_count = 0
@@ -266,17 +299,22 @@ def scene_runner(
     output_dir: str | Path | None = None,
     plots: bool = PLOTS,
     scene_profile: str | Path | None = SCENE_PROFILE,
+    timestamp: str | int | None = None,
 ) -> tuple[Path, ...]:
     """Create or load scene runs for aliases or an entire experiment.
 
     Args: scene contains one or more aliases; alternatively, experiment selects
         a YAML selection. run_scenes_pipeline enables new exports.
         output_dir, plots, and scene_profile only affect new exports.
+        timestamp requests one manual sample and requires a single scene export.
     Returns: Run directories in selection order, selecting the latest when loading.
     """
 
     if scene is not None and experiment is not None:
         raise ValueError("Select either scenes or an experiment")
+
+    if timestamp is not None and not run_scenes_pipeline:
+        raise ValueError("--timestamp requires --run-scenes or --run-experiment")
 
     if experiment is not None:
         groups = load_selected_scenes(path=EXPERIMENTS, experiment=experiment)
@@ -293,6 +331,8 @@ def scene_runner(
 
     if not selections:
         raise ValueError("The scene selection is empty")
+    if timestamp is not None and len(selections) != 1:
+        raise ValueError("--timestamp requires exactly one scene")
 
     if len({name for _, name in selections}) != len(selections):
         raise ValueError("Each scene may only be selected once")
@@ -310,6 +350,7 @@ def scene_runner(
                 target,
                 plots=plots,
                 scene_profile=scene_profile,
+                timestamp=timestamp,
             )
         else:
             output = latest_sample_run(
@@ -334,13 +375,15 @@ def main(
     output_dir: str | Path | None = None,
     plots: bool = PLOTS,
     scene_profile: str | Path | None = SCENE_PROFILE,
+    timestamp: str | int | None = None,
 ) -> tuple[Path, ...]:
     """Select the source and export scenes, prepare prompts, or execute models.
 
     Args: run_scenes_pipeline creates new samples; scene, experiment, and sample
         are alternative sources. prepare creates only prompts/reviews; models
         enables models from the named configuration. config_path overrides
-        that configuration. The remaining parameters control scene exports.
+        that configuration. The remaining parameters control scene exports;
+        timestamp replaces automatic triggers with one manual time.
     Returns: Scene run directories or new LLM run directories with prepare/models.
     """
 
@@ -364,6 +407,8 @@ def main(
         raise ValueError(
             "An existing sample selection cannot be exported as a new scene"
         )
+    if timestamp is not None and not run_scenes_pipeline:
+        raise ValueError("--timestamp requires --run-scenes or --run-experiment")
 
     if scene is None and experiment is None and sample is None:
         if run_scenes_pipeline or not (prepare or models is not None):
@@ -387,6 +432,7 @@ def main(
             output_dir=output_dir,
             plots=plots,
             scene_profile=scene_profile,
+            timestamp=timestamp,
         )
 
     outputs = directories
@@ -498,6 +544,17 @@ if __name__ == "__main__":
         default=SCENE_PROFILE,
         help="Scene profile name or YAML path (default: profile_02).",
     )
+    parser.add_argument(
+        "--followup",
+        action="store_true",
+        help="Interleave replay and LLM feedback for one scene.",
+    )
+    parser.add_argument(
+        "--followup-interval",
+        type=float,
+        help="Follow-up interval in recording seconds (default 5).",
+    )
+    add_timestamp_argument(parser)
     args = parser.parse_args()
     if not any(
         (
@@ -511,26 +568,61 @@ if __name__ == "__main__":
         )
     ):
         parser.error("Specify a source or --prepare/--models")
-    if args.config is not None and not (args.prepare or args.models is not None):
+    if args.config is not None and not (
+        args.prepare or args.models is not None or args.followup
+    ):
         parser.error("--config requires --prepare or --models")
 
     if args.output is not None and not (args.run_scenes or args.run_experiment):
         parser.error("--output requires --run-scenes or --run-experiment")
 
+    if args.timestamp is not None and not (args.run_scenes or args.run_experiment):
+        parser.error("--timestamp requires --run-scenes or --run-experiment")
+
+    if args.followup_interval is not None and not args.followup:
+        parser.error("--followup-interval requires --followup")
+    if args.followup:
+        if (
+            not args.run_scenes
+            or len(args.run_scenes) != 1
+            or args.run_experiment
+            or args.prepare
+        ):
+            parser.error("--followup requires exactly one --run-scene and no --prepare")
+
     try:
-        main(
-            run_scenes_pipeline=args.run_scenes is not None
-            or args.run_experiment is not None,
-            scene=args.run_scenes or args.load_scenes,
-            experiment=args.run_experiment or args.load_experiment,
-            sample=args.sample,
-            prepare=args.prepare,
-            models=args.models,
-            config_path=args.config,
-            output_dir=args.output,
-            plots=PLOTS and not args.no_plots,
-            scene_profile=args.scene_profile,
-        )
+        if args.followup:
+            run_logger = Logger(
+                name=LOGGER.name,
+                file="run_" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ"),
+                path=LOG_DIR,
+            )
+            LOGGER.info("Follow-up run started; log file: %s", run_logger.file_path)
+            run_one_scene(
+                args.run_scenes[0],
+                output_dir=args.output,
+                plots=PLOTS and not args.no_plots,
+                scene_profile=args.scene_profile,
+                timestamp=args.timestamp,
+                followup=True,
+                followup_interval=args.followup_interval,
+                llm_config=args.config or args.models,
+            )
+        else:
+            main(
+                run_scenes_pipeline=args.run_scenes is not None
+                or args.run_experiment is not None,
+                scene=args.run_scenes or args.load_scenes,
+                experiment=args.run_experiment or args.load_experiment,
+                sample=args.sample,
+                prepare=args.prepare,
+                models=args.models,
+                config_path=args.config,
+                output_dir=args.output,
+                plots=PLOTS and not args.no_plots,
+                scene_profile=args.scene_profile,
+                timestamp=args.timestamp,
+            )
     except KeyboardInterrupt:
         LOGGER.warning("Run interrupted by user")
         raise SystemExit(130)

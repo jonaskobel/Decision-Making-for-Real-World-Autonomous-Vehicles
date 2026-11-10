@@ -17,3 +17,7 @@ scenes:
   - alias: countscen1.2
     description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
     paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2
+
+  - alias: countscen1.3
+    description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.3

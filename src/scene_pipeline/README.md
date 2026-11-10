@@ -86,6 +86,58 @@ Die Grenzen sind `[start, end)`. Vorherige ausgewählte Nachrichten werden
 weiterhin gelesen, um TF, Marker, Kalibrierung und Bewegungshistorie aufzubauen.
 Eine Teilbereichsanalyse ist daher nicht automatisch ein schneller Dateisprung.
 
+## Sample zu einem festen Zeitpunkt
+
+Der gemeinsame Runner kann statt der automatischen Fahrzeugtrigger **ein Sample
+zu einem manuell gewählten Zeitpunkt** erzeugen. Aus dem Ordner `dev`:
+
+```bash
+python run.py --run-scenes countscen1.1 \
+  --timestamp "2026-06-17 10:07:07.291 AM"
+```
+
+Im Repository-Stamm lautet derselbe Aufruf `python dev/run.py ...`.
+Die ursprüngliche Schreibweise `--timstamp` ist ebenfalls gültig. Das Datum,
+die Uhrzeit und AM/PM dürfen auch ohne Anführungszeichen übergeben werden.
+Ohne UTC-Offset gilt **Europe/Berlin**; das Beispiel entspricht
+`2026-06-17T08:07:07.291Z`. ISO-Zeitstempel mit explizitem Offset und ganzzahlige
+Unix-Nanosekunden werden ebenfalls akzeptiert. Bei mehrdeutigen oder nicht
+existierenden Ortszeiten während der Zeitumstellung ist ein Offset erforderlich.
+
+Der Zeitpunkt ist der **Entscheidungs- und Exportzeitpunkt**, nicht der Beginn
+einer nachfolgenden Beobachtung. Das Beobachtungsfenster umfasst die vorherigen
+`observation_duration_s` Sekunden (im Standardprofil fünf Sekunden). Liegt der
+Aufnahmebeginn innerhalb dieses Fensters, wird nur die verfügbare Historie
+verwendet. Ältere Nachrichten initialisieren weiterhin TF, Zustände und Historie.
+Alle Nachrichten exakt am gewählten Zeitpunkt werden berücksichtigt; spätere
+Beobachtungen gelangen nicht in das Sample. Der Zeitpunkt wird nicht auf einen
+Tick oder den nächsten Kameraframe gerundet.
+
+Die Episode heißt `manual_timestamp` und besitzt kein auslösendes Fahrzeug.
+Die bisherigen Objekt- und Relevanzanalysen sowie der Export von `scene.json`,
+`sample_data.json`, `manifest.json`, `camera.jpg`, `scene_all.html` und
+`scene_relevant.html` bleiben im gemeinsamen Verarbeitungspfad. Die gültigen
+Kamera- und Datenaltergrenzen gelten weiterhin. Fehlt ein erforderliches frisches
+Kamerabild, wird das Sample mit `missing_fresh_camera` im Ereignisprotokoll
+übersprungen. Zeiten außerhalb der Aufnahme oder der konfigurierten
+`timeframe`-Grenzen werden abgelehnt. Für den Zeitparameter genau eine Szene
+auswählen; ohne diesen Parameter gelten weiterhin die automatischen Trigger.
+
+Mit `--models baseline` kann direkt anschließend die Modellpipeline laufen.
+Auch `python -m scene_pipeline` und `src/scene_pipeline/run_scenes.py` unterstützen
+`--timestamp` und `--timstamp`. Aus Python wird der Zeitpunkt in Nanosekunden
+über die Konfiguration übergeben:
+
+```python
+from dataclasses import replace
+from scene_pipeline.io.timestamps import parse_manual_timestamp
+
+config = replace(config, manual_timestamp_ns=parse_manual_timestamp(
+    "2026-06-17 10:07:07.291 AM"
+))
+pipeline = ScenePipeline(config)
+```
+
 Konfiguration und Prüfung:
 
 ```bash
@@ -425,3 +477,115 @@ Beim vorzeitigen Abbrechen den Generator schließen (`contextlib.closing` oder
 `try/finally`), damit offene MCAP-Dateien freigegeben werden. Eine
 Pipeline-Instanz verarbeitet Aufnahmen sequenziell; keine gleichzeitigen Läufe
 auf derselben Instanz starten.
+
+
+## LLM-gesteuerte Folgeauswertung
+
+Der neue Modus ist optional; ohne Aktivierung bleibt die bisherige
+Einmal-pro-Trigger-Episode-Erzeugung erhalten. Das erste Sample entsteht nach
+unveränderter Triggerbestätigung. Anschließend wird dieselbe Situation weiter
+beobachtet, selbst wenn der ursprüngliche Trigger wegfällt, etwa weil das
+vordere Fahrzeug weiterfährt.
+
+Aus dem Projektverzeichnis:
+
+```bash
+python3 dev/run.py --run-scene countscen1.3 \
+  --scene-profile profile_followup --followup --no-plots
+```
+
+Aus `dev/` entsprechend `python3 run.py ...` verwenden. Optional:
+
+```bash
+python3 dev/run.py --run-scene countscen1.3 \
+  --scene-profile profile_followup --followup --followup-interval 5 \
+  --timestamp "2026-06-17 10:07:05.463 AM"
+```
+
+`--timestamp` setzt hier das erste Sample; danach wird die Aufnahme weitergelesen.
+`--models baseline` wählt wie bisher die Baseline mit allen Modellen und
+Templates; ohne Angabe wird ebenfalls `baseline.yaml` verwendet.
+Alternativ überschreibt `--config experiments/configs/baseline.yaml` die
+LLM-Konfiguration. `--prepare` ist mit diesem rückgekoppelten Modus nicht
+kombinierbar, da dafür tatsächliche Modellantworten erforderlich sind.
+Der Modus benötigt die lokalen Modellabhängigkeiten und Gewichte aller in
+der LLM-Konfiguration eingetragenen Modelle.
+
+Das neue Profil `params/profile_followup.yml` basiert auf `profile_02.yml` und
+enthält einen `followup`-Abschnitt. Er lässt sich ebenso einem eigenen Profil
+hinzufügen. `enabled: false` schaltet die Folgeauswertung aus. Die Vorgaben:
+
+- `sample_interval_s: 5.0`: Sample bei t₀, t₀+5 s, t₀+10 s usw.
+- `continue_actions: [WAIT, SLOW_DOWN, STOP, ABSTAIN]`: weiter beobachten.
+- `stop_actions: [CONTINUE_ROUTE, CONSIDER_LANE_CHANGE_LEFT,
+  CONSIDER_LANE_CHANGE_RIGHT, CONSIDER_PASSING_LEFT, CONSIDER_PASSING_RIGHT]`:
+  Folgeauswertung beenden.
+
+Die beiden Aktionsmengen müssen das ausgewählte Empfehlungsvokabular vollständig
+und überschneidungsfrei aufteilen. Nur eine schema-valide Antwort im Feld
+`recommendation` kann eine Sequenz schließen. Fehler und ungültige Antworten
+werden gespeichert und führen zum nächsten Termin, nicht zu einer erfundenen
+WAIT- oder Abschlussentscheidung.
+
+Modell- und Template-Auswahl sowie ihre Reihenfolge stehen ausschließlich in
+`experiments/configs/baseline.yaml` bzw. der ausgewählten LLM-Konfiguration.
+Im `followup`-Abschnitt gibt es keine Modellauswahl.
+
+Die Ausführung ist strikt verschachtelt:
+
+```text
+Modell 1 laden
+  Template 1: Sample → Antwort → Folge-Sample → … → Abschluss
+  Template 2: Sample → Antwort → Folge-Sample → … → Abschluss
+  … weitere Templates aus der Baseline
+Modell 1 entladen
+Modell 2 laden
+  Template 1: vollständige Folgeauswertung
+  Template 2: vollständige Folgeauswertung
+  …
+Modell 2 entladen
+```
+
+Das Modell wird einmal geladen und bleibt über alle Templates hinweg geladen.
+Erst nach Abschluss aller Template-Replays wird es entladen. Jedes Template
+bekommt einen eigenen kausalen Replay derselben Aufnahme vom gleichen Anfang
+bzw. manuellen Startzeitpunkt. Es verwendet eigene Sample-Fenster, Entscheidungen
+und Abschlusszeitpunkte. Während Template 1 noch wartet, wird Template 2 nicht
+aufgerufen. Erst nach dessen abgeschlossenem Replay beginnt das nächste Template.
+Ungültige Antworten führen für das aktuelle Template zu weiteren Auswertungen;
+das Aufnahmeende markiert einen noch offenen Fall als unaufgelöst. Danach kann
+das nächste Template starten. Beim nächsten Modell werden alle Templates erneut
+in derselben Baseline-Reihenfolge ausgeführt. Es werden niemals zwei Modelle
+gleichzeitig geladen.
+
+Zeitabstände beziehen sich auf die Aufnahme, nicht auf die Dauer einer Inferenz.
+Jedes Folge-Sample verwendet ein neues, kausales Fenster der letzten
+`observation_duration_s` Sekunden, aktuelle Daten und ein ausreichend frisches
+Kamerabild. Kürzere Intervalle erzeugen überlappende Fenster. Bei fehlendem
+Kamerabild wird der Termin protokolliert und übersprungen; das ursprüngliche
+Zeitgitter bleibt erhalten. Aufnahme- oder Zeitfensterende beendet offene
+Sequenzen ausdrücklich als unaufgelöst. Ein laufender Fall unterdrückt weitere
+Trigger-Samples, damit keine parallelen Doppelbewertungen desselben Ego-Falls
+entstehen. Nach Abschluss arbeiten die bisherigen Trigger wieder normal.
+
+Ausgabe im neuen Szenenlauf:
+
+- `<model_id>/<variant_id>/sample_*/manifest.json`: zusätzlich `followup` mit
+  Sequenz-ID, erstem/vorigem Sample, Index, geplantem Zeitstempel, Modell und Template.
+- `<model_id>/<variant_id>/sample_*/llm_runs/*/`: bestehende Prompt-, Rohantwort-,
+  Validierungs- und Review-Dateien für dieses Template.
+- `<model_id>/<variant_id>/events.jsonl`: Triggerereignisse, Template-Entscheidungen,
+  ausgelassene Termine, `followup_closed` / `followup_unresolved`.
+- `<model_id>/<variant_id>/monitoring.json`: Statistiken des Template-Replays.
+- `<model_id>/monitoring.json`: eine Modell-Ladezeit, aggregierte Anfrage-/Fehlerzahlen
+  und die Template-Berichte in Ausführungsreihenfolge.
+- `monitoring.json`: gemeinsame Übersicht aller Baseline-Modelle und Templates.
+
+Gespeicherte Samples eines Modells lassen sich gezielt mit
+`--sample samples/<typ>/<szene>/<lauf>/<model_id>/<variant_id> --prepare` laden.
+Die Baseline bleibt bei diesem Aufruf die Vorgabe für die neu vorzubereitenden Prompts.
+
+Eine Abschlussaktion ist eine LLM-Empfehlung zur weiteren Planerbehandlung,
+kein Nachweis eines tatsächlich ausgeführten Manövers. Der Offline-Replay
+verändert die aufgezeichnete Ego-Bewegung nicht. Die modellgetrennten Ausgaben
+ermöglichen den Vergleich ihrer jeweils unabhängig beendeten Template-Sequenzen.

@@ -20,6 +20,8 @@ from scene_pipeline.analysis.geometry import corridor_overlap
 from scene_pipeline.analysis.traffic import signal_state
 from scene_pipeline.tests.fixtures import object_update, ego_update
 from scene_pipeline.config import PipelineConfig, load_config
+from scene_pipeline import ScenePipeline
+from scene_pipeline.extraction.registry import ExtractorRegistry
 
 
 def write_recording(path: Path, records) -> None:
@@ -36,6 +38,18 @@ def write_recording(path: Path, records) -> None:
         for time, value in records:
             writer.add_message(channel, time, b"\x00\x01\x00\x00" + struct.pack("<i", value), time)
         writer.finish()
+
+
+class IntSceneExtractor:
+    """Translate real decoded Int32 test messages into ego/object observations."""
+
+    topics = ("/test",)
+    provides = ("ego.motion", "objects.tracked")
+
+    def extract(self, message):
+        """Build fixture state. Args: message holds a decoded speed. Returns: Updates."""
+        time = message.received_ns
+        return ego_update(time), object_update(time, speeds=[float(message.data.data)])
 
 
 class ReaderTests(unittest.TestCase):
@@ -59,9 +73,27 @@ class ReaderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             convert_legacy_schema(schema)
 
+    def test_manual_sample_from_real_mcap_between_messages_and_before_end_bound(self):
+        """Real decoding retains pre-window context and excludes future measurements."""
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "scene.mcap"
+            records = [(10_000_000_000 + i * 100_000_000, 0 if i <= 50 else 3)
+                       for i in range(61)]
+            write_recording(path, records)
+            config = PipelineConfig(
+                require_camera=False, manual_timestamp_ns=15_050_000_000,
+                timeframe=TimeFrame(15_000_000_000, 15_060_000_000),
+            )
+            pipeline = ScenePipeline(config, ExtractorRegistry((IntSceneExtractor(),)), plots=False)
+            sample, = pipeline.iter_samples(path)
+            self.assertEqual(sample.manifest["confirmation_time_ns"], "15050000000")
+            self.assertEqual(sample.summary["objects"][0]["speed_mps"], 0.0)
+            self.assertEqual(pipeline.message_count, 51)
+            self.assertEqual(sample.manifest["run"]["missing_topics"], [config.camera_topic])
+
     def test_config_load_and_invalid_tick(self):
         """YAML loads typed sections and a sub-nanosecond tick cannot loop forever."""
-        example = Path(__file__).parents[1] / "example.yml"
+        example = Path(__file__).parents[1] / "params" / "profile_orginal.yml"
         config = load_config(example)
         self.assertEqual(config.observation_duration_s, 5)
         self.assertEqual(config.stopped.radius_m, 40)

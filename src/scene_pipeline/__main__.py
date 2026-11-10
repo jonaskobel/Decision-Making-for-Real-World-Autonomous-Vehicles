@@ -10,6 +10,7 @@ from .types import TimeFrame
 from .io.scene_loader import parse_time
 from .pipeline import ScenePipeline
 from .output.writer import SampleWriter
+from .cli import add_timestamp_argument
 
 
 def parser() -> argparse.ArgumentParser:
@@ -33,6 +34,7 @@ def parser() -> argparse.ArgumentParser:
         "--start", help="Optional inclusive ISO timestamp or integer ns"
     )
     result.add_argument("--end", help="Optional exclusive ISO timestamp or integer ns")
+    add_timestamp_argument(result)
     result.add_argument(
         "--observe", type=float, help="Continuous confirmation seconds (default 5)"
     )
@@ -168,6 +170,7 @@ def configure(arguments) -> PipelineConfig:
         "max_age_s": arguments.max_age,
         "camera_topic": arguments.camera_topic,
         "camera_info_topic": arguments.camera_info_topic,
+        "manual_timestamp_ns": arguments.timestamp,
     }
     overrides = {key: value for key, value in overrides.items() if value is not None}
 

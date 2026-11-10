@@ -105,4 +105,6 @@ class SampleBuilder:
                 for mode in ("all", "relevant")
             }
         data = build_sample_data(summary, manifest)
-        return LLMSample(manifest["sample_id"], data.scene, manifest, image, plots, data)
+        return LLMSample(
+            manifest["sample_id"], data.scene, manifest, image, plots, data
+        )

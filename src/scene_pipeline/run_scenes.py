@@ -14,6 +14,7 @@ if __name__ == "__main__" and not __package__:
     sys.path.pop(0)
 import argparse
 from contextlib import closing
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -24,6 +25,8 @@ if str(SOURCE_ROOT) not in sys.path:
     sys.path.insert(0, str(SOURCE_ROOT))
 from scene_pipeline import PipelineConfig, SampleWriter, ScenePipeline, TimeFrame
 from scene_pipeline.config import load_config
+from scene_pipeline.cli import add_timestamp_argument
+from scene_pipeline.io.timestamps import parse_manual_timestamp
 
 # Aliase aus scenes/scenes.yml; werden ohne --scene nacheinander verarbeitet.
 SCENE = ["scene1"]
@@ -33,7 +36,8 @@ SCENE_TYPE = "scene1"
 
 
 def run_scene(
-    scene: str, output_dir: str | Path | None = None, *, plots: bool = True
+    scene: str, output_dir: str | Path | None = None, *, plots: bool = True,
+    timestamp: str | int | None = None,
 ) -> Path:
     """Prüfe eine Szene und exportiere bestätigte Samples.
 
@@ -42,6 +46,7 @@ def run_scene(
         output_dir: Zielverzeichnis. Ohne Angabe wird ein neuer Ordner mit
             UTC-Zeitstempel unter samples/demo_<SCENE>/ angelegt.
         plots: Erzeuge zusätzlich den Gesamtplot und den Relevanzplot als HTML.
+        timestamp: Manueller Sample-Zeitpunkt; ohne Zeitzone gilt Europe/Berlin.
 
     Returns:
         Absoluter Pfad des Ausgabeordners mit Samples und events.jsonl.
@@ -102,6 +107,8 @@ def run_scene(
             Path(__file__).resolve().parent / "params" / f"{RUN_PROFILE}.yml"
         )
 
+    if timestamp is not None:
+        config = replace(config, manual_timestamp_ns=parse_manual_timestamp(timestamp))
     pipeline = ScenePipeline(config, plots=plots)
     writer = SampleWriter(output_dir)
     scenes_file = PROJECT_ROOT / "scenes" / "scenes.yml"
@@ -135,23 +142,27 @@ def main(
     *,
     plots: bool = True,
     scene: str | None = None,
+    timestamp: str | int | None = None,
 ) -> list[Path]:
     """Verarbeite --scene oder alle Einträge aus SCENE nacheinander.
 
     Bei mehreren Szenen erhält jede einen Unterordner im angegebenen Ausgabeziel.
     Ohne Ausgabeziel verwendet jede Szene ihren eigenen Standardordner.
+    timestamp wählt einen manuellen Zeitpunkt für genau eine Szene.
     Returns: Ausgabeordner der verarbeiteten Szenen.
     """
     scenes = [scene] if scene is not None else SCENE
     if not scenes:
         raise ValueError("SCENE muss mindestens einen Szenenalias enthalten")
+    if timestamp is not None and len(scenes) != 1:
+        raise ValueError("--timestamp requires exactly one scene")
 
     outputs = []
     for selected_scene in scenes:
         scene_output = output_dir
         if output_dir is not None and len(scenes) > 1:
             scene_output = Path(output_dir) / selected_scene
-        outputs.append(run_scene(selected_scene, scene_output, plots=plots))
+        outputs.append(run_scene(selected_scene, scene_output, plots=plots, timestamp=timestamp))
     return outputs
 
 
@@ -168,5 +179,6 @@ if __name__ == "__main__":
         action="store_true",
         help="Nur JSON, Kamerabild und Manifest exportieren.",
     )
+    add_timestamp_argument(parser)
     args = parser.parse_args()
-    main(output_dir=args.output, plots=not args.no_plots, scene=args.scene)
+    main(output_dir=args.output, plots=not args.no_plots, scene=args.scene, timestamp=args.timestamp)

@@ -146,6 +146,88 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(samples[0].manifest["confirmation_time_ns"], "17000000000")
         self.assertEqual(samples[0].summary["objects"][0]["stationary_for_s"], 7.0)
 
+    def test_manual_timestamp_exports_moving_objects_and_both_plots(self):
+        """Manual sampling bypasses standing/queue rules and uses the full exporter."""
+        config = replace(self.config, require_camera=True, manual_timestamp_ns=15_050_000_001,
+                         queue=QueueConfig(enabled=True))
+        pipeline = self.pipeline(config, plots=True)
+        samples = list(pipeline.iter_from_messages(
+            self.source, recording(8, config.camera_topic, moving_after=0)))
+        self.assertEqual(len(samples), 1)
+        sample = samples[0]
+        self.assertEqual(sample.manifest["confirmation_time_ns"], "15050000001")
+        self.assertEqual(sample.manifest["trigger_time_ns"], "10050000001")
+        self.assertEqual(sample.manifest["trigger_group"], "manual_timestamp")
+        self.assertEqual(sample.manifest["trigger_anchors"], ())
+        self.assertEqual(sample.summary["objects"][0]["speed_mps"], 3.0)
+        self.assertEqual(sample.manifest["camera"]["source_time_ns"], "15000000000")
+        self.assertEqual(pipeline._last_time, 15_000_000_000)
+        target = SampleWriter(self.root / "manual").write(sample)
+        for name in ("scene.json", "manifest.json", "sample_data.json", "camera.jpg",
+                     "scene_all.html", "scene_relevant.html"):
+            self.assertTrue((target / name).is_file(), name)
+        self.assertEqual([event["kind"] for event in pipeline.events], ["started", "confirmed"])
+        self.assertEqual(pipeline.events[-1]["duration_ms"], 5000.0)
+
+    def test_manual_cutoff_includes_all_messages_exactly_at_timestamp(self):
+        """Measurements and camera arriving at T are consumed before confirmation."""
+        config = replace(self.config, require_camera=True, manual_timestamp_ns=15_000_000_000)
+        pipeline = self.pipeline(config)
+        sample, = pipeline.iter_from_messages(
+            self.source, recording(6, config.camera_topic, moving_after=5))
+        self.assertEqual(sample.summary["objects"][0]["speed_mps"], 3.0)
+        self.assertEqual(sample.manifest["camera"]["source_time_ns"], "15000000000")
+        self.assertEqual(pipeline._last_time, 15_000_000_000)
+
+    def test_manual_timestamp_does_not_use_future_observations(self):
+        """A departure after T cannot change the sample at T."""
+        pipeline = self.pipeline(replace(self.config, manual_timestamp_ns=14_950_000_000))
+        sample, = pipeline.iter_from_messages(self.source, recording(7, moving_after=5))
+        self.assertEqual(sample.summary["objects"][0]["speed_mps"], 0.0)
+        self.assertEqual(sample.manifest["confirmation_time_ns"], "14950000000")
+
+    def test_manual_timestamp_rejects_cutoff_outside_recording(self):
+        """No sample is fabricated before the first or after the last message."""
+        for timestamp, expected in ((9_000_000_000, "before recording start"),
+                                    (17_000_000_000, "after recording end")):
+            with self.subTest(timestamp=timestamp):
+                pipeline = self.pipeline(replace(self.config, manual_timestamp_ns=timestamp))
+                with self.assertRaisesRegex(ValueError, expected):
+                    list(pipeline.iter_from_messages(self.source, recording(6)))
+
+    def test_manual_timestamp_near_recording_start_uses_available_history(self):
+        """A manual cutoff need not have a full observation duration before it."""
+        pipeline = self.pipeline(replace(self.config, manual_timestamp_ns=10_050_000_000))
+        sample, = pipeline.iter_from_messages(self.source, recording(1))
+        self.assertEqual(sample.manifest["confirmation_time_ns"], "10050000000")
+        self.assertEqual(sample.summary["objects"][0]["stationary_for_s"], 0.0)
+
+    def test_manual_timestamp_retains_camera_freshness_checks(self):
+        """Manual timing cannot force a sample with a missing required image."""
+        pipeline = self.pipeline(replace(self.config, require_camera=True,
+                                         manual_timestamp_ns=15_050_000_000))
+        self.assertEqual(list(pipeline.iter_from_messages(self.source, recording(6))), [])
+        self.assertEqual(pipeline.events[-1]["reason"], "missing_fresh_camera")
+
+    def test_manual_timestamp_uses_context_before_timeframe_start(self):
+        """The target respects configured bounds; the history window can precede them."""
+        config = replace(self.config, manual_timestamp_ns=15_050_000_000,
+                         timeframe=TimeFrame(15_000_000_000, 15_060_000_000))
+        sample, = self.pipeline(config).iter_from_messages(self.source, recording(7))
+        self.assertEqual(sample.manifest["confirmation_time_ns"], "15050000000")
+
+    def test_manual_timestamp_preserves_geometry_selection(self):
+        """Changing the trigger does not change spatial relevance for non-anchors."""
+        automatic, = self.pipeline().iter_from_messages(self.source, recording(6))
+        pipeline = self.pipeline(replace(self.config, manual_timestamp_ns=15_000_000_000))
+        manual, = pipeline.iter_from_messages(self.source, recording(6))
+        automatic_objects = json.loads(json.dumps(automatic.summary["objects"]))
+        manual_objects = json.loads(json.dumps(manual.summary["objects"]))
+        for obj in automatic_objects:
+            obj["relevance"]["reasons"] = [reason for reason in obj["relevance"]["reasons"]
+                                           if reason != "trigger_anchor"]
+        self.assertEqual(automatic_objects, manual_objects)
+
     def test_future_or_stale_images_do_not_complete_sample(self):
         """Image selection observes receipt/source cutoffs and age."""
         camera = CameraBuffer(self.config.camera_topic, 0.5)

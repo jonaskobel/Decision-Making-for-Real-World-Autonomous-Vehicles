@@ -6,11 +6,12 @@ never this module, avoiding circular imports.
 
 from dataclasses import dataclass
 
-from ..config import PipelineConfig
+from ..config import PipelineConfig, ManualTimestampConfig
 from ..interfaces import Trigger
 from ..types import EvaluationContext, TriggerResult
 from .stopped_vehicle import StoppedVehicleAheadTrigger
 from .vehicle_queue import VehicleQueueTrigger
+from .manual_timestamp import ManualTimestampTrigger
 
 
 @dataclass(frozen=True)
@@ -82,9 +83,14 @@ class TriggerGroup:
 def build_trigger_groups(config: PipelineConfig) -> tuple[TriggerGroup, ...]:
     """Initialize the default rule chain with explicit hyperparameters.
 
-    Args: config contains stopped and optional queue settings.
+    Args: config selects a manual timestamp or stopped and optional queue settings.
     Returns: Top-level OR alternatives; each group owns independent episodes.
     """
+    if config.manual_timestamp_ns is not None:
+        manual = ManualTimestampTrigger(ManualTimestampConfig(
+            config.manual_timestamp_ns, config.observation_duration_s,
+        ))
+        return (TriggerGroup("manual_timestamp", "all", (manual,)),)
     stopped = StoppedVehicleAheadTrigger(config.stopped)
     if config.queue.enabled:
         queue = VehicleQueueTrigger(config.queue)

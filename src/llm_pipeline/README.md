@@ -47,6 +47,33 @@ MLX-/mlx-vlm-Umgebung auf unterstützter Hardware und die Modellgewichte.
 Die erste tatsächliche Ausführung kann einen Download der Gewichte auslösen.
 `prepare`, `review`, `validate` und die Tests benötigen keine Gewichte.
 
+## Allgemeine Hindernisbewertung mit v2
+
+`semantic_advisor_v2` und `semantic_maneuvers_v2` unterscheiden einen belegten
+Wartegrund von offenen Ausführungsprüfungen. Bei einem lokalen Hindernis und
+einer belegten geeigneten Nachbarspur gleicher Richtung wird ein entsprechender
+Spurwechselkandidat bevorzugt, solange keine konkrete Einschränkung, kein
+bekannter Konflikt oder stärkerer Wartegrund dagegen spricht. Die Regeln gelten
+symmetrisch für beide Seiten und sind unabhängig vom Hindernistyp. Allgemeine
+Gegenbeispiele behandeln Warteanweisungen, Konflikte und unbekannte Spurbeziehungen.
+Neue Evidenzcodes sind `STOP_INSTRUCTION_CUES` und `ROAD_CLOSURE_CUES`.
+
+Die Konfiguration `baseline_single_v2.yaml` kombiniert beide Ressourcen mit
+`full_json_v1` und ausschließlich Qwen3.5-9B:
+
+```bash
+python3 dev/run.py --run-scene scene2.1 \
+  --scene-profile profile_followup \
+  --followup --models baseline_single_v2
+```
+
+Für gespeicherte Samples kann dieselbe Konfiguration mit den oben beschriebenen
+`prepare`-/`run`-Befehlen ausgewählt werden. Die v1-Ressourcen bleiben separat
+verfügbar. Die Empfehlungsaktionen und ihre Follow-up-Zuordnung sind unverändert.
+Die v2-Ressourcen ergänzen keine Wahrnehmungsdaten oder Spurbeziehungen; unbekannte
+Werte bleiben unbekannt. Genauere Ausgabeanweisungen sollen Schemafehler reduzieren,
+ersetzen aber weder die Validierung noch einen tatsächlichen Modellvergleich.
+
 ## Tests
 
 ```bash

@@ -5,6 +5,32 @@ from dataclasses import dataclass, field
 from utils.validation import positive
 
 from .types import TimeFrame
+from .followup import FollowupConfig
+
+
+@dataclass(frozen=True)
+class ManualTimestampConfig:
+    """Manual trigger timing.
+
+    Args: timestamp_ns is the exact decision time; observation_duration_s sets
+        the preceding history window, independently of vehicle conditions.
+    """
+
+    timestamp_ns: int
+    observation_duration_s: float
+
+    def __post_init__(self) -> None:
+        """Validate exact cutoff and finite duration. Returns: None or raises ValueError."""
+        if type(self.timestamp_ns) is not int:
+            raise ValueError("manual_timestamp_ns must be integer nanoseconds")
+        positive("observation_duration_s", self.observation_duration_s)
+        if int(self.observation_duration_s * 1e9) < 1:
+            raise ValueError("observation_duration_s must be at least one nanosecond")
+
+    @property
+    def start_ns(self) -> int:
+        """Return the beginning of the requested observation window, in ns."""
+        return self.timestamp_ns - int(self.observation_duration_s * 1e9)
 
 
 @dataclass(frozen=True)
@@ -111,6 +137,7 @@ class PipelineConfig:
         camera_topic: CompressedImage topic used for the sample.
         camera_max_age_s: Maximum source and receipt age for the image.
         require_camera: Skip multimodal export when no valid image exists.
+        manual_timestamp_ns: Export once at this time instead of automatic rules.
         stopped, queue, analysis: Explicit module hyperparameters.
     """
 
@@ -126,6 +153,8 @@ class PipelineConfig:
     camera_info_topic: str = "/edgar/sensor/camera/basler/frontcenter/camera_info"
     camera_max_age_s: float = 0.5
     require_camera: bool = True
+    manual_timestamp_ns: int | None = None
+    followup: FollowupConfig = field(default_factory=FollowupConfig)
     stopped: StoppedVehicleConfig = field(default_factory=StoppedVehicleConfig)
     queue: QueueConfig = field(default_factory=QueueConfig)
     analysis: AnalysisConfig = field(default_factory=AnalysisConfig)
@@ -145,6 +174,14 @@ class PipelineConfig:
                 raise ValueError(f"{name} must be at least one nanosecond")
         if self.history_s < self.stopped.min_stationary_duration_s:
             raise ValueError("history_s must cover min_stationary_duration_s")
+        timestamp = self.manual_timestamp_ns
+        if timestamp is not None:
+            ManualTimestampConfig(timestamp, self.observation_duration_s)
+            bounds = self.timeframe
+            if bounds.start_ns is not None and timestamp < bounds.start_ns:
+                raise ValueError("Manual timestamp is before timeframe.start_ns")
+            if bounds.end_ns is not None and timestamp >= bounds.end_ns:
+                raise ValueError("Manual timestamp must be before timeframe.end_ns")
 
 
 def load_config(path) -> PipelineConfig:
@@ -165,6 +202,7 @@ def load_config(path) -> PipelineConfig:
         ("stopped", StoppedVehicleConfig),
         ("queue", QueueConfig),
         ("analysis", AnalysisConfig),
+        ("followup", FollowupConfig),
     ):
         if name in values:
             values[name] = constructor(**values[name])

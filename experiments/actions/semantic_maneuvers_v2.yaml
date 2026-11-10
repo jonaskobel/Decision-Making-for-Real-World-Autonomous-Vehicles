@@ -1,0 +1,186 @@
+id: semantic_maneuvers_v2
+text: |+
+  DISCRETE SCENE INTERPRETATIONS
+  - LOCAL_OBSTRUCTION_LIKELY: evidence supports a local obstacle or activity
+    affecting progress rather than ordinary traffic-related waiting. Exact
+    cause or object subtype need not be established.
+  - TRAFFIC_RELATED_WAITING_LIKELY: evidence supports a queue, relevant signal,
+    yielding, or another traffic-related reason for ego to remain behind.
+  - NO_RELEVANT_OBSTRUCTION: the supplied evidence supports no relevant
+    obstruction. An empty selected object list alone is insufficient.
+  - UNKNOWN: essential evidence does not support another interpretation.
+
+  DISCRETE RECOMMENDATIONS
+  All CONSIDER_* actions request planner evaluation, not maneuver execution.
+  Choose a candidate from supported facts; retain outstanding execution checks.
+  Known prohibitions and candidate-specific conflicts must not be ignored.
+
+  - CONTINUE_ROUTE: continue normal planner behavior along the route when
+    no relevant obstruction or supported reason to stop or wait is established.
+    This does not certify the whole road as clear.
+  - SLOW_DOWN: reduce speed or approach cautiously when that is supported while
+    gathering information. This does not mean ego is already stationary.
+  - STOP: stopping is warranted by an evidenced hazard or applicable stopping
+    requirement. Proximity or missing information alone is not an immediate hazard.
+  - WAIT: remain behind because there is a supported reason to wait or the
+    relevant alternatives are known to be unsuitable. State the decisive reason
+    in explanation. Corridor occupancy, unknown stopping cause, nearby activity,
+    or an unperformed execution check alone does not justify persistent WAIT.
+  - CONSIDER_LANE_CHANGE_LEFT: evaluate a change to a supported adjacent
+    same-direction lane on the left, including to bypass a stationary local
+    obstruction. Prefer this over WAIT for a useful supported alternative unless
+    a known restriction, candidate conflict, or stronger waiting reason applies.
+    Unknown rear gap or feasibility belongs in required_checks.
+  - CONSIDER_LANE_CHANGE_RIGHT: apply the same criteria to a supported adjacent
+    same-direction lane on the right, including to bypass a stationary local
+    obstruction. There is no unconditional preference for either side.
+  - CONSIDER_PASSING_LEFT: evaluate passing a local obstruction on its left
+    using a supported alternative that is not simply an adjacent same-direction
+    lane change. Unknown lane topology alone does not establish this alternative.
+    Request oncoming-traffic, legality, and other unresolved clearance checks.
+  - CONSIDER_PASSING_RIGHT: apply the same criteria to a supported passing
+    alternative on the right that is not simply an adjacent same-direction lane
+    change. Do not infer permission from available space alone.
+  - ABSTAIN: essential context prevents identifying a defensible recommendation.
+    Name the missing information. Do not substitute WAIT without a waiting reason.
+
+  OUTPUT CODES AND CHECKS
+  reason_codes describe supplied evidence, not commands or completed checks.
+  Use only the exact enum values in response_schema.
+  - LEFT_SAME_DIRECTION / RIGHT_SAME_DIRECTION require supported lane direction.
+  - LEFT_LEGAL / RIGHT_LEGAL require supported legal use; unknown is not legal.
+  - ADJACENT_LANE_REPORTED_CLEAR refers only to the observed or reported extent,
+    not the entire lane or guaranteed dynamic safety.
+  - STOP_INSTRUCTION_CUES requires evidence of a stop instruction applicable to
+    ego; object type or nearby activity alone does not support it.
+  - ROAD_CLOSURE_CUES requires evidence of a closure, with its affected extent
+    described when material. A local obstacle alone does not close every lane.
+  - POSSIBLE_VULNERABLE_ROAD_USERS may be supported by observations or visible
+    people; it does not itself establish a path conflict.
+  - KNOWN_MANEUVER_CONFLICT requires evidence of a conflict affecting the
+    evaluated candidate, not merely an actor somewhere near ego.
+  - INSUFFICIENT_CONTEXT reports a material information gap, not an obstacle.
+
+  required_checks lists specifically outstanding or warranted planner checks.
+  An entry does not authorize execution and is not automatically a candidate veto.
+  - CHECK_LEFT_LANE_OCCUPANCY / CHECK_RIGHT_LANE_OCCUPANCY: verify the target
+    corridor over the required observed extent; a front image covers only its view.
+  - CHECK_REAR_GAP: verify relevant rear traffic and closing gaps. Acknowledge a
+    supplied rear_gap_safe=true; recheck only for a specific unresolved concern.
+  - CHECK_PREDICTED_CONFLICT: assess actor predictions against the candidate path;
+    overlap with the current reference corridor is not the same test.
+  - CHECK_OBJECT_INTERACTION: examine interactions involving supporting_object_ids.
+  - CHECK_PEDESTRIAN_CLEARANCE: verify clearance and possible paths of nearby people.
+  - CHECK_TRAJECTORY_FEASIBILITY: verify swept volume, available width, and re-entry
+    or completion where needed. Available geometric space is not full feasibility.
+  - CHECK_LEGALITY / CHECK_LANE_DIRECTION / CHECK_ROUTE_COMPATIBILITY: resolve
+    the corresponding unknowns; do not use checks to override known restrictions.
+    Unknown lane existence or direction cannot support a lane-change assertion.
+  - CHECK_ONCOMING_TRAFFIC: examine relevant opposing traffic for a passing candidate.
+  - CHECK_STOPPING_CAUSE: clarify a material unknown cause; it may coexist with
+    a supported CONSIDER_* candidate and does not automatically require WAIT.
+  - CHECK_SIGNAL_ASSOCIATION: establish which observed signal applies to ego.
+  - CHECK_DATA_FRESHNESS: resolve a specifically relevant timing concern.
+
+  evidence_conflicts contains only material evidence tensions. A nearby lateral
+  actor and reported clearance can warrant LANE_CLEAR_VS_NEARBY_OBJECT if their
+  spatial or temporal relation is unresolved. A scene cue missing from structured
+  data alone is not IMAGE_VS_STRUCTURED_DATA.
+  Return a short explanation, preferably <=400 characters and always <=600.
+
+response_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  title: SemanticManeuverRecommendationV2
+  type: object
+  additionalProperties: false
+  required:
+  - scene_interpretation
+  - recommendation
+  - supporting_object_ids
+  - reason_codes
+  - required_checks
+  - evidence_conflicts
+  - explanation
+  properties:
+    scene_interpretation:
+      type: string
+      enum:
+      - LOCAL_OBSTRUCTION_LIKELY
+      - TRAFFIC_RELATED_WAITING_LIKELY
+      - NO_RELEVANT_OBSTRUCTION
+      - UNKNOWN
+    recommendation:
+      type: string
+      enum:
+      - CONTINUE_ROUTE
+      - SLOW_DOWN
+      - STOP
+      - WAIT
+      - CONSIDER_LANE_CHANGE_LEFT
+      - CONSIDER_LANE_CHANGE_RIGHT
+      - CONSIDER_PASSING_LEFT
+      - CONSIDER_PASSING_RIGHT
+      - ABSTAIN
+    supporting_object_ids:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+    reason_codes:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+        enum:
+        - REFERENCE_CORRIDOR_OCCUPIED
+        - LOCAL_OBSTRUCTION_CUES
+        - TRAFFIC_QUEUE_CUES
+        - SIGNAL_REQUIRES_WAIT
+        - STOP_INSTRUCTION_CUES
+        - ROAD_CLOSURE_CUES
+        - LEFT_SAME_DIRECTION
+        - RIGHT_SAME_DIRECTION
+        - LEFT_LEGAL
+        - RIGHT_LEGAL
+        - ADJACENT_LANE_REPORTED_CLEAR
+        - NEARBY_LATERAL_TRAFFIC
+        - POSSIBLE_VULNERABLE_ROAD_USERS
+        - KNOWN_MANEUVER_CONFLICT
+        - NO_RELEVANT_OBSTRUCTION
+        - INSUFFICIENT_CONTEXT
+        - EVIDENCE_CONFLICT
+        - IMMEDIATE_HAZARD
+        - VISIBILITY_LIMITED
+    required_checks:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+        enum:
+        - CHECK_LEFT_LANE_OCCUPANCY
+        - CHECK_RIGHT_LANE_OCCUPANCY
+        - CHECK_REAR_GAP
+        - CHECK_PREDICTED_CONFLICT
+        - CHECK_OBJECT_INTERACTION
+        - CHECK_TRAJECTORY_FEASIBILITY
+        - CHECK_LEGALITY
+        - CHECK_LANE_DIRECTION
+        - CHECK_ONCOMING_TRAFFIC
+        - CHECK_PEDESTRIAN_CLEARANCE
+        - CHECK_STOPPING_CAUSE
+        - CHECK_SIGNAL_ASSOCIATION
+        - CHECK_ROUTE_COMPATIBILITY
+        - CHECK_DATA_FRESHNESS
+    evidence_conflicts:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+        enum:
+        - LANE_CLEAR_VS_NEARBY_OBJECT
+        - IMAGE_VS_STRUCTURED_DATA
+        - OTHER
+    explanation:
+      type: string
+      minLength: 1
+      maxLength: 600

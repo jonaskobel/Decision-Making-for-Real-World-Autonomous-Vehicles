@@ -1,0 +1,12 @@
+resources: ..
+variants:
+  - id: full_json
+    template: full_json_v1
+    system_prompt: semantic_advisor_v1
+    action_set: semantic_maneuvers_v1
+    include_image: true
+models:
+  - id: qwen35_9b
+    max_tokens: 2000
+    temperature: 0.2
+    enable_thinking: false
