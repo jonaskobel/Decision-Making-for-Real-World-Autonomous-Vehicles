@@ -29,6 +29,13 @@ Bestehende Protokolle behalten ihr bisheriges Format.
 
 ## Schnell starten
 
+Das [Demo-Notebook](../../dev/dev.ipynb) zeigt die methodischen Schritte anhand
+kurzer Ausschnitte aus dem vorhandenen Code: Hyperparameter, Ereigniserkennung,
+Objektauswahl, Plots, JSON und Übergabe der ausgewählten Fakten an ein
+Prompt-Template. Die Verarbeitung läuft direkt über `ScenePipeline`; für die
+Darstellung wird das erste bestätigte Sample verwendet. Sample-Dateien werden
+nicht exportiert und es findet keine Modellinferenz statt.
+
 Im Repository-Stamm, mit einer Python-Umgebung ab Version 3.10:
 
 ```bash
