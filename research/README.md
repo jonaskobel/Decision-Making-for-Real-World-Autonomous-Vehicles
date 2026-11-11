@@ -2,7 +2,9 @@
 
 **Recherche- und Projektstand: 11. November 2026.** Gegenstand ist die vorhandene Implementierung in diesem Repository. Neue Modelle wurden für diese Recherche weder heruntergeladen noch ausgeführt. Laufzeitangaben zum eigenen Projekt stammen aus vorhandenen Ergebnisdateien; Angaben zu fremden Systemen aus den verlinkten Primärquellen.
 
-**Zweite Recherche:** [System One, JEPA und schnelle Entscheidungen](system_one/README.md) untersucht ergänzend Modelle ohne lange Textgenerierung, die Wiederverwendung der vorhandenen Daten, mögliche Ausgaben, Integrationsaufwand und Latenz.
+**Korrigierte zweite Recherche:** [Jev, System-One-Entscheidungsmodelle und der realistische Studienumfang](system_one/README.md) behandelt Jev von TypeSafe AI, lokale Alternativen, Input/Output und Latenz sowie einen Acht-Wochen-Plan mit 35 Edge Cases. Jev wurde zuvor fälschlich mit JEPA in Verbindung gebracht; die gesonderte [JEPA-Hintergrundrecherche](system_one/JEPA_BACKGROUND.md) bleibt zur Einordnung erhalten.
+
+**Weiterführung mit Publikationsziel:** Die [Forschungs- und Paper-Roadmap](PAPER_ROADMAP.md) bewertet mögliche Themen nach Relevanz, Neuheitspotenzial und Acht-Wochen-Machbarkeit und konkretisiert Forschungsfragen, Versuche, Referenzannotation und Veröffentlichungspaket.
 
 ## 1. Die wichtigsten Ergebnisse für diese Forschungsarbeit
 
