@@ -2,6 +2,8 @@
 
 **Recherche- und Projektstand: 11. November 2026.** Gegenstand ist die vorhandene Implementierung in diesem Repository. Neue Modelle wurden für diese Recherche weder heruntergeladen noch ausgeführt. Laufzeitangaben zum eigenen Projekt stammen aus vorhandenen Ergebnisdateien; Angaben zu fremden Systemen aus den verlinkten Primärquellen.
 
+**Zweite Recherche:** [System One, JEPA und schnelle Entscheidungen](system_one/README.md) untersucht ergänzend Modelle ohne lange Textgenerierung, die Wiederverwendung der vorhandenen Daten, mögliche Ausgaben, Integrationsaufwand und Latenz.
+
 ## 1. Die wichtigsten Ergebnisse für diese Forschungsarbeit
 
 Die passende Forschungsfrage lautet: **Wie beeinflussen Szenenrepräsentation, Prompt-Aufbau und Modellgröße die Qualität und Latenz einer lokalen multimodalen Manöverempfehlung?** Die aktuelle Architektur eignet sich dafür: numerische Wahrnehmungsdaten und ein Kamerabild werden mit einem begrenzten Aktionsraum kombiniert; die eigentliche Trajektorienplanung bleibt außerhalb des LLM.
