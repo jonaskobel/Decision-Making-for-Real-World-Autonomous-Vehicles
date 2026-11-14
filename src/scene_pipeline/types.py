@@ -282,20 +282,20 @@ class EpisodeEvent:
 
 @dataclass(frozen=True)
 class SceneWindow:
-    """Confirmed observation window.
+    """Causal observation window at a decision time.
 
     Args:
         start_ns, end_ns: Inclusive observation and decision times.
         updates: Extracted history, including initial context.
-        final_state: State at confirmation.
-        event: Confirmation evidence.
+        final_state: State at the decision time.
+        event: Confirmation evidence, or None for explicit timestamp sampling.
     """
 
     start_ns: int
     end_ns: int
     updates: tuple[ChannelUpdate, ...]
     final_state: SceneState
-    event: EpisodeEvent
+    event: EpisodeEvent | None = None
 
 
 @dataclass(frozen=True)

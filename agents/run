@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Launch one project task with Codex; requires Python 3.9 or newer."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+
+
+def tasks(root: Path) -> dict[str, Path]:
+    """Return concrete task sheets, indexed by their task ID."""
+    return {path.stem: path for path in sorted((root / "agents/projects").glob("*.md"))
+            if re.fullmatch(r"[A-Z]-\d{3}", path.stem)}
+
+
+def find_codex(root: Path, env=None, home: Path | None = None) -> Path:
+    """Resolve an executable without evaluating shell aliases or commands."""
+    env = os.environ if env is None else env
+    explicit = env.get("PROJECT_CODEX_BIN")
+    if explicit:
+        resolved = shutil.which(explicit, path=env.get("PATH", ""))
+        if resolved:
+            return Path(resolved).absolute()
+        raise ValueError(f"PROJECT_CODEX_BIN ist nicht ausführbar: {explicit}")
+    local = root / "agents/.runtime/codex/node_modules/.bin/codex"
+    if local.is_file() and os.access(local, os.X_OK):
+        return local
+    installed = shutil.which("codex", path=env.get("PATH", ""))
+    if installed:
+        return Path(installed).absolute()
+    home = Path.home() if home is None else home
+    candidates = home.glob(".vscode/extensions/openai.chatgpt-*/bin/macos-aarch64/codex")
+    executable = [path for path in candidates if path.is_file() and os.access(path, os.X_OK)]
+    if executable:
+        return max(executable, key=lambda path: tuple(
+            int(part) for part in re.findall(r"\d+", path.parents[2].name)))
+    raise ValueError("Codex fehlt. Einmal lokal installieren: ./agents/run setup")
+
+
+def setup(root: Path) -> int:
+    """Install a complete CLI package inside the project, preserving its exit code."""
+    npm = shutil.which("npm")
+    if not npm:
+        raise ValueError("npm fehlt. Node.js mit npm installieren, dann ./agents/run setup ausführen.")
+    return subprocess.call([
+        npm, "install", "--prefix", str(root / "agents/.runtime/codex"),
+        "--cache", str(root / "agents/.runtime/npm-cache"), "--no-audit", "--no-fund",
+        "@openai/codex",
+    ], cwd=root)
+
+
+def task_mode(sheet: str) -> str:
+    """Read an explicit supported mode from a task sheet's table."""
+    match = re.search(r"^\|\s*Modus[^|]*\|\s*`(implement|research|plan)`\s*\|", sheet, re.M)
+    if not match:
+        raise ValueError("Taskblatt braucht eine Modus-Zeile mit `implement`, `research` oder `plan`.")
+    return match.group(1)
+
+
+def prompt_for(task_id: str, mode: str, report_dir: Path, root: Path) -> str:
+    """Build a scoped coordinator instruction using existing project documents."""
+    action = {
+        "implement": "Setze die ausgewählte Aufgabe vollständig und mit kleinen Änderungen um.",
+        "research": "Recherchiere ausschließlich die ausgewählte Aufgabe und liefere belegte Empfehlungen. "
+                    "Keine Produktivcodeänderungen, Modell-Downloads oder Trainingsläufe.",
+        "plan": "Erstelle ausschließlich Analyse und einen konkreten Änderungsplan. "
+                "Keine Implementierung, keine Tests oder Produktivdateien ändern.",
+    }[mode]
+    report_path = report_dir.relative_to(root)
+    return f"""Bearbeite ausschließlich {task_id}, Modus: {mode}.
+Lies zuerst AGENTS.md, agents/AGENTS.md und agents/PROJECT_CONTEXT.md.
+Lies agents/projects/{task_id}.md und nur die dafür nötigen verlinkten Unterlagen.
+Bei Codeänderungen gilt zusätzlich agents/CODING_PRINCIPLES.md.
+{action}
+Übernimm selbst die Koordination. Nutze die registrierten Rollen für passende,
+unabhängige Teilaufgaben; lege Dateizuständigkeiten vor paralleler Arbeit fest.
+Bei Implementierung: kurze Bestandsanalyse, Umsetzung, relevante Tests und
+unabhängiges Review durch einen anderen Agenten; Findings beheben.
+Falls Delegation technisch nicht verfügbar ist, dokumentiere die Einschränkung
+und behaupte kein unabhängiges Review. Erfinde keine erfolgreichen Prüfungen.
+Schreibe alle Berichte dieses Laufs ausschließlich unter {report_path}/.
+Lokale Markdown-Links müssen relativ zur jeweiligen Berichtsdatei auflösbar sein.
+Bewahre bestehende uncommittete Änderungen. Keine anderen Backlog-Aufgaben starten.
+Aktualisiere Taskblatt und agents/TASKS.md entsprechend dem tatsächlichen Ergebnis.
+Im Planmodus Implementierung niemals als erledigt markieren.
+Keine Commits, Pushes oder Publikationen. Fasse Ergebnis, Prüfungen und Grenzen zusammen.
+"""
+
+
+def command_for(binary: Path, root: Path, report_dir: Path, mode: str, prompt: str) -> list[str]:
+    """Construct an argv list, inheriting the configured model, provider and login."""
+    command = [str(binary), "--no-daemon"]
+    if mode == "research":
+        command += ["-c", 'web_search="live"']
+    return command + ["exec", "--sandbox", "workspace-write", "--cd", str(root),
+                      "-o", str(report_dir / "summary.md"), prompt]
+
+
+def execute(command: list[str], root: Path, report_dir: Path) -> int:
+    """Stream a single child process into the terminal and its unique run log."""
+    report_dir.mkdir(parents=True, exist_ok=False)
+    print(f"Laufberichte: {report_dir}", flush=True)
+    with (report_dir / "run.log").open("w", encoding="utf-8") as log:
+        with subprocess.Popen(command, cwd=root, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors="replace",
+                              bufsize=1) as child:
+            try:
+                for line in child.stdout:
+                    print(line, end="", flush=True)
+                    log.write(line)
+                    log.flush()
+                code = child.wait()
+            except KeyboardInterrupt:
+                child.terminate()
+                try:
+                    child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.wait()
+                code = 130
+    print(f"Codex beendet, Exitcode {code}. Log: {report_dir / 'run.log'}", flush=True)
+    return code if code >= 0 else 128 - code
+
+
+def main(argv=None, root: Path | None = None) -> int:
+    """Parse terminal commands and launch only explicitly selected tasks."""
+    root = Path(__file__).resolve().parent.parent if root is None else root
+    parser = argparse.ArgumentParser(description="Projektaufgabe mit einem Codex-Koordinator starten.")
+    parser.add_argument("task", nargs="?", help="Task-ID, list oder setup")
+    parser.add_argument("--plan", action="store_true", help="Nur analysieren und planen")
+    parser.add_argument("--dry-run", action="store_true", help="Aufruf anzeigen, kein Modell starten")
+    parser.add_argument("--check", action="store_true", help="Binary und Version prüfen; kein Agentenstart")
+    args = parser.parse_args(argv)
+    try:
+        if args.check:
+            if args.task or args.plan or args.dry_run:
+                parser.error("--check wird ohne Aufgabe oder weitere Optionen verwendet")
+            binary = find_codex(root)
+            print(f"Binary: {binary}\nNur Versionsprüfung, kein Agentenstart.", flush=True)
+            return subprocess.call([str(binary), "--version"], cwd=root)
+        if args.task in {"list", "setup"} and (args.plan or args.dry_run):
+            parser.error("--plan und --dry-run benötigen eine Task-ID")
+        if args.task == "list":
+            for task_id, path in tasks(root).items():
+                title = path.read_text(encoding="utf-8").splitlines()[0].lstrip("# ")
+                print(title if title.startswith(task_id) else f"{task_id}: {title}")
+            return 0
+        if args.task == "setup":
+            return setup(root)
+        sheets = tasks(root)
+        if args.task not in sheets:
+            parser.error("Gültige Task-ID erforderlich. Verfügbare Aufgaben: ./agents/run list")
+        mode = "plan" if args.plan else task_mode(sheets[args.task].read_text(encoding="utf-8"))
+        binary = find_codex(root)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+        report_dir = root / "agents/reports" / args.task / f"{stamp}-{os.getpid()}"
+        prompt = prompt_for(args.task, mode, report_dir, root)
+        command = command_for(binary, root, report_dir, mode, prompt)
+        if args.dry_run:
+            print("Vorschau; kein Agentenstart und keine Dateien angelegt.\n" + shlex.join(command))
+            return 0
+        return execute(command, root, report_dir)
+    except (OSError, ValueError) as error:
+        print(f"Fehler: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

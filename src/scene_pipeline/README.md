@@ -388,7 +388,7 @@ samples/run_001/
     └── manifest.json
 ```
 
-Die Plots zeigen den Zustand bei Bestätigung, gemessene Pfade aus dem Fenster
+Die Plots zeigen den Zustand am Entscheidungszeitpunkt, gemessene Pfade aus dem Fenster
 und die dann bekannten Prognosen. Die HTML-Dateien sind interaktiv (Zoom,
 Hover, Legende); sie enthalten in dieser Version keine zeitliche Animation.
 Plotframes ändern die Analyse nicht.
@@ -430,5 +430,55 @@ writer.write_events(pipeline.events)
 
 Beim vorzeitigen Abbrechen den Generator schließen (`contextlib.closing` oder
 `try/finally`), damit offene MCAP-Dateien freigegeben werden. Eine
-Pipeline-Instanz verarbeitet Aufnahmen sequenziell; keine gleichzeitigen Läufe
-auf derselben Instanz starten.
+Pipeline-Instanz verarbeitet Triggerläufe sequenziell; keine gleichzeitigen
+`iter_samples()`-Läufe auf derselben Instanz starten.
+
+### Erneute Bewertung zu einem expliziten Zeitpunkt
+
+Nach einer LLM-Antwort wie `WAIT` berechnet der Aufrufer den nächsten
+Replay-Zeitpunkt aus `sample.data.scene["decision_time_ns"]`:
+
+```python
+t_next_ns = int(sample.data.scene["decision_time_ns"]) + 3_000_000_000
+follow_up = pipeline.sample_at(
+    "scene1", timestamp_ns=t_next_ns, config_path="scenes/scenes.yml"
+)
+if follow_up is not None:
+    follow_up.plots["relevant"].show()
+    # Über den bestehenden LLM-Pfad erneut bewerten; optional writer.write(follow_up).
+```
+
+`sample_at(source, *, timestamp_ns, config_path=None)` liefert ein normales
+`LLMSample`, ohne einen neuen Trigger zu verlangen oder Dateien zu schreiben.
+Der Entscheidungszeitpunkt ist exakt die angegebene ganzzahlige, nicht negative
+Unix-Zeit in Nanosekunden. Alle ausgewählten Nachrichten mit Empfangszeit
+`<= timestamp_ns` fließen ein, auch alle Nachrichten exakt an der Grenze.
+Spätere Messungen werden nicht verwendet; Zustände werden nicht interpoliert.
+Quellzeit- und Frischeregeln bleiben erhalten. Fehlt bei `require_camera=True`
+ein zulässiges frisches Bild, ist die Rückgabe `None`. Ohne Kamerapflicht wird
+ein fehlendes Bild wie bisher im Manifest markiert.
+
+Ungültige Zeitangaben (auch `bool`, Float und String), ein leerer ausgewählter
+Nachrichtenstrom sowie Zeiten vor dessen erster oder nach dessen letzter
+Nachricht führen zu `ValueError`. Die beiden Endzeitpunkte selbst sind erlaubt.
+Quell-, Lese-, Decodierungs- und Extraktionsfehler bleiben explizite Fehler.
+Das konfigurierte `timeframe` des Triggerlaufs wird nur für diesen zusätzlichen
+Replay neutralisiert; alle fachlichen Einstellungen bleiben erhalten.
+
+Das Manifest kennzeichnet `sampling_mode="timestamp"`, `requested_time_ns` und
+`observation_start_ns`. Triggerzeit, Bestätigungszeit und Triggergruppe sind
+`None`, Triggeranker leer; ohne Event entsteht kein `trigger_anchor`-Grund.
+Wiederholte Aufrufe mit gleicher Quelle, Zeit und wirksamer Konfiguration haben
+dieselbe Sample-ID. Objekt-IDs wie `O1` gelten weiter nur innerhalb eines Samples;
+für zeitliche Zuordnung dient `manifest["object_id_map"]`.
+
+Ein isoliertes Arbeitsobjekt liest den Aufnahmepräfix erneut, sodass ein
+pausierter `iter_samples()`-Iterator derselben Pipeline anschließend fortgesetzt
+werden kann. Registry, Extraktoren und MapProvider werden geteilt; eigene
+zustandsbehaftete Implementierungen müssen daher für Wiederverwendung geeignet
+sein. Der erneute Präfix-Replay kann bei langen Aufnahmen Zeit kosten.
+`observation_duration_s` begrenzt hier den Plot-Rückblick; frühere Historie und
+persistenter Kontext werden trotzdem aufgebaut. Es gibt keine erneute
+Trigger-Bestätigung und keine Wartezeit im Programm. Wiederholungsstrategie,
+LLM-Aufruf und maximale Anzahl bleiben beim Aufrufer. Drei Sekunden Replay-Zeit
+sind keine Zusage über die reale Rechen- oder Reaktionszeit.

@@ -26,9 +26,9 @@ Bestehenden Code nicht ungefragt allein zur Stilangleichung umschreiben.
 
 Weiterführende Dokumentation:
 
-- [README.md](README.md): Ausführung und Einstieg.
-- [ARCHITEKTUR.md](ARCHITEKTUR.md): Architektur und vollständiger Ablauf.
-- [analysis/analyze.md](analysis/analyze.md): Relevanzanalyse Schritt für Schritt.
+- [README.md](../src/scene_pipeline/README.md): Ausführung und Einstieg.
+- [ARCHITEKTUR.md](../docs/ARCHITEKTUR.md): Architektur und vollständiger Ablauf.
+- [analysis/analyze.md](../src/scene_pipeline/analysis/analyze.md): Relevanzanalyse Schritt für Schritt.
 
 ## 1. Die wichtigsten Regeln
 
@@ -97,11 +97,11 @@ erfüllen. Nicht jede Hilfsfunktion braucht eine eigene Datei.
 Beispiele für die richtige Einordnung:
 
 - `positive()` ist eine allgemeine Zahlenprüfung und liegt in
-  [utils/validation.py](../utils/validation.py).
+  [utils/validation.py](../src/utils/validation.py).
 - `describe_rule()` kennt Trigger und liegt in
-  [trigger/serialization.py](trigger/serialization.py).
+  [trigger/serialization.py](../src/scene_pipeline/trigger/serialization.py).
 - `corridor_polygons()` erzeugt Darstellungsgeometrie und liegt in
-  [output/plot_geometry.py](output/plot_geometry.py).
+  [output/plot_geometry.py](../src/scene_pipeline/output/plot_geometry.py).
 - ROS-spezifische Feldkonvertierungen bleiben in `extraction/helpers.py`.
 
 Keine Sammeldateien wie `misc.py` oder `helpers.py` für fachlich unabhängige
@@ -237,7 +237,7 @@ Vor der Implementierung einer Funktion festlegen:
 5. Mögliche Zustandsänderungen und Fehler.
 
 Öffentliche Schnittstellen mit Typannotationen versehen. Für stabile gemeinsame
-Strukturen die Typen aus [types.py](types.py) verwenden. `Any` nur dort einsetzen,
+Strukturen die Typen aus [types.py](../src/scene_pipeline/types.py) verwenden. `Any` nur dort einsetzen,
 wo tatsächlich variable Daten auftreten, etwa bei decodierten ROS-Payloads.
 
 Keine kontextabhängigen Rückgaben wie „manchmal Liste, manchmal Dictionary,
@@ -362,7 +362,7 @@ Die Auswahl gehört in das Analyseergebnis und dessen Verbraucher.
 Ein Extraktor erledigt genau eine fachliche Übertragung: ROS-Nachrichtenfelder
 werden in einen oder mehrere klar benannte interne Kanäle übersetzt.
 
-Der Vertrag aus [interfaces.py](interfaces.py) lautet:
+Der Vertrag aus [interfaces.py](../src/scene_pipeline/interfaces.py) lautet:
 
 ```python
 topics: tuple[str, ...]
@@ -575,8 +575,8 @@ Für neue Plotfunktionen gilt:
 - Plotanpassungen dürfen weder JSON noch Analysearrays verändern.
 
 Vorhandene Beispiele sind `object_color`, `draw_regions`, `draw_ego` und
-`draw_color_legend` in [output/plots.py](output/plots.py) sowie die
-Geometriehelfer in [output/plot_geometry.py](output/plot_geometry.py).
+`draw_color_legend` in [output/plots.py](../src/scene_pipeline/output/plots.py) sowie die
+Geometriehelfer in [output/plot_geometry.py](../src/scene_pipeline/output/plot_geometry.py).
 
 Die Objektfarbe hat eine definierte Priorität, damit ein Trigger-Anker auch
 bei erfüllter Prognosebedingung erkennbar bleibt. Solche Prioritäten dokumentieren

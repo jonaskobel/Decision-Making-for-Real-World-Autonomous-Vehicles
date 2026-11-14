@@ -1,11 +1,12 @@
-"""Simple orchestration of streaming, episodes and confirmed sample creation."""
+"""Orchestrate streaming, episodes and causal decision-time samples."""
 
 from contextlib import closing
+from dataclasses import replace
 from itertools import groupby
 from collections.abc import Iterator
 
 from .config import PipelineConfig
-from .types import BagMessage, SceneSource, LLMSample
+from .types import BagMessage, ChannelUpdate, SceneSource, SceneWindow, LLMSample, TimeFrame
 from .io.scene_loader import load_scene
 from .io.bag_reader import BagReader
 from .io.camera import CameraBuffer, CameraInfoExtractor
@@ -92,6 +93,53 @@ class ScenePipeline:
         Args: source is SceneSource, file(s), or alias; config_path resolves aliases.
         Yields: Confirmed LLMSample objects. Exhaust or close the generator to release files.
         """
+        source, reader, topics = self._prepare_recording(source, config_path)
+        with closing(reader.iter_messages(topics, self.config.timeframe)) as messages:
+            yield from self.iter_from_messages(source, messages)
+
+    def sample_at(
+        self, source, *, timestamp_ns: int, config_path=None
+    ) -> LLMSample | None:
+        """Replay a recording to an explicit inclusive decision time.
+
+        Args:
+            source: SceneSource, file(s), or alias, as for iter_samples().
+            timestamp_ns: Nonnegative integer receipt/Unix time in nanoseconds.
+            config_path: Optional scene-alias configuration path.
+        Returns:
+            A normal LLMSample, or None when a required fresh image is missing.
+            No files are written and this instance's replay state is preserved.
+        Raises:
+            ValueError: Invalid timestamp, empty selected stream, or target outside
+                its first/last receipt times. Source and extraction errors propagate.
+
+        The configured timeframe is ignored. Registry, trigger groups and map
+        provider are reused; custom stateful services must support repeated replay.
+        """
+        if type(timestamp_ns) is not int or timestamp_ns < 0:
+            raise ValueError("timestamp_ns must be nonnegative integer nanoseconds")
+
+        replay = ScenePipeline(
+            replace(self.config, timeframe=TimeFrame()),
+            registry=self.registry,
+            trigger_groups=self.groups,
+            map_provider=self.analyzer.map_provider,
+            plots=self.builder.plots,
+        )
+        source, reader, topics = replay._prepare_recording(source, config_path)
+        with closing(reader.iter_messages(topics, replay.config.timeframe)) as messages:
+            window = replay._window_at(messages, timestamp_ns)
+            analysis = replay.analyzer.analyze(window, replay.history)
+            return replay.builder.build(
+                source, window, analysis, replay.camera, replay.run_metadata
+            )
+
+    def _prepare_recording(self, source, config_path=None):
+        """Resolve input and inspect selected topics for either sampling mode.
+
+        Args: source/config_path have the public entry points' meaning.
+        Returns: (SceneSource, BagReader, selected topic tuple); sets run metadata.
+        """
         if not isinstance(source, SceneSource):
             source = load_scene(source, config_path)
 
@@ -106,8 +154,41 @@ class ScenePipeline:
             "trigger_groups": [describe_rule(group) for group in self.groups],
         }
         topics = tuple(t for t in selected if t in available)
-        with closing(reader.iter_messages(topics, self.config.timeframe)) as messages:
-            yield from self.iter_from_messages(source, messages)
+        return source, reader, topics
+
+    def _window_at(
+        self, messages: Iterator[BagMessage], timestamp_ns: int
+    ) -> SceneWindow:
+        """Build an eventless window on a fresh replay instance without triggers.
+
+        Args: messages is chronological; timestamp_ns is the inclusive cutoff.
+        Returns: Window with bounded plot history and full-prefix state/history.
+        Raises: ValueError if the stream is empty, unordered, or misses the target.
+        """
+        start_ns = None
+        last_ns = None
+        updates = []
+        cutoff_ns = timestamp_ns - int(self.config.observation_duration_s * 1e9)
+        for message in messages:
+            received_ns = message.received_ns
+            if last_ns is not None and received_ns < last_ns:
+                raise ValueError("Message stream is not ordered by receipt time")
+            if start_ns is None:
+                start_ns = received_ns
+            last_ns = received_ns
+            if received_ns > timestamp_ns:
+                break
+            extracted = self._consume(message)
+            updates.extend(item for item in extracted if item.received_ns >= cutoff_ns)
+
+        if start_ns is None or not start_ns <= timestamp_ns <= last_ns:
+            raise ValueError("timestamp_ns is outside the selected message stream")
+
+        self.history.prune(timestamp_ns)
+        return SceneWindow(
+            max(start_ns, cutoff_ns), timestamp_ns, tuple(updates),
+            self.store.snapshot(timestamp_ns),
+        )
 
     def iter_from_messages(
         self, source: SceneSource, messages: Iterator[BagMessage]
@@ -136,7 +217,7 @@ class ScenePipeline:
             yield from self._advance_timers(source, timestamp)
             changed = set()
             for message in batch:
-                changed.update(self._consume(message))
+                changed.update(item.channel for item in self._consume(message))
 
             self._last_time = timestamp
             if not self._inside_window(timestamp):
@@ -166,11 +247,11 @@ class ScenePipeline:
         start = self.config.timeframe.start_ns
         return start is None or timestamp >= start
 
-    def _consume(self, message: BagMessage) -> set[str]:
+    def _consume(self, message: BagMessage) -> tuple[ChannelUpdate, ...]:
         """Apply one decoded message.
 
         Args: message is a chronological envelope.
-        Returns: Changed channel names.
+        Returns: The extracted updates, shared with state, history and windows.
         """
 
         self.message_count += 1
@@ -189,7 +270,7 @@ class ScenePipeline:
             self.store.update(item)
             self.history.update(item)
             self.windows.append(item)
-        return {item.channel for item in updates}
+        return updates
 
     def _advance_timers(
         self, source: SceneSource, before_ns: int

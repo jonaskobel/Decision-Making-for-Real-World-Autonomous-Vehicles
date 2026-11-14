@@ -43,3 +43,6 @@ samples/
 log/
 *.tmp
 *.temp
+
+# Projektlokale Codex-Installation, npm-Cache und Laufzeitzustand
+agents/.runtime/

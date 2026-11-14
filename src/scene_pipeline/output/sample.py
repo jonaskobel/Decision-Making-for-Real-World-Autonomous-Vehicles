@@ -1,4 +1,4 @@
-"""Assemble deterministic samples from one confirmed episode."""
+"""Assemble deterministic samples from confirmed or explicit-time windows."""
 
 from dataclasses import asdict
 import hashlib
@@ -34,7 +34,7 @@ class SampleBuilder:
     ) -> LLMSample | None:
         """Prepare one sample.
 
-        Args: source identifies input; window/analysis are confirmed; camera is
+        Args: source identifies input; window/analysis share a decision time; camera is
             CameraBuffer; run_metadata documents schemas and trigger wiring.
         Returns: LLMSample or None when a required camera frame is unavailable.
         """
@@ -55,13 +55,16 @@ class SampleBuilder:
             }
             for path in source.paths
         ]
+        event = window.event
         identity = {
             "sources": sources,
             "time": window.end_ns,
-            "event": window.event.key,
+            "event": None if event is None else event.key,
             "config": settings,
             "wiring": run_metadata.get("trigger_groups"),
         }
+        if event is None:
+            identity["sampling_mode"] = "timestamp"
         digest = hashlib.sha256(
             json.dumps(identity, sort_keys=True).encode()
         ).hexdigest()[:16]
@@ -70,11 +73,11 @@ class SampleBuilder:
             "schema_version": "1.0",
             "scene_id": source.name,
             "source_recordings": sources,
-            "trigger_time_ns": str(window.start_ns),
-            "confirmation_time_ns": str(window.end_ns),
-            "trigger_group": window.event.result.name,
-            "trigger_anchors": window.event.result.anchors,
-            "trigger_evidence": window.event.result.evidence,
+            "trigger_time_ns": None if event is None else str(window.start_ns),
+            "confirmation_time_ns": None if event is None else str(window.end_ns),
+            "trigger_group": None if event is None else event.result.name,
+            "trigger_anchors": () if event is None else event.result.anchors,
+            "trigger_evidence": {} if event is None else event.result.evidence,
             "config": settings,
             "object_id_map": mapping,
             "run": run_metadata,
@@ -97,6 +100,12 @@ class SampleBuilder:
                 "geometry_available": analysis.context.geometry is not None,
             },
         }
+        if event is None:
+            manifest.update(
+                sampling_mode="timestamp",
+                requested_time_ns=str(window.end_ns),
+                observation_start_ns=str(window.start_ns),
+            )
         plots = {}
         if self.plots:
             reverse = {track: short for short, track in mapping.items()}

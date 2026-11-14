@@ -1,0 +1,429 @@
+{
+  "scen2.1": [
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_6_cut.mcap",
+      "size": 2773036874,
+      "start_ns": 1781682442231018722,
+      "end_ns": 1781682477114155739,
+      "topics": [
+        {
+          "topic": "/control/current_gate_mode",
+          "type": "tier4_control_msgs/msg/GateMode",
+          "schema_encoding": "ros2msg",
+          "count": 349,
+          "schema": "uint8 AUTO = 0\nuint8 EXTERNAL = 1\nuint8 data\n"
+        },
+        {
+          "topic": "/api/autoware/get/engage",
+          "type": "autoware_vehicle_msgs/msg/Engage",
+          "schema_encoding": "ros2msg",
+          "count": 349,
+          "schema": "builtin_interfaces/Time stamp\nbool engage\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/control/vehicle_cmd_gate/operation_mode",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 349,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/steering_vw",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarSteering",
+          "schema_encoding": "ros2msg",
+          "count": 697,
+          "schema": "std_msgs/Header header\nfloat64 steering_wheel_curvature      # 1/m\nfloat64 steering_wheel_torque         # Nm\nfloat64 steering_wheel_angle          # rad\nfloat64 steering_wheel_speed          # rad/s\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/powertrain1",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarPowertrain1",
+          "schema_encoding": "ros2msg",
+          "count": 697,
+          "schema": "std_msgs/Header header\nint8 gear\nfloat32 throttle_pedal_pos      # %\nfloat32 engine_speed            # rpm\nint16 actual_torque_engine      # Nm\nbool engine_running\nint16 requested_torque_engine   # Nm\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/gateway_states",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarGatewayStates",
+          "schema_encoding": "ros2msg",
+          "count": 697,
+          "schema": "std_msgs/Header header\nbool ignition\nbool hdm_state\nint8 thi_state\nint8 si_state\nint8 vi_state\nint8 gi_state\nint8 gw_state\nint8 ai_state\nint8 ebi_state\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/vehicle/status/control_mode",
+          "type": "autoware_vehicle_msgs/msg/ControlModeReport",
+          "schema_encoding": "ros2msg",
+          "count": 697,
+          "schema": "uint8 NO_COMMAND = 0\nuint8 AUTONOMOUS = 1\nuint8 AUTONOMOUS_STEER_ONLY = 2\nuint8 AUTONOMOUS_VELOCITY_ONLY = 3\nuint8 MANUAL = 4\nuint8 DISENGAGED = 5\nuint8 NOT_READY = 6\n\nbuiltin_interfaces/Time stamp\nuint8 mode\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/system/operation_mode/state",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 8,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/api/operation_mode/state",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 8,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        }
+      ]
+    },
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_7_cut.mcap",
+      "size": 695216311,
+      "start_ns": 1781682477115718811,
+      "end_ns": 1781682486398978099,
+      "topics": [
+        {
+          "topic": "/edgar/can/gateway_states",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarGatewayStates",
+          "schema_encoding": "ros2msg",
+          "count": 186,
+          "schema": "std_msgs/Header header\nbool ignition\nbool hdm_state\nint8 thi_state\nint8 si_state\nint8 vi_state\nint8 gi_state\nint8 gw_state\nint8 ai_state\nint8 ebi_state\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/vehicle/status/control_mode",
+          "type": "autoware_vehicle_msgs/msg/ControlModeReport",
+          "schema_encoding": "ros2msg",
+          "count": 186,
+          "schema": "uint8 NO_COMMAND = 0\nuint8 AUTONOMOUS = 1\nuint8 AUTONOMOUS_STEER_ONLY = 2\nuint8 AUTONOMOUS_VELOCITY_ONLY = 3\nuint8 MANUAL = 4\nuint8 DISENGAGED = 5\nuint8 NOT_READY = 6\n\nbuiltin_interfaces/Time stamp\nuint8 mode\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/steering_vw",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarSteering",
+          "schema_encoding": "ros2msg",
+          "count": 186,
+          "schema": "std_msgs/Header header\nfloat64 steering_wheel_curvature      # 1/m\nfloat64 steering_wheel_torque         # Nm\nfloat64 steering_wheel_angle          # rad\nfloat64 steering_wheel_speed          # rad/s\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/powertrain1",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarPowertrain1",
+          "schema_encoding": "ros2msg",
+          "count": 186,
+          "schema": "std_msgs/Header header\nint8 gear\nfloat32 throttle_pedal_pos      # %\nfloat32 engine_speed            # rpm\nint16 actual_torque_engine      # Nm\nbool engine_running\nint16 requested_torque_engine   # Nm\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/control/current_gate_mode",
+          "type": "tier4_control_msgs/msg/GateMode",
+          "schema_encoding": "ros2msg",
+          "count": 93,
+          "schema": "uint8 AUTO = 0\nuint8 EXTERNAL = 1\nuint8 data\n"
+        },
+        {
+          "topic": "/api/autoware/get/engage",
+          "type": "autoware_vehicle_msgs/msg/Engage",
+          "schema_encoding": "ros2msg",
+          "count": 93,
+          "schema": "builtin_interfaces/Time stamp\nbool engage\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/control/vehicle_cmd_gate/operation_mode",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 93,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/system/operation_mode/state",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 3,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/api/operation_mode/state",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 3,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        }
+      ]
+    }
+  ],
+  "scen2.2": [
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_31_cut.mcap",
+      "size": 538234358,
+      "start_ns": 1781683471552908657,
+      "end_ns": 1781683478369752693,
+      "topics": [
+        {
+          "topic": "/edgar/can/steering_vw",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarSteering",
+          "schema_encoding": "ros2msg",
+          "count": 136,
+          "schema": "std_msgs/Header header\nfloat64 steering_wheel_curvature      # 1/m\nfloat64 steering_wheel_torque         # Nm\nfloat64 steering_wheel_angle          # rad\nfloat64 steering_wheel_speed          # rad/s\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/powertrain1",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarPowertrain1",
+          "schema_encoding": "ros2msg",
+          "count": 136,
+          "schema": "std_msgs/Header header\nint8 gear\nfloat32 throttle_pedal_pos      # %\nfloat32 engine_speed            # rpm\nint16 actual_torque_engine      # Nm\nbool engine_running\nint16 requested_torque_engine   # Nm\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/gateway_states",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarGatewayStates",
+          "schema_encoding": "ros2msg",
+          "count": 136,
+          "schema": "std_msgs/Header header\nbool ignition\nbool hdm_state\nint8 thi_state\nint8 si_state\nint8 vi_state\nint8 gi_state\nint8 gw_state\nint8 ai_state\nint8 ebi_state\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/vehicle/status/control_mode",
+          "type": "autoware_vehicle_msgs/msg/ControlModeReport",
+          "schema_encoding": "ros2msg",
+          "count": 136,
+          "schema": "uint8 NO_COMMAND = 0\nuint8 AUTONOMOUS = 1\nuint8 AUTONOMOUS_STEER_ONLY = 2\nuint8 AUTONOMOUS_VELOCITY_ONLY = 3\nuint8 MANUAL = 4\nuint8 DISENGAGED = 5\nuint8 NOT_READY = 6\n\nbuiltin_interfaces/Time stamp\nuint8 mode\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/control/current_gate_mode",
+          "type": "tier4_control_msgs/msg/GateMode",
+          "schema_encoding": "ros2msg",
+          "count": 68,
+          "schema": "uint8 AUTO = 0\nuint8 EXTERNAL = 1\nuint8 data\n"
+        },
+        {
+          "topic": "/api/autoware/get/engage",
+          "type": "autoware_vehicle_msgs/msg/Engage",
+          "schema_encoding": "ros2msg",
+          "count": 68,
+          "schema": "builtin_interfaces/Time stamp\nbool engage\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/control/vehicle_cmd_gate/operation_mode",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 68,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        }
+      ]
+    },
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_32_cut.mcap",
+      "size": 2837202795,
+      "start_ns": 1781683478369840143,
+      "end_ns": 1781683513257316349,
+      "topics": [
+        {
+          "topic": "/edgar/can/gateway_states",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarGatewayStates",
+          "schema_encoding": "ros2msg",
+          "count": 698,
+          "schema": "std_msgs/Header header\nbool ignition\nbool hdm_state\nint8 thi_state\nint8 si_state\nint8 vi_state\nint8 gi_state\nint8 gw_state\nint8 ai_state\nint8 ebi_state\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/vehicle/status/control_mode",
+          "type": "autoware_vehicle_msgs/msg/ControlModeReport",
+          "schema_encoding": "ros2msg",
+          "count": 698,
+          "schema": "uint8 NO_COMMAND = 0\nuint8 AUTONOMOUS = 1\nuint8 AUTONOMOUS_STEER_ONLY = 2\nuint8 AUTONOMOUS_VELOCITY_ONLY = 3\nuint8 MANUAL = 4\nuint8 DISENGAGED = 5\nuint8 NOT_READY = 6\n\nbuiltin_interfaces/Time stamp\nuint8 mode\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/steering_vw",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarSteering",
+          "schema_encoding": "ros2msg",
+          "count": 698,
+          "schema": "std_msgs/Header header\nfloat64 steering_wheel_curvature      # 1/m\nfloat64 steering_wheel_torque         # Nm\nfloat64 steering_wheel_angle          # rad\nfloat64 steering_wheel_speed          # rad/s\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/powertrain1",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarPowertrain1",
+          "schema_encoding": "ros2msg",
+          "count": 698,
+          "schema": "std_msgs/Header header\nint8 gear\nfloat32 throttle_pedal_pos      # %\nfloat32 engine_speed            # rpm\nint16 actual_torque_engine      # Nm\nbool engine_running\nint16 requested_torque_engine   # Nm\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/control/current_gate_mode",
+          "type": "tier4_control_msgs/msg/GateMode",
+          "schema_encoding": "ros2msg",
+          "count": 349,
+          "schema": "uint8 AUTO = 0\nuint8 EXTERNAL = 1\nuint8 data\n"
+        },
+        {
+          "topic": "/api/autoware/get/engage",
+          "type": "autoware_vehicle_msgs/msg/Engage",
+          "schema_encoding": "ros2msg",
+          "count": 349,
+          "schema": "builtin_interfaces/Time stamp\nbool engage\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/control/vehicle_cmd_gate/operation_mode",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 349,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/system/operation_mode/state",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 11,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/api/operation_mode/state",
+          "type": "autoware_adapi_v1_msgs/msg/OperationModeState",
+          "schema_encoding": "ros2msg",
+          "count": 11,
+          "schema": "# constants for mode\nuint8 UNKNOWN = 0\nuint8 STOP = 1\nuint8 AUTONOMOUS = 2\nuint8 LOCAL = 3\nuint8 REMOTE = 4\n\n# variables\nbuiltin_interfaces/Time stamp\nuint8 mode\nbool is_autoware_control_enabled\nbool is_in_transition\nbool is_stop_mode_available\nbool is_autonomous_mode_available\nbool is_local_mode_available\nbool is_remote_mode_available\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        }
+      ]
+    }
+  ],
+  "countscen1.1": [
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-42_localization_0_cut.mcap",
+      "size": 503798,
+      "start_ns": 1757408435387630502,
+      "end_ns": 1757408456868119161,
+      "topics": []
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-42_perception_0_cut.mcap",
+      "size": 1529391,
+      "start_ns": 1757408435397782662,
+      "end_ns": 1757408456874782359,
+      "topics": []
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-42_planning_0_cut.mcap",
+      "size": 22544559,
+      "start_ns": 1757408435396931762,
+      "end_ns": 1757408456869072221,
+      "topics": []
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-42_vehicle_0_cut.mcap",
+      "size": 1352706,
+      "start_ns": 1757408435383044402,
+      "end_ns": 1757408456877070269,
+      "topics": [
+        {
+          "topic": "/edgar/can/steering_vw",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarSteering",
+          "schema_encoding": "ros2msg",
+          "count": 430,
+          "schema": "std_msgs/Header header\nfloat64 steering_wheel_curvature      # 1/m\nfloat64 steering_wheel_torque         # Nm\nfloat64 steering_wheel_angle          # rad\nfloat64 steering_wheel_speed          # rad/s\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/powertrain1",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarPowertrain1",
+          "schema_encoding": "ros2msg",
+          "count": 430,
+          "schema": "std_msgs/Header header\nint8 gear\nfloat32 throttle_pedal_pos      # %\nfloat32 engine_speed            # rpm\nint16 actual_torque_engine      # Nm\nbool engine_running\nint16 requested_torque_engine   # Nm\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/gateway_states",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarGatewayStates",
+          "schema_encoding": "ros2msg",
+          "count": 430,
+          "schema": "std_msgs/Header header\nbool ignition\nbool hdm_state\nint8 thi_state\nint8 si_state\nint8 vi_state\nint8 gi_state\nint8 gw_state\nint8 ai_state\nint8 ebi_state\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/vehicle/status/control_mode",
+          "type": "autoware_vehicle_msgs/msg/ControlModeReport",
+          "schema_encoding": "ros2msg",
+          "count": 430,
+          "schema": "uint8 NO_COMMAND = 0\nuint8 AUTONOMOUS = 1\nuint8 AUTONOMOUS_STEER_ONLY = 2\nuint8 AUTONOMOUS_VELOCITY_ONLY = 3\nuint8 MANUAL = 4\nuint8 DISENGAGED = 5\nuint8 NOT_READY = 6\n\nbuiltin_interfaces/Time stamp\nuint8 mode\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        }
+      ]
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-43_control_0_cut.mcap",
+      "size": 1072609,
+      "start_ns": 1757408435387416912,
+      "end_ns": 1757408456870046460,
+      "topics": []
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-43_perception_raw_6_cut.mcap",
+      "size": 1873936489,
+      "start_ns": 1757408435385731372,
+      "end_ns": 1757408456876342889,
+      "topics": []
+    }
+  ],
+  "countscen1.2": [
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-18_localization_0_cut.mcap",
+      "size": 1324274,
+      "start_ns": 1757422032297339681,
+      "end_ns": 1757422090257965434,
+      "topics": []
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-18_perception_0_cut.mcap",
+      "size": 5287968,
+      "start_ns": 1757422032302102379,
+      "end_ns": 1757422090246575208,
+      "topics": []
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-18_vehicle_0_cut.mcap",
+      "size": 3477105,
+      "start_ns": 1757422032297517911,
+      "end_ns": 1757422090276081738,
+      "topics": [
+        {
+          "topic": "/edgar/can/steering_vw",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarSteering",
+          "schema_encoding": "ros2msg",
+          "count": 1160,
+          "schema": "std_msgs/Header header\nfloat64 steering_wheel_curvature      # 1/m\nfloat64 steering_wheel_torque         # Nm\nfloat64 steering_wheel_angle          # rad\nfloat64 steering_wheel_speed          # rad/s\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/powertrain1",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarPowertrain1",
+          "schema_encoding": "ros2msg",
+          "count": 1160,
+          "schema": "std_msgs/Header header\nint8 gear\nfloat32 throttle_pedal_pos      # %\nfloat32 engine_speed            # rpm\nint16 actual_torque_engine      # Nm\nbool engine_running\nint16 requested_torque_engine   # Nm\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/edgar/can/gateway_states",
+          "type": "tum_edgar_can_msgs/msg/TUMEdgarGatewayStates",
+          "schema_encoding": "ros2msg",
+          "count": 1160,
+          "schema": "std_msgs/Header header\nbool ignition\nbool hdm_state\nint8 thi_state\nint8 si_state\nint8 vi_state\nint8 gi_state\nint8 gw_state\nint8 ai_state\nint8 ebi_state\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        },
+        {
+          "topic": "/vehicle/status/control_mode",
+          "type": "autoware_vehicle_msgs/msg/ControlModeReport",
+          "schema_encoding": "ros2msg",
+          "count": 1160,
+          "schema": "uint8 NO_COMMAND = 0\nuint8 AUTONOMOUS = 1\nuint8 AUTONOMOUS_STEER_ONLY = 2\nuint8 AUTONOMOUS_VELOCITY_ONLY = 3\nuint8 MANUAL = 4\nuint8 DISENGAGED = 5\nuint8 NOT_READY = 6\n\nbuiltin_interfaces/Time stamp\nuint8 mode\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n"
+        }
+      ]
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-19_control_0_cut.mcap",
+      "size": 384648,
+      "start_ns": 1757422032298107971,
+      "end_ns": 1757422090269703441,
+      "topics": []
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-19_perception_raw_56_cut.mcap",
+      "size": 2843458677,
+      "start_ns": 1757422032321897174,
+      "end_ns": 1757422080558415875,
+      "topics": []
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-19_perception_raw_57_cut.mcap",
+      "size": 566583918,
+      "start_ns": 1757422080572014231,
+      "end_ns": 1757422090275855959,
+      "topics": []
+    },
+    {
+      "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-19_planning_7_cut.mcap",
+      "size": 37301,
+      "start_ns": 1757422032306166548,
+      "end_ns": 1757422090256107705,
+      "topics": []
+    }
+  ]
+}

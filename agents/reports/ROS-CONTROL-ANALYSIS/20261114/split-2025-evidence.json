@@ -1,0 +1,521 @@
+{
+  "scope": "Read-only analysis of countscen1.1 and countscen1.2 2025 split MCAP clips",
+  "timestamp_basis": "relative seconds from earliest MCAP log_time over every file of scene",
+  "mode_enum": {
+    "NO_COMMAND": 0,
+    "AUTONOMOUS": 1,
+    "AUTONOMOUS_STEER_ONLY": 2,
+    "AUTONOMOUS_VELOCITY_ONLY": 3,
+    "MANUAL": 4,
+    "DISENGAGED": 5,
+    "NOT_READY": 6
+  },
+  "scenes": [
+    {
+      "scene": "countscen1.1",
+      "files": [
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-42_localization_0_cut.mcap",
+          "start_ns": 1757408435387630502,
+          "end_ns": 1757408456868119161
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-42_perception_0_cut.mcap",
+          "start_ns": 1757408435397782662,
+          "end_ns": 1757408456874782359
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-42_planning_0_cut.mcap",
+          "start_ns": 1757408435396931762,
+          "end_ns": 1757408456869072221
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-42_vehicle_0_cut.mcap",
+          "start_ns": 1757408435383044402,
+          "end_ns": 1757408456877070269
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-43_control_0_cut.mcap",
+          "start_ns": 1757408435387416912,
+          "end_ns": 1757408456870046460
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1/2025_09_09-08-55-43_perception_raw_6_cut.mcap",
+          "start_ns": 1757408435385731372,
+          "end_ns": 1757408456876342889
+        }
+      ],
+      "start_ns": 1757408435383044402,
+      "end_ns": 1757408456877070269,
+      "start_local": "2025-09-09T11:00:35.383044+02:00",
+      "duration_s": 21.494025867,
+      "topics": {
+        "/vehicle/status/velocity_status": {
+          "schema_name": "autoware_vehicle_msgs/msg/VelocityReport",
+          "schema": "std_msgs/Header header\nfloat32 longitudinal_velocity\nfloat32 lateral_velocity\nfloat32 heading_rate\n\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 430
+        },
+        "/edgar/can/steering_vw": {
+          "schema_name": "tum_edgar_can_msgs/msg/TUMEdgarSteering",
+          "schema": "std_msgs/Header header\nfloat64 steering_wheel_curvature      # 1/m\nfloat64 steering_wheel_torque         # Nm\nfloat64 steering_wheel_angle          # rad\nfloat64 steering_wheel_speed          # rad/s\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 430
+        },
+        "/edgar/can/powertrain1": {
+          "schema_name": "tum_edgar_can_msgs/msg/TUMEdgarPowertrain1",
+          "schema": "std_msgs/Header header\nint8 gear\nfloat32 throttle_pedal_pos      # %\nfloat32 engine_speed            # rpm\nint16 actual_torque_engine      # Nm\nbool engine_running\nint16 requested_torque_engine   # Nm\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 430
+        },
+        "/edgar/can/gateway_states": {
+          "schema_name": "tum_edgar_can_msgs/msg/TUMEdgarGatewayStates",
+          "schema": "std_msgs/Header header\nbool ignition\nbool hdm_state\nint8 thi_state\nint8 si_state\nint8 vi_state\nint8 gi_state\nint8 gw_state\nint8 ai_state\nint8 ebi_state\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 430
+        },
+        "/vehicle/status/control_mode": {
+          "schema_name": "autoware_vehicle_msgs/msg/ControlModeReport",
+          "schema": "uint8 NO_COMMAND = 0\nuint8 AUTONOMOUS = 1\nuint8 AUTONOMOUS_STEER_ONLY = 2\nuint8 AUTONOMOUS_VELOCITY_ONLY = 3\nuint8 MANUAL = 4\nuint8 DISENGAGED = 5\nuint8 NOT_READY = 6\n\nbuiltin_interfaces/Time stamp\nuint8 mode\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 430
+        }
+      },
+      "control_mode_transitions": [
+        {
+          "log_ns": 1757408435418501731,
+          "relative_s": 0.035457329,
+          "source_ns": 1757408435401818032,
+          "source_local": "2025-09-09T11:00:35.401818+02:00",
+          "mode": 1,
+          "previous_report": null
+        },
+        {
+          "log_ns": 1757408439768664324,
+          "relative_s": 4.385619922,
+          "source_ns": 1757408439762863794,
+          "source_local": "2025-09-09T11:00:39.762864+02:00",
+          "mode": 4,
+          "previous_report": {
+            "log_ns": 1757408439718783994,
+            "relative_s": 4.335739592,
+            "source_ns": 1757408439701630625,
+            "source_local": "2025-09-09T11:00:39.701631+02:00",
+            "mode": 1
+          }
+        },
+        {
+          "log_ns": 1757408447018657468,
+          "relative_s": 11.635613066,
+          "source_ns": 1757408447001695626,
+          "source_local": "2025-09-09T11:00:47.001696+02:00",
+          "mode": 1,
+          "previous_report": {
+            "log_ns": 1757408446968528823,
+            "relative_s": 11.585484421,
+            "source_ns": 1757408446961759632,
+            "source_local": "2025-09-09T11:00:46.961760+02:00",
+            "mode": 4
+          }
+        }
+      ],
+      "gateway_transitions": [
+        {
+          "log_ns": 1757408435418236201,
+          "relative_s": 0.035191799,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 1,
+            "gw_state": 6,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1757408439768398934,
+          "relative_s": 4.385354532,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 1,
+            "vi_state": 1,
+            "gi_state": 1,
+            "gw_state": 8,
+            "ai_state": 1,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1757408445568527923,
+          "relative_s": 10.185483521,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 1,
+            "vi_state": 1,
+            "gi_state": 1,
+            "gw_state": 8,
+            "ai_state": 1,
+            "ebi_state": 15
+          }
+        },
+        {
+          "log_ns": 1757408445918313821,
+          "relative_s": 10.535269419,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 4,
+            "vi_state": 4,
+            "gi_state": 1,
+            "gw_state": 6,
+            "ai_state": 4,
+            "ebi_state": 15
+          }
+        },
+        {
+          "log_ns": 1757408446368490001,
+          "relative_s": 10.985445599,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 4,
+            "vi_state": 4,
+            "gi_state": 4,
+            "gw_state": 6,
+            "ai_state": 4,
+            "ebi_state": 15
+          }
+        },
+        {
+          "log_ns": 1757408446417982116,
+          "relative_s": 11.034937714,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 4,
+            "vi_state": 4,
+            "gi_state": 2,
+            "gw_state": 6,
+            "ai_state": 4,
+            "ebi_state": 15
+          }
+        },
+        {
+          "log_ns": 1757408446468743320,
+          "relative_s": 11.085698918,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 4,
+            "vi_state": 4,
+            "gi_state": 2,
+            "gw_state": 6,
+            "ai_state": 4,
+            "ebi_state": 1
+          }
+        },
+        {
+          "log_ns": 1757408446518303595,
+          "relative_s": 11.135259193,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 4,
+            "vi_state": 4,
+            "gi_state": 2,
+            "gw_state": 6,
+            "ai_state": 4,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1757408447018133998,
+          "relative_s": 11.635089596,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 4,
+            "gi_state": 2,
+            "gw_state": 6,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1757408447068079863,
+          "relative_s": 11.685035461,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 2,
+            "gw_state": 6,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1757408450518394302,
+          "relative_s": 15.1353499,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 1,
+            "gw_state": 6,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        }
+      ],
+      "signal_ranges": {
+        "/vehicle/status/velocity_status": {
+          "field": "longitudinal_velocity",
+          "min": 0.0,
+          "max": 8.380555152893066
+        },
+        "/edgar/can/steering_vw": {
+          "field": "steering_wheel_torque",
+          "min": -2.8000000000000003,
+          "max": 5.51
+        },
+        "/edgar/can/powertrain1": {
+          "field": "throttle_pedal_pos",
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "mode_counts": {
+        "1": 285,
+        "4": 145
+      },
+      "first_mode_report": {
+        "log_ns": 1757408435418501731,
+        "relative_s": 0.035457329,
+        "source_ns": 1757408435401818032,
+        "source_local": "2025-09-09T11:00:35.401818+02:00",
+        "mode": 1
+      },
+      "last_mode_report": {
+        "log_ns": 1757408456869648470,
+        "relative_s": 21.486604068,
+        "source_ns": 1757408456861725962,
+        "source_local": "2025-09-09T11:00:56.861726+02:00",
+        "mode": 1
+      },
+      "max_report_gap_s": 0.052348314,
+      "control_commands": {
+        "count": 717,
+        "first_relative_s": 0.0066766,
+        "last_relative_s": 21.487002058,
+        "count_while_latest_mode_manual": 242
+      },
+      "interpretation_limits": [
+        "MANUAL mode explicitly identifies lack of autonomous actuation authority, but status alone does not prove which person supplied each physical control input.",
+        "CAN gateway integer states have no embedded enum definitions; synchronized changes corroborate mode transitions but exact gateway semantics are not established from this schema.",
+        "Stack control commands are recorded during MANUAL, so their presence does not prove actuation authority."
+      ]
+    },
+    {
+      "scene": "countscen1.2",
+      "files": [
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-18_localization_0_cut.mcap",
+          "start_ns": 1757422032297339681,
+          "end_ns": 1757422090257965434
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-18_perception_0_cut.mcap",
+          "start_ns": 1757422032302102379,
+          "end_ns": 1757422090246575208
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-18_vehicle_0_cut.mcap",
+          "start_ns": 1757422032297517911,
+          "end_ns": 1757422090276081738
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-19_control_0_cut.mcap",
+          "start_ns": 1757422032298107971,
+          "end_ns": 1757422090269703441
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-19_perception_raw_56_cut.mcap",
+          "start_ns": 1757422032321897174,
+          "end_ns": 1757422080558415875
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-19_perception_raw_57_cut.mcap",
+          "start_ns": 1757422080572014231,
+          "end_ns": 1757422090275855959
+        },
+        {
+          "path": "/Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2/2025_09_09-11-55-19_planning_7_cut.mcap",
+          "start_ns": 1757422032306166548,
+          "end_ns": 1757422090256107705
+        }
+      ],
+      "start_ns": 1757422032297339681,
+      "end_ns": 1757422090276081738,
+      "start_local": "2025-09-09T14:47:12.297340+02:00",
+      "duration_s": 57.978742057,
+      "topics": {
+        "/vehicle/status/velocity_status": {
+          "schema_name": "autoware_vehicle_msgs/msg/VelocityReport",
+          "schema": "std_msgs/Header header\nfloat32 longitudinal_velocity\nfloat32 lateral_velocity\nfloat32 heading_rate\n\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 1160
+        },
+        "/edgar/can/steering_vw": {
+          "schema_name": "tum_edgar_can_msgs/msg/TUMEdgarSteering",
+          "schema": "std_msgs/Header header\nfloat64 steering_wheel_curvature      # 1/m\nfloat64 steering_wheel_torque         # Nm\nfloat64 steering_wheel_angle          # rad\nfloat64 steering_wheel_speed          # rad/s\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 1160
+        },
+        "/edgar/can/powertrain1": {
+          "schema_name": "tum_edgar_can_msgs/msg/TUMEdgarPowertrain1",
+          "schema": "std_msgs/Header header\nint8 gear\nfloat32 throttle_pedal_pos      # %\nfloat32 engine_speed            # rpm\nint16 actual_torque_engine      # Nm\nbool engine_running\nint16 requested_torque_engine   # Nm\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 1160
+        },
+        "/edgar/can/gateway_states": {
+          "schema_name": "tum_edgar_can_msgs/msg/TUMEdgarGatewayStates",
+          "schema": "std_msgs/Header header\nbool ignition\nbool hdm_state\nint8 thi_state\nint8 si_state\nint8 vi_state\nint8 gi_state\nint8 gw_state\nint8 ai_state\nint8 ebi_state\n================================================================================\nMSG: std_msgs/Header\n# Standard metadata for higher-level stamped data types.\n# This is generally used to communicate timestamped data\n# in a particular coordinate frame.\n\n# Two-integer timestamp that is expressed as seconds and nanoseconds.\nbuiltin_interfaces/Time stamp\n\n# Transform frame with which this data is associated.\nstring frame_id\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 1160
+        },
+        "/vehicle/status/control_mode": {
+          "schema_name": "autoware_vehicle_msgs/msg/ControlModeReport",
+          "schema": "uint8 NO_COMMAND = 0\nuint8 AUTONOMOUS = 1\nuint8 AUTONOMOUS_STEER_ONLY = 2\nuint8 AUTONOMOUS_VELOCITY_ONLY = 3\nuint8 MANUAL = 4\nuint8 DISENGAGED = 5\nuint8 NOT_READY = 6\n\nbuiltin_interfaces/Time stamp\nuint8 mode\n\n================================================================================\nMSG: builtin_interfaces/Time\n# This message communicates ROS Time defined here:\n# https://design.ros2.org/articles/clock_and_time.html\n\n# The seconds component, valid over all int32 values.\nint32 sec\n\n# The nanoseconds component, valid in the range [0, 1e9), to be added to the seconds component.\n# e.g.\n# The time -1.7 seconds is represented as {sec: -2, nanosec: 3e8}\n# The time 1.7 seconds is represented as {sec: 1, nanosec: 7e8}\nuint32 nanosec\n",
+          "count": 1160
+        }
+      },
+      "control_mode_transitions": [
+        {
+          "log_ns": 1757422032305698958,
+          "relative_s": 0.008359277,
+          "source_ns": 1757422032302821929,
+          "source_local": "2025-09-09T14:47:12.302822+02:00",
+          "mode": 4,
+          "previous_report": null
+        }
+      ],
+      "gateway_transitions": [
+        {
+          "log_ns": 1757422032305081929,
+          "relative_s": 0.007742248,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 1,
+            "vi_state": 1,
+            "gi_state": 1,
+            "gw_state": 8,
+            "ai_state": 1,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1757422035605136320,
+          "relative_s": 3.307796639,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 1,
+            "vi_state": 1,
+            "gi_state": 1,
+            "gw_state": 8,
+            "ai_state": 1,
+            "ebi_state": 15
+          }
+        },
+        {
+          "log_ns": 1757422036404985995,
+          "relative_s": 4.107646314,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 4,
+            "vi_state": 1,
+            "gi_state": 4,
+            "gw_state": 6,
+            "ai_state": 4,
+            "ebi_state": 15
+          }
+        },
+        {
+          "log_ns": 1757422036505020478,
+          "relative_s": 4.207680797,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 4,
+            "vi_state": 1,
+            "gi_state": 4,
+            "gw_state": 6,
+            "ai_state": 4,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1757422080555493805,
+          "relative_s": 48.258154124,
+          "values": {
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 4,
+            "vi_state": 1,
+            "gi_state": 1,
+            "gw_state": 6,
+            "ai_state": 4,
+            "ebi_state": 14
+          }
+        }
+      ],
+      "signal_ranges": {
+        "/vehicle/status/velocity_status": {
+          "field": "longitudinal_velocity",
+          "min": 0.0,
+          "max": 7.949999809265137
+        },
+        "/edgar/can/steering_vw": {
+          "field": "steering_wheel_torque",
+          "min": -2.1,
+          "max": 0.73
+        },
+        "/edgar/can/powertrain1": {
+          "field": "throttle_pedal_pos",
+          "min": 0.0,
+          "max": 44.0
+        }
+      },
+      "mode_counts": {
+        "4": 1160
+      },
+      "first_mode_report": {
+        "log_ns": 1757422032305698958,
+        "relative_s": 0.008359277,
+        "source_ns": 1757422032302821929,
+        "source_local": "2025-09-09T14:47:12.302822+02:00",
+        "mode": 4
+      },
+      "last_mode_report": {
+        "log_ns": 1757422090255682615,
+        "relative_s": 57.958342934,
+        "source_ns": 1757422090243006609,
+        "source_local": "2025-09-09T14:48:10.243007+02:00",
+        "mode": 4
+      },
+      "max_report_gap_s": 0.051990723,
+      "control_commands": {
+        "count": 1933,
+        "first_relative_s": 0.012407146,
+        "last_relative_s": 57.97236376,
+        "count_while_latest_mode_manual": 1933
+      },
+      "interpretation_limits": [
+        "MANUAL mode explicitly identifies lack of autonomous actuation authority, but status alone does not prove which person supplied each physical control input.",
+        "CAN gateway integer states have no embedded enum definitions; synchronized changes corroborate mode transitions but exact gateway semantics are not established from this schema.",
+        "Stack control commands are recorded during MANUAL, so their presence does not prove actuation authority."
+      ]
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # Decision-Making-for-Real-World-Autonomous-Vehicles
 
+Das [projektbezogene Agentensystem](agents/README.md) verbindet Codeanalyse,
+Änderungsberichte, Implementierung, Tests, Review und wissenschaftliche Recherche.
+Der Hauptagent koordiniert konkrete Aufträge nach dem [Taskregister](agents/TASKS.md).
+
 Die [Literaturrecherche zu lokalen VLMs, Szenenrepräsentation, Prompt-Aufbau und
 Inferenzzeit](research/README.md) fasst den aktuellen Projektstand zusammen und
 vergleicht verwandte Driving-, Robotik- und Effizienzarbeiten. Sie enthält

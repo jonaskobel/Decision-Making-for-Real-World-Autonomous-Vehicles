@@ -1,0 +1,29 @@
+# Native Codex-Registrierung. Die fachlichen Rollen liegen zentral in agents/.
+# Keine Modell-, Provider-, Sandbox- oder persönlichen Einstellungen überschreiben.
+[agents]
+enabled = true
+max_concurrent_threads_per_session = 3
+
+[agents.coordinator]
+description = "Koordiniert einen ausdrücklich beauftragten Arbeitsstrang, Dateizuständigkeiten, Berichte und Abschluss. Im Regelfall übernimmt der Hauptagent diese Rolle selbst."
+config_file = "../agents/roles/coordinator.toml"
+
+[agents.code_analyst]
+description = "Untersucht vorhandenen Code, Aufrufer und Tests und erstellt einen konkreten Änderungsbericht ohne Produktivcode zu verändern."
+config_file = "../agents/roles/code_analyst.toml"
+
+[agents.implementer]
+description = "Implementiert einen abgegrenzten beauftragten Plan mit kleinen Änderungen in den zugewiesenen Produktivdateien."
+config_file = "../agents/roles/implementer.toml"
+
+[agents.test_engineer]
+description = "Entwirft unabhängige Verhaltenstests, implementiert zugewiesene Testdateien und dokumentiert tatsächlich ausgeführte Prüfungen."
+config_file = "../agents/roles/test_engineer.toml"
+
+[agents.reviewer]
+description = "Prüft einen konkreten Diff unabhängig auf Korrektheit, Regressionen und Planabweichungen und liefert belegte Findings."
+config_file = "../agents/roles/reviewer.toml"
+
+[agents.researcher]
+description = "Recherchiert Primärquellen, verwandte Projekte und Paper und leitet realistische Empfehlungen für die Forschungsarbeit ab."
+config_file = "../agents/roles/researcher.toml"

@@ -363,7 +363,7 @@ class ScenePlotter:
 
         Args: window contains past data; analysis is the shared result; mode is
             all/relevant; id_map maps original tracks to sample-local labels.
-        Returns: Plotly Figure in ego coordinates at confirmation time.
+        Returns: Plotly Figure in ego coordinates at the decision time.
         """
         if mode not in ("all", "relevant"):
             raise ValueError("mode must be all or relevant")
@@ -407,7 +407,7 @@ class ScenePlotter:
         figure.update_layout(
             title=f"{'Gesamtszene' if mode == 'all' else 'Relevante Szene'} · "
             f"{(window.end_ns-window.start_ns)/1e9:.2f} s Beobachtung",
-            xaxis_title="Vorwärts [m] · Ego bei Bestätigung",
+            xaxis_title="Vorwärts [m] · Ego am Entscheidungszeitpunkt",
             yaxis_title="Links [m]",
             template="plotly_white",
             yaxis=dict(scaleanchor="x", scaleratio=1),

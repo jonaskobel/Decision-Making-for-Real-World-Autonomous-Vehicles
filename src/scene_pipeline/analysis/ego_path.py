@@ -132,7 +132,7 @@ class EgoPathAnalyzer:
         self.map_provider = map_provider or UnknownMapProvider()
 
     def analyze(self, window: SceneWindow, history) -> AnalysisResult:
-        """Analyze a confirmed causal window.
+        """Analyze a causal decision window.
 
         Args: window is immutable history; history supplies motion durations.
         Returns: One result shared by summary and both plots.
@@ -161,7 +161,8 @@ class EgoPathAnalyzer:
 
         spatial, conflicts = prediction_evidence(context, self.config)
 
-        anchors = np.isin(geometry.ids, window.event.result.anchors)
+        anchor_ids = () if window.event is None else window.event.result.anchors
+        anchors = np.isin(geometry.ids, anchor_ids)
 
         # Objects get choosen when one of the following conditions ist TRUE:
 

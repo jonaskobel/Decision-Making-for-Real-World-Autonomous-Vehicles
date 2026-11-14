@@ -1,0 +1,1266 @@
+{
+  "scen2.1": {
+    "paths": [
+      "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_6_cut.mcap",
+      "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_7_cut.mcap"
+    ],
+    "start_ns": 1781682442231018722,
+    "end_ns": 1781682486398978099,
+    "duration_s": 44.167959377,
+    "changes": {
+      "/control/current_gate_mode": [
+        {
+          "log_ns": 1781682442236682199,
+          "relative_s": 0.005663477,
+          "source_ns": null,
+          "last_previous_log_ns": null,
+          "values": {
+            "data": 0
+          }
+        },
+        {
+          "log_ns": 1781682454537190867,
+          "relative_s": 12.306172145,
+          "source_ns": null,
+          "last_previous_log_ns": 1781682454437080447,
+          "values": {
+            "data": 1
+          }
+        },
+        {
+          "log_ns": 1781682456336905186,
+          "relative_s": 14.105886464,
+          "source_ns": null,
+          "last_previous_log_ns": 1781682456237151139,
+          "values": {
+            "data": 0
+          }
+        },
+        {
+          "log_ns": 1781682460437225007,
+          "relative_s": 18.206206285,
+          "source_ns": null,
+          "last_previous_log_ns": 1781682460336818884,
+          "values": {
+            "data": 1
+          }
+        },
+        {
+          "log_ns": 1781682477336984453,
+          "relative_s": 35.105965731,
+          "source_ns": null,
+          "last_previous_log_ns": 1781682477237000468,
+          "values": {
+            "data": 0
+          }
+        }
+      ],
+      "/api/autoware/get/engage": [
+        {
+          "log_ns": 1781682442236741699,
+          "relative_s": 0.005722977,
+          "source_ns": 1781682442236593578,
+          "last_previous_log_ns": null,
+          "values": {
+            "engage": true
+          }
+        },
+        {
+          "log_ns": 1781682453837136264,
+          "relative_s": 11.606117542,
+          "source_ns": 1781682453836988024,
+          "last_previous_log_ns": 1781682453737232611,
+          "values": {
+            "engage": false
+          }
+        },
+        {
+          "log_ns": 1781682454637198616,
+          "relative_s": 12.406179894,
+          "source_ns": 1781682454637042925,
+          "last_previous_log_ns": 1781682454537256597,
+          "values": {
+            "engage": true
+          }
+        },
+        {
+          "log_ns": 1781682456437040923,
+          "relative_s": 14.206022201,
+          "source_ns": 1781682456436859453,
+          "last_previous_log_ns": 1781682456336956746,
+          "values": {
+            "engage": false
+          }
+        },
+        {
+          "log_ns": 1781682460537192080,
+          "relative_s": 18.306173358,
+          "source_ns": 1781682460537012940,
+          "last_previous_log_ns": 1781682460437278857,
+          "values": {
+            "engage": true
+          }
+        },
+        {
+          "log_ns": 1781682477437077979,
+          "relative_s": 35.206059257,
+          "source_ns": 1781682477436912148,
+          "last_previous_log_ns": 1781682477337037433,
+          "values": {
+            "engage": false
+          }
+        },
+        {
+          "log_ns": 1781682477537010884,
+          "relative_s": 35.305992162,
+          "source_ns": 1781682477536862583,
+          "last_previous_log_ns": 1781682477437077979,
+          "values": {
+            "engage": true
+          }
+        }
+      ],
+      "/control/vehicle_cmd_gate/operation_mode": [
+        {
+          "log_ns": 1781682442236747379,
+          "relative_s": 0.005728657,
+          "source_ns": 1781682323952751445,
+          "last_previous_log_ns": null,
+          "values": {
+            "mode": 2,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682453837142234,
+          "relative_s": 11.606123512,
+          "source_ns": 1781682453752802899,
+          "last_previous_log_ns": 1781682453737240971,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682453937077687,
+          "relative_s": 11.706058965,
+          "source_ns": 1781682453853448793,
+          "last_previous_log_ns": 1781682453837142234,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682454537264477,
+          "relative_s": 12.306245755,
+          "source_ns": 1781682454452768551,
+          "last_previous_log_ns": 1781682454437140377,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682454737191955,
+          "relative_s": 12.506173233,
+          "source_ns": 1781682454652850389,
+          "last_previous_log_ns": 1781682454637204026,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682456336962246,
+          "relative_s": 14.105943524,
+          "source_ns": 1781682456252799326,
+          "last_previous_log_ns": 1781682456237209829,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682456536994770,
+          "relative_s": 14.305976048,
+          "source_ns": 1781682456452757120,
+          "last_previous_log_ns": 1781682456437048723,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682460437324167,
+          "relative_s": 18.206305445,
+          "source_ns": 1781682460352776009,
+          "last_previous_log_ns": 1781682460336893774,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682460637400574,
+          "relative_s": 18.406381852,
+          "source_ns": 1781682460552784065,
+          "last_previous_log_ns": 1781682460537197710,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682477337043263,
+          "relative_s": 35.106024541,
+          "source_ns": 1781682477252770145,
+          "last_previous_log_ns": 1781682477237063308,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682477537019984,
+          "relative_s": 35.306001262,
+          "source_ns": 1781682477452779505,
+          "last_previous_log_ns": 1781682477437084759,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682477637288639,
+          "relative_s": 35.406269917,
+          "source_ns": 1781682477552767260,
+          "last_previous_log_ns": 1781682477537019984,
+          "values": {
+            "mode": 2,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        }
+      ],
+      "/edgar/can/gateway_states": [
+        {
+          "log_ns": 1781682442273423769,
+          "relative_s": 0.042405047,
+          "source_ns": 1781682442256332450,
+          "last_previous_log_ns": null,
+          "values": {
+            "ignition": false,
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 1,
+            "gw_state": 2,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1781682454323898636,
+          "relative_s": 12.092879914,
+          "source_ns": 1781682454316319700,
+          "last_previous_log_ns": 1781682454273568142,
+          "values": {
+            "ignition": false,
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 4,
+            "gw_state": 2,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1781682454373275320,
+          "relative_s": 12.142256598,
+          "source_ns": 1781682454356320215,
+          "last_previous_log_ns": 1781682454323898636,
+          "values": {
+            "ignition": false,
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 2,
+            "gw_state": 2,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1781682464323367416,
+          "relative_s": 22.092348694,
+          "source_ns": 1781682464316315770,
+          "last_previous_log_ns": 1781682464274286651,
+          "values": {
+            "ignition": false,
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 1,
+            "gw_state": 2,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        }
+      ],
+      "/vehicle/status/control_mode": [
+        {
+          "log_ns": 1781682442274310530,
+          "relative_s": 0.043291808,
+          "source_ns": 1781682442256332450,
+          "last_previous_log_ns": null,
+          "values": {
+            "mode": 1
+          }
+        }
+      ],
+      "/system/operation_mode/state": [
+        {
+          "log_ns": 1781682453753261639,
+          "relative_s": 11.522242917,
+          "source_ns": 1781682453752802899,
+          "last_previous_log_ns": null,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682453853813223,
+          "relative_s": 11.622794501,
+          "source_ns": 1781682453853448793,
+          "last_previous_log_ns": 1781682453753261639,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682454453298952,
+          "relative_s": 12.22228023,
+          "source_ns": 1781682454452768551,
+          "last_previous_log_ns": 1781682453853813223,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682454653339230,
+          "relative_s": 12.422320508,
+          "source_ns": 1781682454652850389,
+          "last_previous_log_ns": 1781682454453298952,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682456253382737,
+          "relative_s": 14.022364015,
+          "source_ns": 1781682456252799326,
+          "last_previous_log_ns": 1781682454653339230,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682456453188080,
+          "relative_s": 14.222169358,
+          "source_ns": 1781682456452757120,
+          "last_previous_log_ns": 1781682456253382737,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682460353246669,
+          "relative_s": 18.122227947,
+          "source_ns": 1781682460352776009,
+          "last_previous_log_ns": 1781682456453188080,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682460553275285,
+          "relative_s": 18.322256563,
+          "source_ns": 1781682460552784065,
+          "last_previous_log_ns": 1781682460353246669,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682477253165175,
+          "relative_s": 35.022146453,
+          "source_ns": 1781682477252770145,
+          "last_previous_log_ns": 1781682460553275285,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682477453206335,
+          "relative_s": 35.222187613,
+          "source_ns": 1781682477452779505,
+          "last_previous_log_ns": 1781682477253165175,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682477553300241,
+          "relative_s": 35.322281519,
+          "source_ns": 1781682477552767260,
+          "last_previous_log_ns": 1781682477453206335,
+          "values": {
+            "mode": 2,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        }
+      ],
+      "/api/operation_mode/state": [
+        {
+          "log_ns": 1781682453753507240,
+          "relative_s": 11.522488518,
+          "source_ns": 1781682453753043999,
+          "last_previous_log_ns": null,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682453854196544,
+          "relative_s": 11.623177822,
+          "source_ns": 1781682453853681203,
+          "last_previous_log_ns": 1781682453753507240,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682454453621562,
+          "relative_s": 12.22260284,
+          "source_ns": 1781682454453104802,
+          "last_previous_log_ns": 1781682453854196544,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682454653730700,
+          "relative_s": 12.422711978,
+          "source_ns": 1781682454653130850,
+          "last_previous_log_ns": 1781682454453621562,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682456253713167,
+          "relative_s": 14.022694445,
+          "source_ns": 1781682456253182847,
+          "last_previous_log_ns": 1781682454653730700,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682456453690721,
+          "relative_s": 14.222671999,
+          "source_ns": 1781682456453244740,
+          "last_previous_log_ns": 1781682456253713167,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682460353535889,
+          "relative_s": 18.122517167,
+          "source_ns": 1781682460353014029,
+          "last_previous_log_ns": 1781682456453690721,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682460553645316,
+          "relative_s": 18.322626594,
+          "source_ns": 1781682460553100365,
+          "last_previous_log_ns": 1781682460353535889,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682477255292008,
+          "relative_s": 35.024273286,
+          "source_ns": 1781682477254831607,
+          "last_previous_log_ns": 1781682460553645316,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781682477453544776,
+          "relative_s": 35.222526054,
+          "source_ns": 1781682477453044295,
+          "last_previous_log_ns": 1781682477255292008,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781682477554089401,
+          "relative_s": 35.323070679,
+          "source_ns": 1781682477553080050,
+          "last_previous_log_ns": 1781682477453544776,
+          "values": {
+            "mode": 2,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        }
+      ]
+    },
+    "counts": {
+      "/control/current_gate_mode": {
+        "{\"data\": 0}": 255,
+        "{\"data\": 1}": 187
+      },
+      "/api/autoware/get/engage": {
+        "{\"engage\": true}": 392,
+        "{\"engage\": false}": 50
+      },
+      "/control/vehicle_cmd_gate/operation_mode": {
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 2}": 204,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 1}": 5,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 1}": 46,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 4}": 4,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 4}": 183
+      },
+      "/edgar/can/gateway_states": {
+        "{\"ai_state\": 2, \"ebi_state\": 14, \"gi_state\": 1, \"gw_state\": 2, \"hdm_state\": true, \"ignition\": false, \"si_state\": 2, \"thi_state\": 14, \"vi_state\": 2}": 683,
+        "{\"ai_state\": 2, \"ebi_state\": 14, \"gi_state\": 4, \"gw_state\": 2, \"hdm_state\": true, \"ignition\": false, \"si_state\": 2, \"thi_state\": 14, \"vi_state\": 2}": 1,
+        "{\"ai_state\": 2, \"ebi_state\": 14, \"gi_state\": 2, \"gw_state\": 2, \"hdm_state\": true, \"ignition\": false, \"si_state\": 2, \"thi_state\": 14, \"vi_state\": 2}": 199
+      },
+      "/vehicle/status/control_mode": {
+        "{\"mode\": 1}": 883
+      },
+      "/system/operation_mode/state": {
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 1}": 3,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 1}": 3,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 4}": 2,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 4}": 2,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 2}": 1
+      },
+      "/api/operation_mode/state": {
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 1}": 3,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 1}": 3,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 4}": 2,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 4}": 2,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 2}": 1
+      }
+    },
+    "max_gap_s": {
+      "/edgar/can/gateway_states": 0.121745398,
+      "/vehicle/status/control_mode": 0.120759817,
+      "/control/current_gate_mode": 0.158479297,
+      "/api/autoware/get/engage": 0.158495897,
+      "/control/vehicle_cmd_gate/operation_mode": 0.158500557,
+      "/system/operation_mode/state": 16.69988989,
+      "/api/operation_mode/state": 16.701646692
+    }
+  },
+  "scen2.2": {
+    "paths": [
+      "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_31_cut.mcap",
+      "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2/rosbag2_2026_06_17-09_43_01_32_cut.mcap"
+    ],
+    "start_ns": 1781683471552908657,
+    "end_ns": 1781683513257316349,
+    "duration_s": 41.704407692,
+    "changes": {
+      "/edgar/can/gateway_states": [
+        {
+          "log_ns": 1781683471573437458,
+          "relative_s": 0.020528801,
+          "source_ns": 1781683471560305745,
+          "last_previous_log_ns": null,
+          "values": {
+            "ignition": false,
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 1,
+            "gw_state": 2,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1781683482573751284,
+          "relative_s": 11.020842627,
+          "source_ns": 1781683482560567432,
+          "last_previous_log_ns": 1781683482523521956,
+          "values": {
+            "ignition": false,
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 4,
+            "gw_state": 2,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1781683482623606942,
+          "relative_s": 11.070698285,
+          "source_ns": 1781683482620254759,
+          "last_previous_log_ns": 1781683482573751284,
+          "values": {
+            "ignition": false,
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 2,
+            "gw_state": 2,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        },
+        {
+          "log_ns": 1781683490223779789,
+          "relative_s": 18.670871132,
+          "source_ns": 1781683490220363345,
+          "last_previous_log_ns": 1781683490174319228,
+          "values": {
+            "ignition": false,
+            "hdm_state": true,
+            "thi_state": 14,
+            "si_state": 2,
+            "vi_state": 2,
+            "gi_state": 1,
+            "gw_state": 2,
+            "ai_state": 2,
+            "ebi_state": 14
+          }
+        }
+      ],
+      "/vehicle/status/control_mode": [
+        {
+          "log_ns": 1781683471574910450,
+          "relative_s": 0.022001793,
+          "source_ns": 1781683471560305745,
+          "last_previous_log_ns": null,
+          "values": {
+            "mode": 1
+          }
+        }
+      ],
+      "/control/current_gate_mode": [
+        {
+          "log_ns": 1781683471637001963,
+          "relative_s": 0.084093306,
+          "source_ns": null,
+          "last_previous_log_ns": null,
+          "values": {
+            "data": 0
+          }
+        },
+        {
+          "log_ns": 1781683483937333571,
+          "relative_s": 12.384424914,
+          "source_ns": null,
+          "last_previous_log_ns": 1781683483837301191,
+          "values": {
+            "data": 1
+          }
+        },
+        {
+          "log_ns": 1781683485737101904,
+          "relative_s": 14.184193247,
+          "source_ns": null,
+          "last_previous_log_ns": 1781683485637093559,
+          "values": {
+            "data": 0
+          }
+        },
+        {
+          "log_ns": 1781683489137072623,
+          "relative_s": 17.584163966,
+          "source_ns": null,
+          "last_previous_log_ns": 1781683489036926063,
+          "values": {
+            "data": 1
+          }
+        },
+        {
+          "log_ns": 1781683504836821352,
+          "relative_s": 33.283912695,
+          "source_ns": null,
+          "last_previous_log_ns": 1781683504737161030,
+          "values": {
+            "data": 0
+          }
+        }
+      ],
+      "/api/autoware/get/engage": [
+        {
+          "log_ns": 1781683471637057323,
+          "relative_s": 0.084148666,
+          "source_ns": 1781683471636920183,
+          "last_previous_log_ns": null,
+          "values": {
+            "engage": true
+          }
+        },
+        {
+          "log_ns": 1781683483737344452,
+          "relative_s": 12.184435795,
+          "source_ns": 1781683483737221332,
+          "last_previous_log_ns": 1781683483637117142,
+          "values": {
+            "engage": false
+          }
+        },
+        {
+          "log_ns": 1781683484037621311,
+          "relative_s": 12.484712654,
+          "source_ns": 1781683484037462341,
+          "last_previous_log_ns": 1781683483937398721,
+          "values": {
+            "engage": true
+          }
+        },
+        {
+          "log_ns": 1781683485837289959,
+          "relative_s": 14.284381302,
+          "source_ns": 1781683485837113389,
+          "last_previous_log_ns": 1781683485737164244,
+          "values": {
+            "engage": false
+          }
+        },
+        {
+          "log_ns": 1781683489237309476,
+          "relative_s": 17.684400819,
+          "source_ns": 1781683489237154016,
+          "last_previous_log_ns": 1781683489137165413,
+          "values": {
+            "engage": true
+          }
+        },
+        {
+          "log_ns": 1781683504936832485,
+          "relative_s": 33.383923828,
+          "source_ns": 1781683504936665795,
+          "last_previous_log_ns": 1781683504836830782,
+          "values": {
+            "engage": false
+          }
+        },
+        {
+          "log_ns": 1781683505036809438,
+          "relative_s": 33.483900781,
+          "source_ns": 1781683505036666388,
+          "last_previous_log_ns": 1781683504936832485,
+          "values": {
+            "engage": true
+          }
+        }
+      ],
+      "/control/vehicle_cmd_gate/operation_mode": [
+        {
+          "log_ns": 1781683471637065713,
+          "relative_s": 0.084157056,
+          "source_ns": 1781683062452977653,
+          "last_previous_log_ns": null,
+          "values": {
+            "mode": 2,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683483737391242,
+          "relative_s": 12.184482585,
+          "source_ns": 1781683483653163378,
+          "last_previous_log_ns": 1781683483637126762,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683483837374932,
+          "relative_s": 12.284466275,
+          "source_ns": 1781683483752741017,
+          "last_previous_log_ns": 1781683483737391242,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683483937405721,
+          "relative_s": 12.384497064,
+          "source_ns": 1781683483852790527,
+          "last_previous_log_ns": 1781683483837374932,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683484138431752,
+          "relative_s": 12.585523095,
+          "source_ns": 1781683484052767856,
+          "last_previous_log_ns": 1781683484037627491,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683485737170344,
+          "relative_s": 14.184261687,
+          "source_ns": 1781683485652794097,
+          "last_previous_log_ns": 1781683485637164009,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683485940616588,
+          "relative_s": 14.387707931,
+          "source_ns": 1781683485852916327,
+          "last_previous_log_ns": 1781683485837299059,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683489137173263,
+          "relative_s": 17.584264606,
+          "source_ns": 1781683489052898337,
+          "last_previous_log_ns": 1781683489036985993,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683489337134317,
+          "relative_s": 17.78422566,
+          "source_ns": 1781683489252859222,
+          "last_previous_log_ns": 1781683489237315866,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683504836875302,
+          "relative_s": 33.283966645,
+          "source_ns": 1781683504752943518,
+          "last_previous_log_ns": 1781683504737262430,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683505036816618,
+          "relative_s": 33.483907961,
+          "source_ns": 1781683504952977063,
+          "last_previous_log_ns": 1781683504936838485,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683505137026411,
+          "relative_s": 33.584117754,
+          "source_ns": 1781683505052760946,
+          "last_previous_log_ns": 1781683505036816618,
+          "values": {
+            "mode": 2,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        }
+      ],
+      "/system/operation_mode/state": [
+        {
+          "log_ns": 1781683483653550448,
+          "relative_s": 12.100641791,
+          "source_ns": 1781683483653163378,
+          "last_previous_log_ns": null,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683483753243078,
+          "relative_s": 12.200334421,
+          "source_ns": 1781683483752741017,
+          "last_previous_log_ns": 1781683483653550448,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683483853344657,
+          "relative_s": 12.300436,
+          "source_ns": 1781683483852790527,
+          "last_previous_log_ns": 1781683483753243078,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683484053238267,
+          "relative_s": 12.50032961,
+          "source_ns": 1781683484052767856,
+          "last_previous_log_ns": 1781683483853344657,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683485653427118,
+          "relative_s": 14.100518461,
+          "source_ns": 1781683485652794097,
+          "last_previous_log_ns": 1781683484053238267,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683485853526538,
+          "relative_s": 14.300617881,
+          "source_ns": 1781683485852916327,
+          "last_previous_log_ns": 1781683485653427118,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683489053483468,
+          "relative_s": 17.500574811,
+          "source_ns": 1781683489052898337,
+          "last_previous_log_ns": 1781683485853526538,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683489253396832,
+          "relative_s": 17.700488175,
+          "source_ns": 1781683489252859222,
+          "last_previous_log_ns": 1781683489053483468,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683504753387898,
+          "relative_s": 33.200479241,
+          "source_ns": 1781683504752943518,
+          "last_previous_log_ns": 1781683489253396832,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683504953398164,
+          "relative_s": 33.400489507,
+          "source_ns": 1781683504952977063,
+          "last_previous_log_ns": 1781683504753387898,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683505053155166,
+          "relative_s": 33.500246509,
+          "source_ns": 1781683505052760946,
+          "last_previous_log_ns": 1781683504953398164,
+          "values": {
+            "mode": 2,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        }
+      ],
+      "/api/operation_mode/state": [
+        {
+          "log_ns": 1781683483653911839,
+          "relative_s": 12.101003182,
+          "source_ns": 1781683483653441048,
+          "last_previous_log_ns": null,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683483754032698,
+          "relative_s": 12.201124041,
+          "source_ns": 1781683483753290458,
+          "last_previous_log_ns": 1781683483653911839,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683483853689078,
+          "relative_s": 12.300780421,
+          "source_ns": 1781683483853164467,
+          "last_previous_log_ns": 1781683483754032698,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683484053522717,
+          "relative_s": 12.50061406,
+          "source_ns": 1781683484053024097,
+          "last_previous_log_ns": 1781683483853689078,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683485654236129,
+          "relative_s": 14.101327472,
+          "source_ns": 1781683485653361458,
+          "last_previous_log_ns": 1781683484053522717,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683485855092560,
+          "relative_s": 14.302183903,
+          "source_ns": 1781683485854567529,
+          "last_previous_log_ns": 1781683485654236129,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683489053750948,
+          "relative_s": 17.500842291,
+          "source_ns": 1781683489053250078,
+          "last_previous_log_ns": 1781683485855092560,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683489253935173,
+          "relative_s": 17.701026516,
+          "source_ns": 1781683489253263202,
+          "last_previous_log_ns": 1781683489053750948,
+          "values": {
+            "mode": 4,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683504753827119,
+          "relative_s": 33.200918462,
+          "source_ns": 1781683504753234098,
+          "last_previous_log_ns": 1781683489253935173,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": true
+          }
+        },
+        {
+          "log_ns": 1781683504953823914,
+          "relative_s": 33.400915257,
+          "source_ns": 1781683504953248624,
+          "last_previous_log_ns": 1781683504753827119,
+          "values": {
+            "mode": 1,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        },
+        {
+          "log_ns": 1781683505053524196,
+          "relative_s": 33.500615539,
+          "source_ns": 1781683505053002586,
+          "last_previous_log_ns": 1781683504953823914,
+          "values": {
+            "mode": 2,
+            "is_autoware_control_enabled": true,
+            "is_in_transition": false
+          }
+        }
+      ]
+    },
+    "counts": {
+      "/edgar/can/gateway_states": {
+        "{\"ai_state\": 2, \"ebi_state\": 14, \"gi_state\": 1, \"gw_state\": 2, \"hdm_state\": true, \"ignition\": false, \"si_state\": 2, \"thi_state\": 14, \"vi_state\": 2}": 681,
+        "{\"ai_state\": 2, \"ebi_state\": 14, \"gi_state\": 4, \"gw_state\": 2, \"hdm_state\": true, \"ignition\": false, \"si_state\": 2, \"thi_state\": 14, \"vi_state\": 2}": 1,
+        "{\"ai_state\": 2, \"ebi_state\": 14, \"gi_state\": 2, \"gw_state\": 2, \"hdm_state\": true, \"ignition\": false, \"si_state\": 2, \"thi_state\": 14, \"vi_state\": 2}": 152
+      },
+      "/vehicle/status/control_mode": {
+        "{\"mode\": 1}": 834
+      },
+      "/control/current_gate_mode": {
+        "{\"data\": 0}": 242,
+        "{\"data\": 1}": 175
+      },
+      "/api/autoware/get/engage": {
+        "{\"engage\": true}": 379,
+        "{\"engage\": false}": 38
+      },
+      "/control/vehicle_cmd_gate/operation_mode": {
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 2}": 203,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 1}": 5,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 1}": 34,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 4}": 4,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 4}": 171
+      },
+      "/system/operation_mode/state": {
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 1}": 3,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 1}": 3,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 4}": 2,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 4}": 2,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 2}": 1
+      },
+      "/api/operation_mode/state": {
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 1}": 3,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 1}": 3,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": true, \"mode\": 4}": 2,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 4}": 2,
+        "{\"is_autoware_control_enabled\": true, \"is_in_transition\": false, \"mode\": 2}": 1
+      }
+    },
+    "max_gap_s": {
+      "/edgar/can/gateway_states": 0.127328888,
+      "/vehicle/status/control_mode": 0.126144216,
+      "/control/current_gate_mode": 0.114531666,
+      "/api/autoware/get/engage": 0.114517736,
+      "/control/vehicle_cmd_gate/operation_mode": 0.114528526,
+      "/system/operation_mode/state": 15.499991066,
+      "/api/operation_mode/state": 15.499891946
+    }
+  }
+}

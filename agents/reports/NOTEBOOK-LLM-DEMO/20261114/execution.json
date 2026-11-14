@@ -1,0 +1,23 @@
+{
+  "sample_id": "sample_02880123aa532b4e",
+  "sample_dir": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/notebook_demo/20261114T151734_826203Z_bdce3f62/sample_02880123aa532b4e",
+  "run_dir": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/notebook_demo/20261114T151734_826203Z_bdce3f62/sample_02880123aa532b4e/llm_runs/20261114T151735_282073Z_4aebdb14",
+  "review_path": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/notebook_demo/20261114T151734_826203Z_bdce3f62/sample_02880123aa532b4e/llm_runs/20261114T151735_282073Z_4aebdb14/review.md",
+  "model_id": "mlx-community/Qwen3.5-9B-MLX-4bit",
+  "status": "ok",
+  "error": null,
+  "elapsed_s": 31.697268832998816,
+  "lifecycle": {
+    "load_s": 18.12018487500245,
+    "load_error": null,
+    "requests": 1,
+    "failed_requests": 0
+  },
+  "output_schema_valid": false,
+  "output_errors": [
+    "required_checks.1: 'CHECK_STOP_CAUSE' is not one of ['CHECK_LEFT_LANE_OCCUPANCY', 'CHECK_RIGHT_LANE_OCCUPANCY', 'CHECK_REAR_GAP', 'CHECK_PREDICTED_CONFLICT', 'CHECK_OBJECT_INTERACTION', 'CHECK_TRAJECTORY_FEASIBILITY', 'CHECK_LEGALITY', 'CHECK_LANE_DIRECTION', 'CHECK_ONCOMING_TRAFFIC', 'CHECK_PEDESTRIAN_CLEARANCE', 'CHECK_STOPPING_CAUSE', 'CHECK_SIGNAL_ASSOCIATION', 'CHECK_ROUTE_COMPATIBILITY', 'CHECK_DATA_FRESHNESS']"
+  ],
+  "ground_truth_status": "draft",
+  "raw_text": "{\n  \"scene_interpretation\": \"TRAFFIC_RELATED_WAITING_LIKELY\",\n  \"recommendation\": \"WAIT\",\n  \"supporting_object_ids\": [\"O2\"],\n  \"reason_codes\": [\"REFERENCE_CORRIDOR_OCCUPIED\", \"TRAFFIC_QUEUE_CUES\"],\n  \"required_checks\": [\"CHECK_SIGNAL_ASSOCIATION\", \"CHECK_STOP_CAUSE\"],\n  \"evidence_conflicts\": [],\n  \"explanation\": \"Ego is stationary (speed 0.0) with a blocking object (O2) directly ahead in the reference corridor. The traffic signal state is unknown and not associated with the ego vehicle, but the presence of a blocking object and stationary duration strongly suggests traffic-related waiting (e.g., queue or signal). No immediate hazard is detected, and lane change alternatives are unknown. Waiting is the prudent action until signal association or stop cause is clarified.\"\n}",
+  "total_execution_s": 57.75650737500109
+}
