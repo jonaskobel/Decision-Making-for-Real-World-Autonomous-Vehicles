@@ -1,0 +1,58 @@
+{
+  "dev_demo2.ipynb": {
+    "translated_figures": 2
+  },
+  "dev_demo3.ipynb": {
+    "translated_figures": 2
+  },
+  "samples/countscen1/countscen1.2.1/20261114T213905_350496Z_2e257b9c/sample_533b83aeb1bbc9b6/scene_all_compact_legend.html": {
+    "visible_names": [
+      "Influence zone",
+      "Nearby area (30 m)",
+      "Ego corridor (3 m wide)",
+      "Lane geometry",
+      "Intersection: planner geometry",
+      "Ego: traveled path",
+      "Object prediction",
+      "Planned trajectory",
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6",
+      "O7",
+      "O8",
+      "O9",
+      "Ego",
+      "Traffic light",
+      "Trigger object",
+      "Prediction near ego corridor"
+    ]
+  },
+  "samples/countscen1/countscen1.2.1/20261114T213905_350496Z_2e257b9c/sample_533b83aeb1bbc9b6/scene_relevant_compact_legend.html": {
+    "visible_names": [
+      "Influence zone",
+      "Nearby area (30 m)",
+      "Ego corridor (3 m wide)",
+      "Lane geometry",
+      "Intersection: planner geometry",
+      "Ego: traveled path",
+      "Object prediction",
+      "Planned trajectory",
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6",
+      "O7",
+      "O8",
+      "O9",
+      "Ego",
+      "Traffic light",
+      "Trigger object",
+      "Prediction near ego corridor"
+    ]
+  }
+}

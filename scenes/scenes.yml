@@ -1,19 +1,314 @@
 # Relative Pfade werden relativ zu dieser YAML-Datei aufgelöst.
 # Die Beschreibungen benennen vorerst nur die vorhandenen Aufnahmen;
 # eine inhaltliche Beschreibung der Fahrsituationen steht noch aus.
+# Sample split: seed 42; 12 test / 50 training scenes (rounded 20% / 80%).
 scenes:
   - alias: scene2.1
     description: "Scene 1: Police car on the right side blocking the road"
-    paths: /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1
+    paths: /Volumes/DRIVE-N-GO/rosbags/scen2/scen2.1
+    sample: training
 
   - alias: scene2.2
     description: "Aufnahme scen2.2, bestehend aus den MCAP-Teilen 31 und 32."
-    paths: /Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.2
+    paths: /Volumes/DRIVE-N-GO/rosbags/scen2/scen2.2
+    sample: training
 
   - alias: countscen1.1
     description: EDGAR steht hinter Truck an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
     paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.1
+    sample: training
 
   - alias: countscen1.2
     description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
     paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2
+    sample: training
+
+  - alias: countscen1.2.1
+    description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.2.1
+    sample: training
+
+  - alias: countscen1.3
+    description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.3
+    sample: training
+
+  - alias: countscen1.4
+    description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.4
+    sample: training
+
+  - alias: countscen1.5
+    description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.5
+    sample: training
+
+  - alias: countscen1.6
+    description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.6
+    sample: training
+
+  - alias: countscen1.7
+    description: EDGAR steht hinter Fahrzeug an ampel, ampel sichtbar, Bremslichter an, Warnblinker aus
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.7
+    sample: training
+
+  - alias: countscen1.8
+    description: "Recording countscen1.8 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.8
+    sample: training
+
+  - alias: countscen1.9
+    description: "Recording countscen1.9 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.9
+    sample: training
+
+  - alias: countscen1.10
+    description: "Recording countscen1.10 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.10
+    sample: test
+
+  - alias: countscen1.11
+    description: "Recording countscen1.11 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.11
+    sample: training
+
+  - alias: countscen1.12
+    description: "Recording countscen1.12 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.12
+    sample: training
+
+  - alias: countscen1.13
+    description: "Recording countscen1.13 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.13
+    sample: training
+
+  - alias: countscen1.14
+    description: "Recording countscen1.14 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.14
+    sample: training
+
+  - alias: countscen1.15
+    description: "Recording countscen1.15 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.15
+    sample: test
+
+  - alias: countscen1.16
+    description: "Recording countscen1.16 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.16
+    sample: test
+
+  - alias: countscen1.17
+    description: "Recording countscen1.17 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.17
+    sample: test
+
+  - alias: countscen1.18
+    description: "Recording countscen1.18 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.18
+    sample: training
+
+  - alias: countscen1.19
+    description: "Recording countscen1.19 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.19
+    sample: training
+
+  - alias: countscen1.20
+    description: "Recording countscen1.20 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.20
+    sample: training
+
+  - alias: countscen1.21
+    description: "Recording countscen1.21 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.21
+    sample: test
+
+  - alias: countscen1.22
+    description: "Recording countscen1.22 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.22
+    sample: test
+
+  - alias: countscen1.23
+    description: "Recording countscen1.23 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.23
+    sample: training
+
+  - alias: countscen1.24
+    description: "Recording countscen1.24 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.24
+    sample: test
+
+  - alias: countscen1.24.1
+    description: "Recording countscen1.24.1 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.24.1
+    sample: training
+
+  - alias: countscen1.25
+    description: "Recording countscen1.25 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.25
+    sample: training
+
+  - alias: countscen1.26
+    description: "Recording countscen1.26 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.26
+    sample: training
+
+  - alias: countscen1.27
+    description: "Recording countscen1.27 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.27
+    sample: training
+
+  - alias: countscen1.28
+    description: "Recording countscen1.28 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.28
+    sample: training
+
+  - alias: countscen1.29
+    description: "Recording countscen1.29 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.29
+    sample: training
+
+  - alias: countscen1.30
+    description: "Recording countscen1.30 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.30
+    sample: training
+
+  - alias: countscen1.31
+    description: "Recording countscen1.31 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.31
+    sample: training
+
+  - alias: countscen1.32
+    description: "Recording countscen1.32 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen1/countscen1.32
+    sample: training
+
+  - alias: countscen2.1
+    description: "Recording countscen2.1 (6 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen2/countscen2.1
+    sample: training
+
+  - alias: countscen3.1
+    description: "Recording countscen3.1 (8 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.1
+    sample: training
+
+  - alias: countscen3.2
+    description: "Recording countscen3.2 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.2
+    sample: training
+
+  - alias: countscen3.3
+    description: "Recording countscen3.3 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.3
+    sample: training
+
+  - alias: countscen3.4
+    description: "Recording countscen3.4 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.4
+    sample: training
+
+  - alias: countscen3.5
+    description: "Recording countscen3.5 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.5
+    sample: test
+
+  - alias: countscen3.6
+    description: "Recording countscen3.6 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.6
+    sample: training
+
+  - alias: countscen3.7
+    description: "Recording countscen3.7 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.7
+    sample: training
+
+  - alias: countscen3.8
+    description: "Recording countscen3.8 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.8
+    sample: training
+
+  - alias: countscen3.9
+    description: "Recording countscen3.9 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.9
+    sample: training
+
+  - alias: countscen3.10
+    description: "Recording countscen3.10 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.10
+    sample: training
+
+  - alias: countscen3.11
+    description: "Recording countscen3.11 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.11
+    sample: training
+
+  - alias: countscen3.12
+    description: "Recording countscen3.12 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.12
+    sample: training
+
+  - alias: countscen3.13
+    description: "Recording countscen3.13 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.13
+    sample: training
+
+  - alias: countscen3.14
+    description: "Recording countscen3.14 (3 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.14
+    sample: test
+
+  - alias: countscen3.15
+    description: "Recording countscen3.15 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.15
+    sample: training
+
+  - alias: countscen3.16
+    description: "Recording countscen3.16 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.16
+    sample: training
+
+  - alias: countscen3.17
+    description: "Recording countscen3.17 (4 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen3/countscen3.17
+    sample: test
+
+  - alias: countscen4.1
+    description: "Recording countscen4.1 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/countscen4/countscen4.1
+    sample: training
+
+  - alias: scen4.2
+    description: "Recording scen4.2 (7 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/scen4/scen4.2
+    sample: test
+
+  - alias: scen4.3
+    description: "Recording scen4.3 (1 MCAP file)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/scen4/scen4.3
+    sample: training
+
+  - alias: scen5.1
+    description: "Recording scen5.1 (7 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/scen5/scen5.1
+    sample: training
+
+  - alias: scen5.2
+    description: "Recording scen5.2 (6 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/scen5/scen5.2
+    sample: training
+
+  - alias: scen7.1
+    description: "Recording scen7.1 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/scen7/scen7.1
+    sample: training
+
+  - alias: scen7.2
+    description: "Recording scen7.2 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/scen7/scen7.2
+    sample: test
+
+  - alias: scen8.1
+    description: "Recording scen8.1 (2 MCAP files)."
+    paths: /Volumes/DRIVE-N-GO/rosbags/scen8/scen8.1
+    sample: training

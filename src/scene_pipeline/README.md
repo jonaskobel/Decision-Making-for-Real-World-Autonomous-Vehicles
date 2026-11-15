@@ -482,3 +482,33 @@ persistenter Kontext werden trotzdem aufgebaut. Es gibt keine erneute
 Trigger-Bestätigung und keine Wartezeit im Programm. Wiederholungsstrategie,
 LLM-Aufruf und maximale Anzahl bleiben beim Aufrufer. Drei Sekunden Replay-Zeit
 sind keine Zusage über die reale Rechen- oder Reaktionszeit.
+
+
+### Full-Rosbag timeline
+
+With plots enabled, the command-line runners also write `scene_timeline.html`
+once in the run directory, beside the sample directories and `events.jsonl`.
+The two spatial HTML plots remain inside each sample directory. The overview
+shows control source, raw trigger activity per vehicle, ego speed in m/s and red
+lines at successfully generated sample decision times. `--no-plots` and
+`--scan-only` skip the overview.
+
+```python
+sample_times = []
+for sample in pipeline.iter_samples(source):
+    writer.write(sample)
+    sample_times.append(int(sample.data.scene["decision_time_ns"]))
+writer.write_timeline(pipeline.plot_timeline(source, sample_times))
+```
+
+The overview always covers the entire Rosbag, including when sampling uses a
+limited timeframe or `--max-samples`. It performs one additional camera-free
+replay per call, reusing the registry, context construction and trigger groups;
+it does not build samples or alter the sampling instance's state or LLM facts.
+Custom stateful extractors/groups must support repeated replay, as for
+`sample_at()`. An empty or zero-duration recording raises `ValueError`.
+For repeated styling without rereading, use
+`RosbagTimelinePlotter` from `scene_pipeline.timeline`: `load(source)` once,
+then `plot(sample_times, row_height_px=25, speed_height_px=60)` as needed.
+Sample timestamps are absolute integer Unix nanoseconds. The speed strip accepts
+1–75 CSS pixels (75 px is approximately 2 cm at nominal 96 dpi).

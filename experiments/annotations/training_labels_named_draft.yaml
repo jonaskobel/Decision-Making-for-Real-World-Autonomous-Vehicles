@@ -1,0 +1,363 @@
+# Proposed training labels, not validated ground truth.
+schema_version: named_fields_training_draft_v1
+status: draft_requires_human_adjudication
+date: '2026-11-15'
+split: training
+source_root: samples/samples_profile_mvp/training
+source_run: 20261115T111139_972456Z_485f69f4
+sample_count: 47
+scope: One proposed label per reviewed training sample. No test samples used; no source samples modified.
+conventions:
+  label_fields: Only action, reason, lanes, ego_lane, left, right are proposed model output; IDs and notes are annotation metadata.
+  WAIT: Tactical remain-behind / do not select a bypass now; may include cautious queue approach and does not assert zero ego speed.
+  CONSIDER: A candidate for planner evaluation, never execution approval or certified clearance.
+  ABSTAIN: A primary recommendation cannot be supported; independent low-level safety behavior remains responsible.
+  lanes: Left-to-right permitted-turn masks; include established BUS motor lanes, exclude opposing/parking/cycle/separate tram-only space.
+  unknown_lanes: null means total count unresolved; U is an unknown arrow mask for a lane whose existence is provisionally known.
+  ego_lane: One-based left-to-right index, null when not reliably known.
+  planned_route: Unknown in all structured training samples; never inferred from arrows. No TURN_MISMATCH labels are asserted.
+  reason: Primary reason first, then at most two decisive scene cues; RED_VISIBLE/GREEN_CUE do not establish ego association.
+  sides: Immediate side-space type plus decisive context; actor presence is not a timed conflict or verified image-to-ID match.
+  review: Every record is provisional regardless of how many notes it has. Review notes preserve uncertainty not expressible in the six fields.
+  gap: No clear-lane or usable-gap label is inferred from absence of selected actors or reference-point distance alone.
+codebook:
+  lane_masks:
+    L: left
+    S: straight
+    R: right
+    LS: left or straight
+    LR: left or right
+    SR: straight or right
+    LSR: left/straight/right
+    U: unknown complete movement mask
+  reason:
+    RED_EGO: A stop requirement is established as applicable to ego; not merely a visible red head.
+    QUEUE: Supported ordinary traffic queue / tactical remain-behind context.
+    CROSSING: Relevant crossing-user context, without a claimed timed collision.
+    LOCAL_STOP: Positive local-obstruction/activity evidence, not vehicle class alone.
+    BUS_STOP: Visible bus-stop context; boarding and flashing are not established.
+    LEAD_MOVING: Reported current movement of the relevant forward actor; not a gap certificate.
+    GAP_AVAILABLE: A usable following gap is supported by the annotation rule; not center distance alone.
+    CAUSE_UNKNOWN: The stopping cause / primary tactical objective is unresolved.
+    RED_VISIBLE: A red aspect is visible; ego-specific applicability is unconfirmed.
+    GREEN_CUE: A green aspect is visible; it does not prove free forward progress.
+    BLUE_LIGHT: Visible blue-light cue; one frame does not prove flashing.
+    ROADWORK: Visible work-zone/barrier cue, not a proven stopping cause.
+  side:
+    LANE: Visually supported adjacent same-approach motor lane, without certified clearance.
+    OPPOSITE: Opposing-direction space, not an adjacent same-direction lane.
+    BUS: BUS-marked lane; ego-specific access is not automatically known.
+    TRAM: Track-bearing space; shared versus reserved eligibility may remain unknown.
+    PARKING: Parking/curbside vehicle space, not counted as an established through lane.
+    CYCLE: Cycle-side strip/path, not an ordinary motor lane.
+    BARRIER: Observed divider/barrier or island-side boundary.
+    CURB: Observed curb/road edge.
+    U: Space type or condition is not reliably established.
+    ACTOR: An actor is reported/visible in the side context; no automatic lane/conflict assignment.
+    REAR_ACTOR: Reported rear-side actor requiring interaction assessment.
+    ACCESS_U: Permission/shared-space eligibility is unresolved.
+    GAP_U: Required rear/oncoming/passing gap is not established.
+    BLOCKED: A relevant path is positively obstructed; null fields are insufficient.
+    CANDIDATE: A path is worth evaluating; execution is not authorized.
+    TURN_MISMATCH: Candidate movements conflict with a known planned route; not used here because route is unknown.
+    ONCOMING: Oncoming actor evidence, without a guaranteed timed conflict.
+action_counts:
+  WAIT: 40
+  CONTINUE_ROUTE: 1
+  ABSTAIN: 5
+  CONSIDER_LANE_CHANGE_LEFT: 1
+samples:
+- scene_id: countscen1.1
+  sample_id: sample_03bb9c7328dc62ab
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [L, S, U], ego_lane: 3, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - The ego arrow is occluded by the truck; no route is inferred.
+- scene_id: countscen1.2
+  sample_id: sample_02880123aa532b4e
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U, U], ego_lane: 1, left: [BARRIER], right: [LANE, GAP_U]}
+  review_notes:
+  - Front-facing red aspects and a lead queue are visible; ego-signal association is not structured.
+  - Both lane turn masks and the intended route are unknown.
+- scene_id: countscen1.2.1
+  sample_id: sample_533b83aeb1bbc9b6
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U, U], ego_lane: 2, left: [LANE, REAR_ACTOR], right: [CURB]}
+  review_notes:
+  - Tactical WAIT permits the reported 1.421 m/s queue approach; it does not assert a stopped ego.
+  - The red head is visible, but ego-specific signal association is not established in the structured input.
+- scene_id: countscen1.3
+  sample_id: sample_06f16297dbcb71d3
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U, SR], ego_lane: 2, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - The ego straight/right marking is visible; the neighbouring movement mask is left unknown.
+- scene_id: countscen1.4
+  sample_id: sample_b4af25dce616463a
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [L, SR], ego_lane: 2, left: [LANE, GAP_U], right: [CYCLE]}
+  review_notes:
+  - Current-lane straight/right arrows and adjacent left-turn marking are visual observations; planned route remains unknown.
+  - Different lane arrows do not establish TURN_MISMATCH without a known intended route.
+- scene_id: countscen1.5
+  sample_id: sample_ee9b8d60845be2ff
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: null, ego_lane: null, left: [TRAM, ACCESS_U], right: [CYCLE, ACTOR]}
+  review_notes:
+  - Full motor-lane count and shared tram/motor access are uncertain.
+  - Ego is creeping at 0.404 m/s; WAIT means tactical remain-behind, not zero speed.
+  - Right-side bicycle observations are context, not a verified image-to-track lane assignment.
+- scene_id: countscen1.6
+  sample_id: sample_1200094dff19fc7e
+  label: {action: WAIT, reason: [QUEUE], lanes: [U], ego_lane: 1, left: [TRAM], right: [PARKING, ACTOR]}
+  review_notes:
+  - A straight-ahead upright sign is visible, but the pavement arrow is unreadable. The right pull-in area is not counted as a through lane.
+- scene_id: countscen1.7
+  sample_id: sample_b24cb2fc76d8e25a
+  label: {action: WAIT, reason: [QUEUE], lanes: [U, U], ego_lane: 2, left: [LANE, REAR_ACTOR], right: [CURB]}
+  review_notes:
+  - Signal colour is not confidently resolved in this frame; the queue supports tactical WAIT.
+  - Reported lateral/rear-side actors are not verified image-to-object lane assignments.
+- scene_id: countscen1.8
+  sample_id: sample_a3df564055a316ed
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U, U], ego_lane: 1, left: [BARRIER], right: [LANE, ACTOR]}
+  review_notes:
+  - Two approach lanes are provisionally visible; arrow masks are occluded.
+  - Ego is approaching at 1.361 m/s; WAIT is tactical queue following.
+  - Visible red aspects are not a verified structured ego-signal association.
+- scene_id: countscen1.9
+  sample_id: sample_857e3b2d40f4ee73
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U, U], ego_lane: 2, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - Tactical remain-behind recommendation; reported ego speed is 1.707 m/s, not standstill.
+- scene_id: countscen1.11
+  sample_id: sample_4c3f5946c9c56b40
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U], ego_lane: 1, left: [TRAM, ACCESS_U], right: [PARKING, ACTOR]}
+  review_notes:
+  - The left hatched/tram separation is not counted as an ordinary same-approach motor lane.
+  - The frame supports a queue and visible red aspect; no rear-gap clearance is claimed.
+- scene_id: countscen1.12
+  sample_id: sample_5778687c9af70c8f
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: null, ego_lane: null, left: [TRAM, ACCESS_U], right: [PARKING]}
+  review_notes:
+  - Full approach count and shared tram/motor access need review.
+  - A distant red aspect is a visual cue, not a confirmed stop-line distance or ego association.
+  - Ego is moving at 1.673 m/s; no completed stop is asserted.
+- scene_id: countscen1.13
+  sample_id: sample_4aa9821a0ab6366e
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE, CROSSING], lanes: [U], ego_lane: 1, left: [TRAM, ACCESS_U], right: [CYCLE, ACTOR]}
+  review_notes:
+  - Red-signal and crossing-user cues coexist. WAIT is tactical and does not claim zero ego speed.
+- scene_id: countscen1.14
+  sample_id: sample_09bd7c79caa54d44
+  label: {action: WAIT, reason: [QUEUE, GREEN_CUE], lanes: [U, U, U], ego_lane: 3, left: [LANE, ACTOR], right: [CYCLE]}
+  review_notes:
+  - Green visible aspects do not clear the dense standing queue.
+  - All lane turn masks remain unknown; no planned route is inferred.
+- scene_id: countscen1.18
+  sample_id: sample_737dc73b1ed24e66
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: null, ego_lane: null, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - At least two approach lanes are visible, but the full count is cropped/uncertain.
+  - Ego is at the right edge; its numeric index and arrow mask are not established.
+  - Red aspects are visible; structured association remains unknown.
+- scene_id: countscen1.19
+  sample_id: sample_33812383a23fd1b2
+  label: {action: WAIT, reason: [QUEUE], lanes: null, ego_lane: null, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - The ego is rightmost among the clearly visible ordinary lanes and its arrow is SR. Exact inclusive count is uncertain because bus/tram space
+    is visible farther left.
+- scene_id: countscen1.20
+  sample_id: sample_28a7864437574090
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: null, ego_lane: null, left: [TRAM, ACTOR, ACCESS_U], right: [CURB, ACTOR]}
+  review_notes:
+  - Approach-facing red signal and stopped traffic support the draft red requirement; confirm signal-to-movement applicability during adjudication.
+  - Two approach streams are visible, but the eligibility and count of ordinary/shared tram-motor lanes are not established; lanes and ego index
+    are null.
+  - Cyclists and pedestrians are visible near the junction; no specific crossing conflict is certified.
+- scene_id: countscen1.23
+  sample_id: sample_e961fec5bdc404fb
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: null, ego_lane: null, left: [TRAM, ACTOR, ACCESS_U], right: [CYCLE, ACTOR]}
+  review_notes:
+  - Track-bearing left space may be shared motor/tram traffic; full count is uncertain.
+  - A cyclist is visibly beside the van on the right; no supplied O-ID is visually assigned.
+  - The van does not by itself establish a local delivery stop.
+- scene_id: countscen1.24.1
+  sample_id: sample_b1eabb79f1aaec4e
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [L, SR], ego_lane: 1, left: [BARRIER], right: [LANE, GAP_U]}
+  review_notes:
+  - The ego left-turn hook is partly occluded and needs confirmation. The neighbouring right lane is SR; planned route remains unknown.
+- scene_id: countscen1.25
+  sample_id: sample_a65f6c3864b0f81a
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [L, U], ego_lane: 1, left: [BARRIER], right: [BUS, ACCESS_U]}
+  review_notes:
+  - The adjacent right motor lane carries a BUS marking and is included in the physical two-lane count; ego access is unknown.
+  - The current left-turn arrow is a provisional visual reading, not the planned route; confirm arrow and ego-signal applicability during adjudication.
+- scene_id: countscen1.26
+  sample_id: sample_989aa4d9ab604143
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE, CROSSING], lanes: null, ego_lane: null, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - The full lane count and ego arrow are obscured/cropped; ego is at the right edge.
+  - Crossing cyclists/pedestrians are visible around the signal-controlled junction; no timed conflict is inferred.
+  - Ego is creeping at 0.426 m/s.
+- scene_id: countscen1.27
+  sample_id: sample_1c994f21dda1c3da
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U, U], ego_lane: 2, left: [LANE, ACTOR], right: [CYCLE, ACTOR]}
+  review_notes:
+  - The ego arrow is occluded. Nearby cyclists do not establish a timed conflict.
+- scene_id: countscen1.28
+  sample_id: sample_5cbb5121c78fd5e9
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: null, ego_lane: null, left: [CURB], right: [LANE, ACTOR]}
+  review_notes:
+  - The ego-side LEFT arrow is visible, but the farther-right lane count is partly occluded; full lane list and ego index remain null.
+  - The centre distance of a near corridor actor is not a bumper gap or immediate-hazard certificate.
+- scene_id: countscen1.29
+  sample_id: sample_e7f3c01456e55650
+  label: {action: WAIT, reason: [QUEUE, GREEN_CUE], lanes: [U, U], ego_lane: 1, left: [BARRIER], right: [LANE, ACTOR]}
+  review_notes:
+  - A right-side green aspect is not confirmed applicable to the planned movement.
+  - The relevant lead is reported stationary, so green alone does not support continuing through it.
+  - Bus presence alone does not prove a BUS-reserved lane; arrows remain unknown.
+- scene_id: countscen1.30
+  sample_id: sample_40eb58c3b4533835
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [L, S, U], ego_lane: 3, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - The ego arrow is occluded; visible neighbouring straight and far-left turn markings are retained.
+- scene_id: countscen1.31
+  sample_id: sample_12be351492f3c2e9
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U, U], ego_lane: 1, left: [BARRIER], right: [BUS, ACTOR, ACCESS_U]}
+  review_notes:
+  - Right-side BUS marking and local two-lane topology are provisional visual labels requiring confirmation.
+  - No complete current-lane turn mask or planned route is established.
+- scene_id: countscen1.32
+  sample_id: sample_a987a21192fe2ebc
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: null, ego_lane: null, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - A right-turn-only ego-lane marking R is visible, but full count/index are uncertain; lanes remains null.
+  - The planned route is unknown, so no TURN_MISMATCH is asserted.
+  - Adjacent car/cyclist context does not prove a timed manoeuvre conflict.
+- scene_id: countscen2.1
+  sample_id: sample_55123043756d66da
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [L, S, U], ego_lane: 3, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - Raindrops obscure parts of the frame; confirm the far-left turn mask. The ego arrow remains U.
+- scene_id: countscen3.1
+  sample_id: sample_e2d68488d7ee0385
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [S, U], ego_lane: 2, left: [LANE, GAP_U], right: [CURB]}
+  review_notes:
+  - The ego-lane arrow has a visible right branch but its full mask is hidden by the truck; the entire mask remains U.
+  - Stopped truck class and duration do not establish a delivery obstruction; visible red traffic context supports remaining behind.
+- scene_id: countscen3.2
+  sample_id: sample_4c059e9a3099917e
+  label: {action: WAIT, reason: [QUEUE], lanes: [U, U], ego_lane: 1, left: [BARRIER], right: [BUS, ACCESS_U]}
+  review_notes:
+  - Physical count includes the BUS-marked lane; only one ordinary lane is visible.
+  - Ego eligibility for the BUS-marked lane is unprovided; unreadable masks remain U.
+  - Ego is creeping at 0.441 m/s; no zero-speed claim is made.
+- scene_id: countscen3.3
+  sample_id: sample_0b2cb93897a2f748
+  label: {action: CONTINUE_ROUTE, reason: [LEAD_MOVING], lanes: [U, U], ego_lane: 1, left: [BARRIER], right: [BUS, ACCESS_U]}
+  review_notes:
+  - 'Provisional progress label: nearest corridor actor moves at about 0.79 m/s while a farther actor is stationary. Lead motion alone does not
+    certify a usable following gap. Count includes the BUS-marked lane.'
+- scene_id: countscen3.4
+  sample_id: sample_ecc07da4d7f431b0
+  label: {action: WAIT, reason: [QUEUE], lanes: [U], ego_lane: 1, left: [TRAM, ACCESS_U], right: [PARKING, ACTOR]}
+  review_notes:
+  - The left hatched/tram space and right parking do not create ordinary adjacent motor lanes.
+  - No confidently read far signal colour is asserted.
+- scene_id: countscen3.6
+  sample_id: sample_ff9f20741e9b4e0e
+  label: {action: WAIT, reason: [QUEUE], lanes: [U, U], ego_lane: 1, left: [BARRIER], right: [BUS, ACCESS_U]}
+  review_notes:
+  - Physical count includes the BUS-marked lane; only one ordinary lane is visible.
+  - An empty foreground does not prove reserved-lane eligibility or a safe bypass.
+  - Ego is creeping at 0.359 m/s; turn masks are unknown.
+- scene_id: countscen3.7
+  sample_id: sample_e47e87586dcf00be
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U, U], ego_lane: 2, left: [LANE, ACTOR], right: [CURB]}
+  review_notes:
+  - Visible signal heads differ in aspect; confirm that RED_VISIBLE remains a decisive qualifier rather than an unrelated head. Queue evidence
+    is independent.
+- scene_id: countscen3.8
+  sample_id: sample_625144cf69d33f13
+  label: {action: WAIT, reason: [QUEUE, RED_VISIBLE], lanes: [U, U], ego_lane: 2, left: [LANE, GAP_U], right: [CURB]}
+  review_notes:
+  - Visible junction traffic and a red aspect support this provisional tactical WAIT, but the leading vehicle stopping cause and signal applicability
+    require review.
+  - The front frame does not establish whether the leader is parked, temporarily stopped or following the queue.
+- scene_id: countscen3.9
+  sample_id: sample_e28d4d1ecd62e3e5
+  label: {action: ABSTAIN, reason: [CAUSE_UNKNOWN], lanes: [U], ego_lane: 1, left: [TRAM, U], right: [PARKING]}
+  review_notes:
+  - The stationary van may reflect local stopping or traffic waiting; its cause is unresolved.
+  - A straight-ahead mandatory sign is visible, but its applicable scope needs confirmation; lane mask remains U.
+  - No legal, clear passing path or rear gap is established.
+- scene_id: countscen3.10
+  sample_id: sample_6c93b894831f49e3
+  label: {action: WAIT, reason: [QUEUE], lanes: null, ego_lane: null, left: [U, ACTOR], right: [U, ACTOR]}
+  review_notes:
+  - Exact through-lane count versus curbside occupation is unresolved. A parked row is visible left and moving actors occur on the right, but
+    neither proves a particular lane assignment. No turn arrow is readable.
+- scene_id: countscen3.11
+  sample_id: sample_00e0ac36cce51422
+  label: {action: WAIT, reason: [QUEUE], lanes: [U], ego_lane: 1, left: [BARRIER], right: [CURB]}
+  review_notes:
+  - The immediate left traffic island separates opposing traffic farther left; it is not a same-direction alternative lane.
+  - Ego speed 0.171 m/s is creeping/near-stop, not falsely recorded as exactly stopped by tactical WAIT.
+- scene_id: countscen3.13
+  sample_id: sample_b324c1c743e4c16d
+  label: {action: WAIT, reason: [QUEUE], lanes: null, ego_lane: null, left: [PARKING, ACTOR], right: [PARKING, ACTOR]}
+  review_notes:
+  - A lead traffic line supports tactical remain-behind; its ultimate stopping cause is unknown.
+  - Unmarked roadway and parked cars do not determine full same-direction lane count.
+  - Ego is moving at 1.735 m/s; no fully stopped ego is claimed.
+- scene_id: countscen3.15
+  sample_id: sample_7554634538856880
+  label: {action: WAIT, reason: [QUEUE], lanes: null, ego_lane: null, left: [U, ACTOR], right: [U, ACTOR]}
+  review_notes:
+  - Parallel vehicle rows do not settle through-lane count versus parking/queuing occupancy in this frame. No ego turn arrow is readable.
+- scene_id: countscen3.16
+  sample_id: sample_ef521ee5afcb4f5e
+  label: {action: ABSTAIN, reason: [CAUSE_UNKNOWN], lanes: [U, U], ego_lane: 1, left: [BARRIER], right: [LANE, ACTOR]}
+  review_notes:
+  - Lead truck obscures the road ahead; traffic-related stopping versus local obstruction remains unresolved.
+  - The right-side moving truck and unknown rear gap do not establish a safe right lane change.
+- scene_id: countscen4.1
+  sample_id: sample_9bf39a755016136b
+  label: {action: WAIT, reason: [QUEUE], lanes: null, ego_lane: null, left: [PARKING, ACTOR], right: [U, ACTOR]}
+  review_notes:
+  - A lead traffic line and close lateral vehicles support tactical remain-behind.
+  - Right-side occupied road space is not a verified same-direction lane or timed conflict.
+  - Full lane count/index and allowed-turn masks are unknown.
+- scene_id: scen5.1
+  sample_id: sample_4ca178595c820c14
+  label: {action: ABSTAIN, reason: [CAUSE_UNKNOWN], lanes: [U, U], ego_lane: 2, left: [LANE, GAP_U], right: [CURB]}
+  review_notes:
+  - A stopped truck alone does not establish LOCAL_STOP. Immediate-left same-approach topology is visible before the farther centre markings;
+    cause, legal eligibility and rear gap remain unresolved.
+- scene_id: scen5.2
+  sample_id: sample_a7099172ef740449
+  label: {action: WAIT, reason: [BUS_STOP], lanes: null, ego_lane: null, left: [U], right: [CURB, ACTOR]}
+  review_notes:
+  - Bus-stop context and nearby people are visible, but boarding, open doors and flashing indicators are not proved by one frame.
+  - Immediate-left topology/direction and the full motor-lane count are unresolved; no passing gap or same-direction alternative is certified.
+- scene_id: scen7.1
+  sample_id: sample_58d61bfa8fa66341
+  label: {action: ABSTAIN, reason: [CAUSE_UNKNOWN, ROADWORK], lanes: null, ego_lane: null, left: [TRAM, U], right: [PARKING]}
+  review_notes:
+  - A coach, tram tracks and work barriers are visible; boarding, breakdown or indicator flashing is not established.
+  - Shared track use, lane count and passing/rear clearance remain unknown.
+  - ROADWORK records visible barriers, not proof that roadworks caused the stop.
+- scene_id: scene2.1
+  sample_id: sample_37fbd455b0f1f905
+  label: {action: CONSIDER_LANE_CHANGE_LEFT, reason: [LOCAL_STOP, BLUE_LIGHT], lanes: [U, U], ego_lane: 2, left: [LANE, REAR_ACTOR], right: [
+      CURB]}
+  review_notes:
+  - 'Candidate-only draft: visible blue-light/person activity and adjacent-left topology support evaluation, not execution. Reported rear-left
+    CAR at (-0.82,+3.28) m moves about 9.98 m/s; gap, interaction and legality require review.'
+- scene_id: scene2.2
+  sample_id: sample_6fa009113300a955
+  label: {action: ABSTAIN, reason: [CAUSE_UNKNOWN], lanes: [U, U], ego_lane: 2, left: [LANE, REAR_ACTOR], right: [PARKING, ACTOR]}
+  review_notes:
+  - 'Corrected topology: the dashed ego-left boundary and farther double centre line support an immediate same-direction left lane; oncoming traffic
+    is farther left.'
+  - Nearby-left positive longitudinal motion and farther-left opposing motion corroborate the spatial interpretation without assigning lanes from
+    velocity alone.
+  - Stationary-leader cause, intended route and usable rear/passing gap remain unknown; left-lane existence with traffic does not resolve the
+    tactical goal.

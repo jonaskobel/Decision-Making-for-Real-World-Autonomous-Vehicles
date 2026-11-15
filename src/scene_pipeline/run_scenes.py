@@ -41,7 +41,7 @@ def run_scene(
         scene: Alias aus scenes/scenes.yml.
         output_dir: Zielverzeichnis. Ohne Angabe wird ein neuer Ordner mit
             UTC-Zeitstempel unter samples/demo_<SCENE>/ angelegt.
-        plots: Erzeuge zusätzlich den Gesamtplot und den Relevanzplot als HTML.
+        plots: Erzeuge räumliche Plots pro Sample und eine Rosbag-Timeline als HTML.
 
     Returns:
         Absoluter Pfad des Ausgabeordners mit Samples und events.jsonl.
@@ -113,14 +113,20 @@ def run_scene(
     print(f"Ausgabe: {output_dir}", flush=True)
     started = perf_counter()
     sample_count = 0
+    sample_timestamps_ns = []
 
     with closing(pipeline.iter_samples(scene, config_path=scenes_file)) as samples:
         for sample in samples:
             sample_path = writer.write(sample)
             sample_count += 1
+            sample_timestamps_ns.append(int(sample.data.scene["decision_time_ns"]))
             print(f"Sample {sample_count} gespeichert: {sample_path}", flush=True)
 
     writer.write_events(pipeline.events)
+    if plots:
+        writer.write_timeline(pipeline.plot_timeline(
+            scene, sample_timestamps_ns, config_path=scenes_file,
+        ))
     print(
         f"Fertig: {pipeline.message_count} Nachrichten, {sample_count} Samples, "
         f"{perf_counter() - started:.1f} Sekunden Laufzeit.",

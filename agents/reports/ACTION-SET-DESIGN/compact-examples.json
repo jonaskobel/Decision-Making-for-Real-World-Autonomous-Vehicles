@@ -1,0 +1,27 @@
+[
+  {
+    "scene": [
+      "QUEUE",
+      "GREEN_CUE"
+    ],
+    "action": "WAIT",
+    "reject": "HAA-TTTTE"
+  },
+  {
+    "scene": [
+      "QUEUE",
+      "RED_CUE",
+      "CROSSING"
+    ],
+    "action": "STOP",
+    "reject": "SS-MTTTTE"
+  },
+  {
+    "scene": [
+      "STOP_CAUSE_UNKNOWN",
+      "ROADWORK"
+    ],
+    "action": "ABSTAIN",
+    "reject": "UAAUUUUU-"
+  }
+]

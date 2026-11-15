@@ -891,6 +891,7 @@ vollständiger Inhalts-Hash der Aufnahme oder des gesamten Programmcodes.
 ```text
 samples/run_001/
 ├── events.jsonl
+├── scene_timeline.html
 └── sample_<hash>/
     ├── scene.json
     ├── sample_data.json
@@ -907,6 +908,19 @@ Verzeichnis wird nicht als eine atomare Dateioperation geschrieben.
 
 Vorhandene Sampleverzeichnisse und Ereignisprotokolle werden nicht überschrieben.
 
+`ScenePipeline.plot_timeline(source, sample_timestamps_ns)` erstellt zusätzlich
+eine Übersicht über das gesamte Rosbag: Steuerungsquelle, rohe Trigger-Aktivität
+je Gruppe/Track und Ego-Geschwindigkeit. Die Marker stammen ausschließlich aus
+den erfolgreich erzeugten Samples. Ein separater vollständiger Replay in
+`timeline.py` verwendet dieselbe Registry, Zustandsaufbereitung und Triggergruppen,
+aber keine Kamera, Episodenbestätigung oder Sample-Analyse. Zeitgrenzen der
+Sample-Auswahl werden dabei ignoriert; Sample-Zustand und LLM-Fakten bleiben
+unverändert. Das kostet einen zusätzlichen Lesedurchlauf pro Aufruf.
+`output/timeline.py` zeichnet nur die gesammelten Daten. Die Entrypoints schreiben
+mit `SampleWriter.write_timeline` einmal `scene_timeline.html` im Laufordner.
+Auch diese Datei wird nicht überschrieben; deaktivierte Plots überspringen sie.
+
+
 ## 14. Wie `ScenePipeline` die Schritte verbindet
 
 Die Methoden in [pipeline.py](pipeline.py) haben folgende Aufgaben:
@@ -916,6 +930,7 @@ Die Methoden in [pipeline.py](pipeline.py) haben folgende Aufgaben:
 | `__init__` | Dienste, Registry, Triggergruppen und Analyse zusammenstellen; Kanalproduzenten prüfen. |
 | `_reset` | Zustände, Historien, Fenster, Kamera und Episoden für einen neuen Lauf zurücksetzen. |
 | `iter_samples` | Szene auflösen, verfügbare Topics prüfen und den Reader starten. |
+| `plot_timeline` | Vollständige Rosbag-Übersicht unabhängig vom Sample-Replay erzeugen. |
 | `iter_from_messages` | Chronologischen Nachrichtenstrom verarbeiten und Samples liefern. |
 | `_consume` | Eine Nachricht an Kamera und Registry geben; Updates an die Zustandsdienste verteilen. |
 | `_advance_timers` | Fällige Auswertungen vor der nächsten Nachricht durchführen. |

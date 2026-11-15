@@ -1,0 +1,62 @@
+{
+  "all": {
+    "source": "samples/countscen1/countscen1.2.1/20261114T213905_350496Z_2e257b9c/sample_533b83aeb1bbc9b6/scene_all.html",
+    "output": "samples/countscen1/countscen1.2.1/20261114T213905_350496Z_2e257b9c/sample_533b83aeb1bbc9b6/scene_all_compact_legend.html",
+    "traces_retained": 85,
+    "legend_before": 76,
+    "legend_after": 21,
+    "legend_names": [
+      "Einflusszone",
+      "Nähebereich (30 m)",
+      "Ego-Korridor (3 m breit)",
+      "Fahrspurgeometrie",
+      "Kreuzung: Planergeometrie",
+      "Ego: zurückgelegter Pfad",
+      "Objektprognose",
+      "Geplante Trajektorie",
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6",
+      "O7",
+      "O8",
+      "O9",
+      "Ego",
+      "Ampel",
+      "Triggerobjekt",
+      "Prognose nahe Ego-Korridor"
+    ]
+  },
+  "relevant": {
+    "source": "samples/countscen1/countscen1.2.1/20261114T213905_350496Z_2e257b9c/sample_533b83aeb1bbc9b6/scene_relevant.html",
+    "output": "samples/countscen1/countscen1.2.1/20261114T213905_350496Z_2e257b9c/sample_533b83aeb1bbc9b6/scene_relevant_compact_legend.html",
+    "traces_retained": 76,
+    "legend_before": 67,
+    "legend_after": 21,
+    "legend_names": [
+      "Einflusszone",
+      "Nähebereich (30 m)",
+      "Ego-Korridor (3 m breit)",
+      "Fahrspurgeometrie",
+      "Kreuzung: Planergeometrie",
+      "Ego: zurückgelegter Pfad",
+      "Objektprognose",
+      "Geplante Trajektorie",
+      "O1",
+      "O2",
+      "O3",
+      "O4",
+      "O5",
+      "O6",
+      "O7",
+      "O8",
+      "O9",
+      "Ego",
+      "Ampel",
+      "Triggerobjekt",
+      "Prognose nahe Ego-Korridor"
+    ]
+  }
+}

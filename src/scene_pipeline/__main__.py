@@ -96,10 +96,12 @@ def main(argv=None) -> int:
     writer = SampleWriter(arguments.output)
     source = arguments.bag if arguments.bag else arguments.scene
     count = 0
+    sample_timestamps_ns = []
     samples = pipeline.iter_samples(source, arguments.scenes)
     try:
         for sample in samples:
             count += 1
+            sample_timestamps_ns.append(int(sample.data.scene["decision_time_ns"]))
             print(f"Confirmed {sample.sample_id}", flush=True)
             if not arguments.scan_only:
                 print(writer.write(sample), flush=True)
@@ -109,6 +111,10 @@ def main(argv=None) -> int:
         samples.close()
     if not arguments.scan_only:
         writer.write_events(pipeline.events)
+        if not arguments.no_plots:
+            print(writer.write_timeline(pipeline.plot_timeline(
+                source, sample_timestamps_ns, config_path=arguments.scenes,
+            )), flush=True)
     print(
         json.dumps(
             {

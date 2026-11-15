@@ -1,0 +1,90 @@
+{
+  "dev_demo2.ipynb": [
+    {
+      "output_index": 2,
+      "traces_retained": 29,
+      "legend_before": 13,
+      "legend_after": 12,
+      "legend_names": [
+        "Einflusszone",
+        "Nähebereich (30 m)",
+        "Ego-Korridor (Referenzrichtung: Annahme) (3 m breit)",
+        "Ego: zurückgelegter Pfad",
+        "Objektprognose",
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "Ego",
+        "Triggerobjekt",
+        "Prognose nahe Ego-Korridor"
+      ]
+    },
+    {
+      "output_index": 5,
+      "traces_retained": 24,
+      "legend_before": 12,
+      "legend_after": 12,
+      "legend_names": [
+        "Einflusszone",
+        "Nähebereich (30 m)",
+        "Ego-Korridor (Referenzrichtung: Annahme) (3 m breit)",
+        "Ego: zurückgelegter Pfad",
+        "Objektprognose",
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "Ego",
+        "Triggerobjekt",
+        "Prognose nahe Ego-Korridor"
+      ]
+    }
+  ],
+  "dev_demo3.ipynb": [
+    {
+      "output_index": 2,
+      "traces_retained": 28,
+      "legend_before": 14,
+      "legend_after": 14,
+      "legend_names": [
+        "Einflusszone",
+        "Nähebereich (30 m)",
+        "Ego-Korridor (3 m breit)",
+        "Ego: zurückgelegter Pfad",
+        "Objektprognose",
+        "Geplante Trajektorie",
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "Ego",
+        "Ampel",
+        "Triggerobjekt",
+        "Prognose nahe Ego-Korridor"
+      ]
+    },
+    {
+      "output_index": 5,
+      "traces_retained": 27,
+      "legend_before": 14,
+      "legend_after": 14,
+      "legend_names": [
+        "Einflusszone",
+        "Nähebereich (30 m)",
+        "Ego-Korridor (3 m breit)",
+        "Ego: zurückgelegter Pfad",
+        "Objektprognose",
+        "Geplante Trajektorie",
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "Ego",
+        "Ampel",
+        "Triggerobjekt",
+        "Prognose nahe Ego-Korridor"
+      ]
+    }
+  ]
+}

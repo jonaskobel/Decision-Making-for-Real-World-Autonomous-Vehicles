@@ -18,6 +18,32 @@ OTHER_COLOR = "#2563eb"
 HISTORY_COLOR = "#74ad88"
 
 
+_LEGACY_PLOT_LABELS = (
+    ('Vorwärts [m] · Ego am Entscheidungszeitpunkt', 'Forward [m] · Ego at decision time'),
+    ('Objekte: Geometrie unvollständig', 'objects: incomplete geometry'),
+    ('Prognose nahe Ego-Korridor', 'Prediction near ego corridor'),
+    ('Referenzrichtung (Annahme)', 'Reference heading (assumed)'),
+    ('Kreuzung: Planergeometrie', 'Intersection: planner geometry'),
+    ('Ampel: Planer-Bezugspunkt', 'Traffic light: planner reference point'),
+    ('Referenzrichtung: Annahme', 'assumed reference heading'),
+    ('Ego: zurückgelegter Pfad', 'Ego: traveled path'),
+    ('Geplante Trajektorie', 'Planned trajectory'),
+    ('Geometrie unsicher', 'Uncertain geometry'),
+    ('Fahrspurgeometrie', 'Lane geometry'),
+    ('Relevante Szene', 'Relevant scene'),
+    ('Objektprognose', 'Object prediction'),
+    ('Triggerobjekt', 'Trigger object'),
+    ('Einflusszone', 'Influence zone'),
+    ('Ego-Korridor', 'Ego corridor'),
+    ('Nähebereich', 'Nearby area'),
+    ('Gesamtszene', 'Full scene'),
+    ('Beobachtung', 'observation'),
+    ('Links [m]', 'Left [m]'),
+    ('m breit', 'm wide'),
+    ('Ampel', 'Traffic light'),
+)
+
+
 def add_line(
     figure, points, name, color, dash="solid", width=2, fill=None, fillcolor=None
 ) -> None:
@@ -42,6 +68,68 @@ def add_line(
             connectgaps=False,
         )
     )
+
+
+def translate_plot_labels(figure: go.Figure) -> None:
+    """Translate existing scene figures without changing geometry or analysis data.
+
+    Args: figure may contain cached German labels from an earlier notebook run.
+    Returns: None; names, text, hover labels, titles and annotations become English.
+    """
+    def translate(value):
+        if not isinstance(value, str):
+            return value
+        for source, target in _LEGACY_PLOT_LABELS:
+            value = value.replace(source, target)
+        return value
+
+    for trace in figure.data:
+        trace.name = translate(trace.name)
+        trace.legendgroup = translate(trace.legendgroup)
+        trace.hovertemplate = translate(trace.hovertemplate)
+        for field in ("text", "hovertext"):
+            value = getattr(trace, field)
+            if isinstance(value, str):
+                setattr(trace, field, translate(value))
+            elif value is not None:
+                setattr(trace, field, [translate(item) for item in value])
+    for annotation in figure.layout.annotations or ():
+        annotation.text = translate(annotation.text)
+    figure.layout.title.text = translate(figure.layout.title.text)
+    figure.layout.xaxis.title.text = translate(figure.layout.xaxis.title.text)
+    figure.layout.yaxis.title.text = translate(figure.layout.yaxis.title.text)
+
+
+def configure_legend(figure: go.Figure) -> None:
+    """Show each scene category once and keep individual object entries.
+
+    Args: figure contains the complete scene, including repeated path traces.
+    Returns: None. Only display labels and legend properties change; geometry stays available.
+        Related category traces toggle together through a shared legend group.
+        Raw track IDs and auxiliary uncertainty/fallback entries stay out of the legend.
+    """
+    translate_plot_labels(figure)
+    categories = {
+        "Influence zone", "Lane geometry", "Intersection: planner geometry",
+        "Ego: traveled path", "Object prediction", "Planned trajectory",
+        "Ego", "Traffic light", "Trigger object", "Prediction near ego corridor",
+    }
+    seen = set()
+    for trace in figure.data:
+        name = trace.name or ""
+        if name in ("Traffic light: planner reference point", "Traffic light"):
+            trace.name = name = "Traffic light"
+            trace.showlegend = True
+        object_label = name.startswith("O") and name[1:].isdigit()
+        region_label = name.startswith(("Nearby area (", "Ego corridor ("))
+        if not (name in categories or object_label or region_label):
+            trace.showlegend = False
+            continue
+        if trace.showlegend is False:
+            continue
+        trace.legendgroup = name
+        trace.showlegend = name not in seen
+        seen.add(name)
 
 
 def object_color(analysis: AnalysisResult, row: int) -> str:
@@ -74,7 +162,7 @@ def draw_regions(figure, analysis: AnalysisResult, config: PipelineConfig) -> No
     add_line(
         figure,
         analysis.zone,
-        "Einflusszone",
+        "Influence zone",
         "#328278",
         width=1,
         fill="toself",
@@ -83,7 +171,7 @@ def draw_regions(figure, analysis: AnalysisResult, config: PipelineConfig) -> No
     add_line(
         figure,
         nearby_polygon(cfg.maneuver_context_radius_m),
-        f"Nähebereich ({cfg.maneuver_context_radius_m:g} m)",
+        f"Nearby area ({cfg.maneuver_context_radius_m:g} m)",
         "#d97706",
         width=1,
         fill="toself",
@@ -92,13 +180,13 @@ def draw_regions(figure, analysis: AnalysisResult, config: PipelineConfig) -> No
     geometry = analysis.context.geometry
     if geometry is None:
         return
-    label = "Ego-Korridor"
+    label = "Ego corridor"
     if geometry.corridor_source == "straight_heading_fallback":
-        label += " (Referenzrichtung: Annahme)"
+        label += " (assumed reference heading)"
     add_line(
         figure,
         corridor_polygons(geometry.corridor, cfg.corridor_half_width_m),
-        f"{label} ({2 * cfg.corridor_half_width_m:g} m breit)",
+        f"{label} ({2 * cfg.corridor_half_width_m:g} m wide)",
         "#3b82f6",
         width=0,
         fill="toself",
@@ -146,9 +234,9 @@ def draw_color_legend(figure, analysis: AnalysisResult, rows) -> None:
     """
     colors = {object_color(analysis, row) for row in rows}
     for color, label in (
-        (ANCHOR_COLOR, "Triggerobjekt"),
-        (PREDICTION_COLOR, "Prognose nahe Ego-Korridor"),
-        (UNCERTAIN_COLOR, "Geometrie unsicher"),
+        (ANCHOR_COLOR, "Trigger object"),
+        (PREDICTION_COLOR, "Prediction near ego corridor"),
+        (UNCERTAIN_COLOR, "Uncertain geometry"),
     ):
         if color not in colors:
             continue
@@ -172,8 +260,8 @@ def draw_markers(figure, analysis, config) -> None:
     """
     state = analysis.context.state
     for channel, label, color in (
-        ("lanes.markers", "Fahrspurgeometrie", "#999999"),
-        ("traffic.intersection_markers", "Kreuzung: Planergeometrie", "#b7791f"),
+        ("lanes.markers", "Lane geometry", "#999999"),
+        ("traffic.intersection_markers", "Intersection: planner geometry", "#b7791f"),
     ):
         item = state.get(channel)
         if item is None:
@@ -241,7 +329,7 @@ def draw_history(figure, window, analysis, selected_ids, config) -> None:
         for identity, point in zip(update.data.ids, points):
             if selected_ids is None or str(identity) in selected_ids:
                 tracks.setdefault(str(identity), []).append(point[:2])
-    add_line(figure, ego_points, "Ego: zurückgelegter Pfad", EGO_COLOR, width=3)
+    add_line(figure, ego_points, "Ego: traveled path", EGO_COLOR, width=3)
     geometry = analysis.context.geometry
     colors = (
         {}
@@ -342,7 +430,7 @@ def draw_predictions(figure, analysis, rows, config) -> None:
         add_line(
             figure,
             points,
-            "Objektprognose",
+            "Object prediction",
             object_color(analysis, owner),
             dash="dot",
             width=1,
@@ -386,9 +474,9 @@ class ScenePlotter:
         if geometry is not None:
             draw_predictions(figure, analysis, rows, self.config)
             label = (
-                "Geplante Trajektorie"
+                "Planned trajectory"
                 if geometry.corridor_source == "planned_trajectory"
-                else "Referenzrichtung (Annahme)"
+                else "Reference heading (assumed)"
             )
             add_line(figure, geometry.corridor, label, EGO_COLOR, dash="dash")
             draw_objects(figure, analysis, rows, id_map)
@@ -399,16 +487,17 @@ class ScenePlotter:
                     xref="paper",
                     yref="paper",
                     showarrow=False,
-                    text=f"{int(analysis.uncertain.sum())} Objekte: Geometrie unvollständig",
+                    text=f"{int(analysis.uncertain.sum())} objects: incomplete geometry",
                 )
         draw_ego(figure, analysis, self.config)
         self._draw_traffic(figure, analysis)
         draw_color_legend(figure, analysis, rows)
+        configure_legend(figure)
         figure.update_layout(
-            title=f"{'Gesamtszene' if mode == 'all' else 'Relevante Szene'} · "
-            f"{(window.end_ns-window.start_ns)/1e9:.2f} s Beobachtung",
-            xaxis_title="Vorwärts [m] · Ego am Entscheidungszeitpunkt",
-            yaxis_title="Links [m]",
+            title=f"{'Full scene' if mode == 'all' else 'Relevant scene'} · "
+            f"{(window.end_ns-window.start_ns)/1e9:.2f} s observation",
+            xaxis_title="Forward [m] · Ego at decision time",
+            yaxis_title="Left [m]",
             template="plotly_white",
             yaxis=dict(scaleanchor="x", scaleratio=1),
             legend=dict(orientation="h", y=-0.2),
@@ -441,9 +530,9 @@ class ScenePlotter:
                 x=[point[0]],
                 y=[point[1]],
                 mode="markers+text",
-                text=["Ampel: Planer-Bezugspunkt"],
+                text=["Traffic light: planner reference point"],
                 textposition="top center",
                 marker=dict(symbol="diamond", size=12, color="#f59e0b"),
-                name="Ampel: Planer-Bezugspunkt",
+                name="Traffic light",
             )
         )

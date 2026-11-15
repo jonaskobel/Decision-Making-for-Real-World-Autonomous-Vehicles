@@ -97,6 +97,29 @@ class ScenePipeline:
         with closing(reader.iter_messages(topics, self.config.timeframe)) as messages:
             yield from self.iter_from_messages(source, messages)
 
+    def plot_timeline(
+        self, source, sample_timestamps_ns=(), *, config_path=None,
+        row_height_px=25, speed_height_px=60,
+    ):
+        """Build one full-Rosbag overview in an independent camera-free replay.
+
+        Args: source/config_path resolve as in iter_samples(); sample_timestamps_ns
+            contains only actual sample decision times (integer Unix ns).
+            Heights are CSS pixels; the speed strip accepts 1..75 px.
+        Returns: Plotly figure with control, raw trigger activity and ego speed.
+        The configured timeframe is ignored for this diagnostic overview. One
+        additional full read is performed per call; this instance's replay state
+        and sample facts are preserved. Custom registries/groups must be reusable,
+        as for sample_at(). No samples or images are built during the replay.
+        """
+        from .timeline import RosbagTimelinePlotter
+
+        timeline = RosbagTimelinePlotter(
+            self.config, registry=self.registry, trigger_groups=self.groups,
+        ).load(source, config_path=config_path)
+        return timeline.plot(sample_timestamps_ns, row_height_px=row_height_px,
+                             speed_height_px=speed_height_px)
+
     def sample_at(
         self, source, *, timestamp_ns: int, config_path=None
     ) -> LLMSample | None:

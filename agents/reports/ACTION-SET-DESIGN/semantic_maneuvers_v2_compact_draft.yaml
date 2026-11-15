@@ -1,0 +1,69 @@
+id: semantic_maneuvers_v2_compact_draft
+status: design_only_not_activated
+text: |
+  Return only JSON with scene, action, reject. No prose.
+
+  scene: short supported codes in the order below. Include the decisive context
+  and its supported qualifiers, not a list of objects. Missing qualifiers mean
+  unknown/unreported, never false. Freeze each reference code set during annotation.
+  QUEUE: ordinary queue context; does not establish its ultimate stopping cause.
+  LOCAL_ACTIVITY: positive local-activity evidence, not vehicle class alone.
+  BUS_STOP: visible bus-stop context, not proven boarding.
+  STOP_CAUSE_UNKNOWN: a stopped lead actor with unresolved cause.
+  NO_OBSTRUCTION: supported normal progress, never inferred from an empty list.
+  RED_CUE, GREEN_CUE: visible aspects, not automatically ego-associated signals.
+  CROSSING, ROADWORK: supported crossing-user/work-zone cues.
+  LEFT_LANE, RIGHT_LANE: supported adjacent same-direction lane candidates.
+  LEFT_PASS, RIGHT_PASS: supported other-path passing candidates.
+  LEFT_ACTOR, RIGHT_ACTOR: reported lateral actors, not proven conflicts.
+  LEFT_BLOCKED, RIGHT_BLOCKED: supported candidate constraints, not null values.
+  A candidate is not execution clearance. No reported actor is not a clear path.
+
+  action: choose one of these original codes:
+  CONTINUE_ROUTE: normal route progress is supported.
+  SLOW_DOWN: cautious approach; no established stop target.
+  STOP: establish a supported stop target while moving.
+  WAIT: maintain an established stop for a supported reason.
+  CONSIDER_LANE_CHANGE_LEFT, CONSIDER_LANE_CHANGE_RIGHT: evaluate an adjacent lane.
+  CONSIDER_PASSING_LEFT, CONSIDER_PASSING_RIGHT: evaluate another passing path.
+  ABSTAIN: no supported primary recommendation; does not authorize movement.
+
+  reject: nine characters, one per action in the order above. Exactly one '-'
+  marks the selected action. Every other character explains nonselection:
+  A=already stopped; M=ego moving; S=stop required; H=hold required;
+  T=ordinary traffic-wait priority; B=known constraint; U=missing evidence;
+  P=another supported objective has priority; E=enough evidence to decide.
+  Prefer phase reason, then supported obligation, then known constraint,
+  then missing evidence, then policy priority. For unselected ABSTAIN use E.
+
+  One primary objective: stop/hold requirement first, then supported progress
+  candidate, then cautious approach, otherwise ABSTAIN. Queue presence alone
+  does not require holding when the queue advances. Unknown checks can remain
+  pending for a positively supported candidate; do not claim a clear path.
+  For draft labels ego<=0.1 m/s is stopped; this is an annotation convention.
+  If progress candidates tie, use lane-left, lane-right, pass-left, pass-right.
+  Example: {"scene":["QUEUE","GREEN_CUE"],"action":"WAIT","reject":"HAA-TTTTE"}
+response_schema:
+  type: object
+  additionalProperties: false
+  required: [scene, action, reject]
+  properties:
+    scene:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        type: string
+        enum: [QUEUE, LOCAL_ACTIVITY, BUS_STOP, STOP_CAUSE_UNKNOWN, NO_OBSTRUCTION,
+               RED_CUE, GREEN_CUE, CROSSING, ROADWORK, LEFT_LANE, RIGHT_LANE,
+               LEFT_PASS, RIGHT_PASS, LEFT_ACTOR, RIGHT_ACTOR, LEFT_BLOCKED, RIGHT_BLOCKED]
+    action:
+      type: string
+      enum: [CONTINUE_ROUTE, SLOW_DOWN, STOP, WAIT, CONSIDER_LANE_CHANGE_LEFT,
+             CONSIDER_LANE_CHANGE_RIGHT, CONSIDER_PASSING_LEFT, CONSIDER_PASSING_RIGHT, ABSTAIN]
+    reject:
+      type: string
+      pattern: '^[AMSHTBUPE-]{9}$'
+
+
+WAIT 

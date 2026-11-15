@@ -178,14 +178,20 @@ def run_one_scene(
 
     started = perf_counter()
     sample_count = 0
+    sample_timestamps_ns = []
     scenes_file = PROJECT_ROOT / "scenes" / "scenes.yml"
     with closing(pipeline.iter_samples(scene, config_path=scenes_file)) as samples:
         for sample in samples:
             sample_path = writer.write(sample)
             sample_count += 1
+            sample_timestamps_ns.append(int(sample.data.scene["decision_time_ns"]))
             LOGGER.info("Sample %d saved: %s", sample_count, sample_path)
 
     events_path = writer.write_events(pipeline.events)
+    if plots:
+        writer.write_timeline(pipeline.plot_timeline(
+            scene, sample_timestamps_ns, config_path=scenes_file,
+        ))
 
     LOGGER.info(
         "Scene %s completed: %d messages, %d samples, %.1f s",

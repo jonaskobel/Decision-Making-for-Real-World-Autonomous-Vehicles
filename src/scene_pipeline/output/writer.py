@@ -51,6 +51,21 @@ class SampleWriter:
         (target / "manifest.json").write_text(manifest, encoding="utf-8")
         return target
 
+    def write_timeline(self, figure, filename: str = "scene_timeline.html") -> Path:
+        """Write one full-recording overview beside the sample directories.
+
+        Args: figure is a Plotly figure; filename is a new basename.
+        Returns: Created path. Raises: FileExistsError for an existing file.
+        """
+        if Path(filename).name != filename:
+            raise ValueError("filename must be a basename")
+        self.directory.mkdir(parents=True, exist_ok=True)
+        target = self.directory / filename
+        html = figure.to_html(include_plotlyjs=True, auto_play=False)
+        with target.open("x", encoding="utf-8") as stream:
+            stream.write(html)
+        return target
+
     def write_events(self, events, filename: str = "events.jsonl") -> Path:
         """Write episode audit records.
 

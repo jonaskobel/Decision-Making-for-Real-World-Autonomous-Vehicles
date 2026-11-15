@@ -1,0 +1,17 @@
+[
+  {
+    "illustrative_training_case": "countscen1.14",
+    "fixed_vector_text_tokens": 126,
+    "same_content_named_action_map_text_tokens": 170
+  },
+  {
+    "illustrative_training_case": "countscen1.13",
+    "fixed_vector_text_tokens": 123,
+    "same_content_named_action_map_text_tokens": 167
+  },
+  {
+    "illustrative_training_case": "scen7.1",
+    "fixed_vector_text_tokens": 145,
+    "same_content_named_action_map_text_tokens": 189
+  }
+]

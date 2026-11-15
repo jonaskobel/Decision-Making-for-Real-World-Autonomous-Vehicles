@@ -1,0 +1,121 @@
+[
+  {
+    "case": "countscen1.14",
+    "status": "illustration_under_proposed_policy_not_verified_ground_truth",
+    "response": {
+      "scene_interpretation": "TRAFFIC_RELATED_WAITING_LIKELY",
+      "situation": [
+        "STOPPED",
+        "STATIONARY_OVERLAP",
+        "QUEUE_CUES",
+        "GREEN_CUE",
+        "PRESENT",
+        [],
+        "UNKNOWN",
+        "UNKNOWN",
+        "ACTOR_REPORTED",
+        "ACTOR_REPORTED"
+      ],
+      "recommendation": "WAIT",
+      "supporting_object_ids": [
+        "O2",
+        "O12",
+        "O5",
+        "O8"
+      ],
+      "alternative_reasons": [
+        "WAIT_REQUIRED",
+        "ALREADY_STOPPED",
+        "ALREADY_STOPPED",
+        "SEL",
+        "TRAFFIC_WAIT",
+        "TRAFFIC_WAIT",
+        "TRAFFIC_WAIT",
+        "TRAFFIC_WAIT",
+        "DECISION_SUPPORTED"
+      ],
+      "required_checks": []
+    }
+  },
+  {
+    "case": "countscen1.13",
+    "status": "illustration_under_proposed_policy_not_verified_ground_truth",
+    "response": {
+      "scene_interpretation": "TRAFFIC_RELATED_WAITING_LIKELY",
+      "situation": [
+        "MOVING",
+        "STATIONARY_OVERLAP",
+        "QUEUE_CUES",
+        "RED_CUE",
+        "CROSSING_CUES",
+        [],
+        "UNKNOWN",
+        "UNKNOWN",
+        "ACTOR_REPORTED",
+        "ACTOR_REPORTED"
+      ],
+      "recommendation": "STOP",
+      "supporting_object_ids": [
+        "O1",
+        "O3",
+        "O2"
+      ],
+      "alternative_reasons": [
+        "STOP_REQUIRED",
+        "STOP_REQUIRED",
+        "SEL",
+        "EGO_MOVING",
+        "TRAFFIC_WAIT",
+        "TRAFFIC_WAIT",
+        "TRAFFIC_WAIT",
+        "TRAFFIC_WAIT",
+        "DECISION_SUPPORTED"
+      ],
+      "required_checks": []
+    }
+  },
+  {
+    "case": "scen7.1",
+    "status": "illustration_under_proposed_policy_not_verified_ground_truth",
+    "response": {
+      "scene_interpretation": "UNKNOWN",
+      "situation": [
+        "STOPPED",
+        "STATIONARY_OVERLAP",
+        "UNRESOLVED",
+        "UNOBSERVED",
+        "PRESENT",
+        [
+          "ROADWORK_VISIBLE"
+        ],
+        "UNKNOWN",
+        "UNKNOWN",
+        "ACTOR_REPORTED",
+        "ACTOR_REPORTED"
+      ],
+      "recommendation": "ABSTAIN",
+      "supporting_object_ids": [
+        "O10",
+        "O7",
+        "O4",
+        "O8"
+      ],
+      "alternative_reasons": [
+        "INSUFFICIENT_EVIDENCE",
+        "ALREADY_STOPPED",
+        "ALREADY_STOPPED",
+        "INSUFFICIENT_EVIDENCE",
+        "TOPOLOGY_UNKNOWN",
+        "TOPOLOGY_UNKNOWN",
+        "TOPOLOGY_UNKNOWN",
+        "TOPOLOGY_UNKNOWN",
+        "SEL"
+      ],
+      "required_checks": [
+        "CHECK_STOPPING_CAUSE",
+        "CHECK_LANE_DIRECTION",
+        "CHECK_LEGALITY"
+      ]
+    }
+  }
+]

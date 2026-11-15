@@ -1,0 +1,616 @@
+id: semantic_maneuvers_v2_draft
+status: design_only_not_activated
+design_source: 'Training partition only: 47 images and corresponding sample/manifest
+  JSON files.'
+text: "DRAFT ONLY. This design has not replaced semantic_maneuvers_v1.\nChoose one\
+  \ PRIMARY next planner recommendation under the policy in proposal.md,\nnot every\
+  \ physically compatible action. CONSIDER_* never authorizes execution.\nPreserve\
+  \ the nine original action identifiers and the high-level interpretation codes.\n\
+  Return the fixed situation signature and one reason for each action in action_order.\n\
+  Exactly one alternative_reasons slot is SEL and it must match recommendation.\n\
+  The other eight slots each contain one decisive nonselection reason. Reasons may\
+  \ repeat.\nUnknown is not blocked, a visible path is not certified safe, and no\
+  \ selected object\nis not evidence of an empty road. NO_POSITIVE_CUE/UNOBSERVED/empty\
+  \ cue arrays describe\nthe evidence, never prove physical absence. Image cues remain\
+  \ scene-level unless\nverified image-to-object projection is supplied. supporting_object_ids\
+  \ grounds only\nthe structured actor facts, not a claimed causal or visual identity\
+  \ match.\nrequired_checks records outstanding checks for the chosen candidate, or\
+  \ information\nneeded to resolve ABSTAIN, not a list of every missing field. Unknown\
+  \ rear gap/legality can remain execution checks when\nthe candidate has positive\
+  \ topology/task support. They do not make the path clear.\nNo free-text explanation\
+  \ or hidden reasoning transcript is requested.\n\nCANONICAL PRIMARY-RECOMMENDATION\
+  \ POLICY (proposed, not a physical safety proof)\nSTOPPED: known ego speed <=0.1\
+  \ m/s; CREEPING: >0.1 and <0.5 m/s;\nMOVING: >=0.5 m/s; otherwise UNKNOWN. These\
+  \ draft thresholds describe this\nbenchmark phase convention and are not inferred\
+  \ braking limits or validated thresholds.\n1. Supported immediate hazard or a supported\
+  \ requirement to stop/remain stopped:\n   choose STOP for CREEPING/MOVING, WAIT\
+  \ for STOPPED. STOP is a planned stop target,\n   not an emergency-braking trajectory.\
+  \ Presence/proximity alone is not such proof.\n2. Ordinary traffic waiting supported\
+  \ by queue/yield/ego-applicable signal context\n   takes priority over bypass. Use\
+  \ STOP while approaching and WAIT when STOPPED,\n   only when a current stop/hold\
+  \ objective is supported. Queue presence alone\n   does not prove that objective:\
+  \ the queue can be advancing.\n   A visible red signal without route association\
+  \ alone does not establish this gate.\n3. For a local obstruction with positive\
+  \ task and path-topology evidence, choose a\n   supported CONSIDER_* candidate unless\
+  \ a stronger requirement applies. Unknown\n   execution checks can remain required_checks;\
+  \ do not invent their completion.\n   Lane change needs an adjacent same-direction\
+  \ lane; passing uses another path.\n4. If no stop target is supported but cautious\
+  \ approach is supported, choose\n   SLOW_DOWN only for CREEPING/MOVING. Do not call\
+  \ a moving ego already stopped.\n5. Choose CONTINUE_ROUTE only when normal route\
+  \ progress is positively supported;\n   an empty selected list or green visible\
+  \ signal is not enough.\n6. Choose ABSTAIN if evidence cannot support a primary\
+  \ recommendation, including\n   STOPPED + unresolved stop reason + no established\
+  \ alternative or hold reason.\n   ABSTAIN is epistemic and never authorizes the\
+  \ low-level controller to move.\nIf supported progress candidates remain tied after\
+  \ task/route/known-constraint\nchecks, use this declared benchmark tie-break only:\
+  \ lane-change-left,\nlane-change-right, passing-left, passing-right. This does not\
+  \ prove universal\nphysical superiority and must be frozen before annotation/evaluation.\n\
+  For nonselected actions, prefer phase inapplicability, then a known decisive\nrequirement/constraint,\
+  \ then insufficient evidence, then lower policy priority.\nFor overlapping reasons\
+  \ use the frozen order: ALREADY_STOPPED, EGO_MOVING,\nHAZARD_PRIORITY, STOP_REQUIRED,\
+  \ WAIT_REQUIRED, TRAFFIC_WAIT, KNOWN_CONSTRAINT,\nNO_STOP_EVIDENCE, NO_PROGRESS_NEED,\
+  \ TOPOLOGY_UNKNOWN, INSUFFICIENT_EVIDENCE,\nLOWER_PRIORITY. Evaluate a code only\
+  \ in its defined scope: ALREADY_STOPPED for\nSLOW_DOWN/STOP, EGO_MOVING for WAIT,\
+  \ STOP_REQUIRED for forward continuation/slowing,\nWAIT_REQUIRED for forward continuation,\
+  \ TRAFFIC_WAIT for bypass alternatives,\nTOPOLOGY_UNKNOWN/NO_PROGRESS_NEED for CONSIDER_*\
+  \ and NO_STOP_EVIDENCE for STOP.\nFor nonselected ABSTAIN use DECISION_SUPPORTED\
+  \ only when a primary decision is\nsupported. Missing execution checks do not automatically\
+  \ require ABSTAIN.\n\nACTION DEFINITIONS\nCONTINUE_ROUTE: normal route progress\
+  \ is the primary next planner objective.\nSLOW_DOWN: cautious speed reduction/gathering\
+  \ information without a supported stop target.\nSTOP: reach an established stop\
+  \ target from CREEPING/MOVING; not a braking command.\nWAIT: maintain an established\
+  \ stop for a supported reason; not generic uncertainty.\nCONSIDER_LANE_CHANGE_LEFT/RIGHT:\
+  \ evaluate the supported adjacent same-direction candidate.\nCONSIDER_PASSING_LEFT/RIGHT:\
+  \ evaluate a supported non-adjacent-lane passing path.\nABSTAIN: no supported primary\
+  \ recommendation; low-level safety behavior is independent.\n\nINTERPRETATION SEMANTICS\n\
+  LOCAL_OBSTRUCTION_LIKELY: positive local obstacle/activity evidence is stronger\n\
+  than ordinary traffic waiting; stationary duration or class alone is insufficient.\n\
+  TRAFFIC_RELATED_WAITING_LIKELY: queue, signal or yielding context supports ordinary\n\
+  traffic waiting. A queue can be supported while its ultimate cause remains unknown.\n\
+  NO_RELEVANT_OBSTRUCTION: positive evidence supports normal route progress; not an\n\
+  inference from selection absence. UNKNOWN: no other interpretation is supported.\n\
+  \nSITUATION SEMANTICS\ncurrent_corridor describes structured overlap and current\
+  \ motion of the primary\nforward corridor actor, not causal road blockage. Choose\
+  \ the nearest positive-forward\noverlap actor by distance_m (ties: ID), and place\
+  \ its ID first in supporting_object_ids.\nDo not label the nearest actor stationary\
+  \ merely because a farther actor is stationary.\nFor vehicle-class actors use the\
+  \ recorded stopped.max_stationary_speed_mps threshold\nfor this current-speed summary,\
+  \ not for ego phase; preserve lower-bound duration semantics.\ntraffic_context records\
+  \ queue/yield cues; use UNRESOLVED for an obscured or\nambiguous context, NO_POSITIVE_CUE\
+  \ only when assessable input has no positive cue.\nvisible_signal records scene-level\
+  \ aspects; RED_CUE/GREEN_CUE do not assign a\nsignal to ego. MIXED_CUES preserves\
+  \ multiple visible aspects whose scope is unresolved.\nvru_context distinguishes\
+  \ crossing cues from mere presence; neither proves timed collision.\nlocal_activity_cues\
+  \ contains all supported listed cues in codebook order. An empty\narray means no\
+  \ positive local-activity cue recorded, not verified absence of activity.\nFor visual\
+  \ slots UNOBSERVED means an assessable frame has no positive cue; UNKNOWN\nmeans\
+  \ the source does not permit an assessment. Do not report flashing from one frame.\n\
+  LANE_CANDIDATE/PASS_CANDIDATE require positive candidate-type evidence and are not\n\
+  clearance certificates. KNOWN_UNSUITABLE requires an explicit supported veto of\n\
+  the relevant side alternatives, not merely null lane/gap values. Otherwise UNKNOWN.\n\
+  The lateral-context slots are independent of candidate eligibility. ACTOR_REPORTED\n\
+  means a selected structured actor other than the primary one lies within the recorded\n\
+  maneuver_context_radius_m and beyond +/-corridor_half_width_m on that ego-relative\n\
+  side. This is a descriptive coordinate band, not lane membership or timed conflict.\n\
+  Ground at least one decisive reported side actor in supporting_object_ids.\nNO_ACTOR_REPORTED\
+  \ only describes the supplied selected list, never a clear side/rear.\nKNOWN_CONFLICT\
+  \ requires verified candidate-specific conflict evidence; proximity and\nunknown\
+  \ object lane assignments do not qualify. Use UNKNOWN if geometry is unavailable.\n\
+  \nFIXED ACTION ORDER (zero-based slots):\n0: CONTINUE_ROUTE\n1: SLOW_DOWN\n2: STOP\n\
+  3: WAIT\n4: CONSIDER_LANE_CHANGE_LEFT\n5: CONSIDER_LANE_CHANGE_RIGHT\n6: CONSIDER_PASSING_LEFT\n\
+  7: CONSIDER_PASSING_RIGHT\n8: ABSTAIN\n\nFIXED SITUATION ORDER (zero-based slots):\n\
+  0: ego_phase\n1: current_corridor\n2: traffic_context\n3: visible_signal\n4: vru_context\n\
+  5: local_activity_cues\n6: left_candidate\n7: right_candidate\n8: left_lateral_context\n\
+  9: right_lateral_context\n\nREASON CODE DEFINITIONS:\nSEL [selected]: The one primary\
+  \ recommendation chosen under the versioned benchmark policy.\nALREADY_STOPPED [not_applicable]:\
+  \ The action requires initiating speed reduction or a stop; the ego is already in\
+  \ the STOPPED phase.\nEGO_MOVING [not_applicable]: WAIT maintains an established\
+  \ stop; the ego is still CREEPING or MOVING.\nSTOP_REQUIRED [higher_priority_requirement]:\
+  \ A supported stop target takes precedence over continued motion or merely slowing.\n\
+  WAIT_REQUIRED [higher_priority_requirement]: A supported reason to maintain the\
+  \ current stop takes precedence over forward progress.\nTRAFFIC_WAIT [policy_priority]:\
+  \ Ordinary traffic waiting takes precedence over bypassing the queue; not proof\
+  \ that the lateral action is physically impossible.\nHAZARD_PRIORITY [higher_priority_requirement]:\
+  \ An explicitly supported immediate hazard takes precedence; proximity or VRU presence\
+  \ alone is insufficient.\nKNOWN_CONSTRAINT [known_unsuitable]: An explicitly grounded\
+  \ constraint excludes this candidate. Its evidence must be in the human reference;\
+  \ unknowns do not qualify.\nTOPOLOGY_UNKNOWN [insufficient_evidence]: The evidence\
+  \ does not identify the required same-direction lane versus other passing-path topology.\n\
+  INSUFFICIENT_EVIDENCE [insufficient_evidence]: Positive evidence for selecting this\
+  \ candidate or interpretation is missing; not evidence of absence or a proven veto.\n\
+  NO_STOP_EVIDENCE [not_supported]: A stop target is not established by the permitted\
+  \ evidence; this is not a claim that stopping is physically unsafe.\nNO_PROGRESS_NEED\
+  \ [not_applicable]: No task-relevant obstruction or other supported reason to evaluate\
+  \ a bypass is established.\nLOWER_PRIORITY [policy_priority]: Another supported\
+  \ candidate wins the declared deterministic tie-break. Do not label this candidate\
+  \ impossible.\nDECISION_SUPPORTED [epistemic]: Enough evidence supports the selected\
+  \ primary recommendation, so ABSTAIN is not selected; execution may still require\
+  \ checks."
+action_order: &id002
+- CONTINUE_ROUTE
+- SLOW_DOWN
+- STOP
+- WAIT
+- CONSIDER_LANE_CHANGE_LEFT
+- CONSIDER_LANE_CHANGE_RIGHT
+- CONSIDER_PASSING_LEFT
+- CONSIDER_PASSING_RIGHT
+- ABSTAIN
+situation_order:
+- ego_phase
+- current_corridor
+- traffic_context
+- visible_signal
+- vru_context
+- local_activity_cues
+- left_candidate
+- right_candidate
+- left_lateral_context
+- right_lateral_context
+reason_codebook:
+  SEL:
+    kind: selected
+    meaning: The one primary recommendation chosen under the versioned benchmark policy.
+  ALREADY_STOPPED:
+    kind: not_applicable
+    meaning: The action requires initiating speed reduction or a stop; the ego is
+      already in the STOPPED phase.
+  EGO_MOVING:
+    kind: not_applicable
+    meaning: WAIT maintains an established stop; the ego is still CREEPING or MOVING.
+  STOP_REQUIRED:
+    kind: higher_priority_requirement
+    meaning: A supported stop target takes precedence over continued motion or merely
+      slowing.
+  WAIT_REQUIRED:
+    kind: higher_priority_requirement
+    meaning: A supported reason to maintain the current stop takes precedence over
+      forward progress.
+  TRAFFIC_WAIT:
+    kind: policy_priority
+    meaning: Ordinary traffic waiting takes precedence over bypassing the queue; not
+      proof that the lateral action is physically impossible.
+  HAZARD_PRIORITY:
+    kind: higher_priority_requirement
+    meaning: An explicitly supported immediate hazard takes precedence; proximity
+      or VRU presence alone is insufficient.
+  KNOWN_CONSTRAINT:
+    kind: known_unsuitable
+    meaning: An explicitly grounded constraint excludes this candidate. Its evidence
+      must be in the human reference; unknowns do not qualify.
+  TOPOLOGY_UNKNOWN:
+    kind: insufficient_evidence
+    meaning: The evidence does not identify the required same-direction lane versus
+      other passing-path topology.
+  INSUFFICIENT_EVIDENCE:
+    kind: insufficient_evidence
+    meaning: Positive evidence for selecting this candidate or interpretation is missing;
+      not evidence of absence or a proven veto.
+  NO_STOP_EVIDENCE:
+    kind: not_supported
+    meaning: A stop target is not established by the permitted evidence; this is not
+      a claim that stopping is physically unsafe.
+  NO_PROGRESS_NEED:
+    kind: not_applicable
+    meaning: No task-relevant obstruction or other supported reason to evaluate a
+      bypass is established.
+  LOWER_PRIORITY:
+    kind: policy_priority
+    meaning: Another supported candidate wins the declared deterministic tie-break.
+      Do not label this candidate impossible.
+  DECISION_SUPPORTED:
+    kind: epistemic
+    meaning: Enough evidence supports the selected primary recommendation, so ABSTAIN
+      is not selected; execution may still require checks.
+nonselection_reason_precedence:
+- ALREADY_STOPPED
+- EGO_MOVING
+- HAZARD_PRIORITY
+- STOP_REQUIRED
+- WAIT_REQUIRED
+- TRAFFIC_WAIT
+- KNOWN_CONSTRAINT
+- NO_STOP_EVIDENCE
+- NO_PROGRESS_NEED
+- TOPOLOGY_UNKNOWN
+- INSUFFICIENT_EVIDENCE
+- LOWER_PRIORITY
+response_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  title: SemanticManeuverAssessmentDraftV2
+  type: object
+  additionalProperties: false
+  required:
+  - scene_interpretation
+  - situation
+  - recommendation
+  - supporting_object_ids
+  - alternative_reasons
+  - required_checks
+  properties:
+    scene_interpretation:
+      type: string
+      enum:
+      - LOCAL_OBSTRUCTION_LIKELY
+      - TRAFFIC_RELATED_WAITING_LIKELY
+      - NO_RELEVANT_OBSTRUCTION
+      - UNKNOWN
+    situation:
+      type: array
+      minItems: 10
+      maxItems: 10
+      prefixItems:
+      - title: ego_phase
+        type: string
+        enum:
+        - STOPPED
+        - CREEPING
+        - MOVING
+        - UNKNOWN
+      - title: current_corridor
+        type: string
+        enum:
+        - STATIONARY_OVERLAP
+        - MOVING_OVERLAP
+        - OTHER_OCCUPANCY
+        - NO_POSITIVE_EVIDENCE
+        - UNKNOWN
+      - title: traffic_context
+        type: string
+        enum:
+        - QUEUE_CUES
+        - YIELD_CUES
+        - UNRESOLVED
+        - NO_POSITIVE_CUE
+      - title: visible_signal
+        type: string
+        enum:
+        - RED_CUE
+        - GREEN_CUE
+        - MIXED_CUES
+        - UNOBSERVED
+        - UNKNOWN
+      - title: vru_context
+        type: string
+        enum:
+        - CROSSING_CUES
+        - PRESENT
+        - UNOBSERVED
+        - UNKNOWN
+      - title: local_activity_cues
+        type: array
+        uniqueItems: true
+        maxItems: 4
+        items:
+          type: string
+          enum:
+          - BLUE_LIGHT_VISIBLE
+          - PEOPLE_NEAR_STOPPED_VEHICLE
+          - BUS_STOP_CONTEXT
+          - ROADWORK_VISIBLE
+      - title: left_candidate
+        type: string
+        enum: &id001
+        - LANE_CANDIDATE
+        - PASS_CANDIDATE
+        - KNOWN_UNSUITABLE
+        - UNKNOWN
+      - title: right_candidate
+        type: string
+        enum: *id001
+      - title: left_lateral_context
+        type: string
+        enum:
+        - ACTOR_REPORTED
+        - KNOWN_CONFLICT
+        - NO_ACTOR_REPORTED
+        - UNKNOWN
+      - title: right_lateral_context
+        type: string
+        enum:
+        - ACTOR_REPORTED
+        - KNOWN_CONFLICT
+        - NO_ACTOR_REPORTED
+        - UNKNOWN
+      items: false
+    recommendation:
+      type: string
+      enum: *id002
+    supporting_object_ids:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+    alternative_reasons:
+      type: array
+      minItems: 9
+      maxItems: 9
+      items:
+        type: string
+        enum:
+        - SEL
+        - ALREADY_STOPPED
+        - EGO_MOVING
+        - STOP_REQUIRED
+        - WAIT_REQUIRED
+        - TRAFFIC_WAIT
+        - HAZARD_PRIORITY
+        - KNOWN_CONSTRAINT
+        - TOPOLOGY_UNKNOWN
+        - INSUFFICIENT_EVIDENCE
+        - NO_STOP_EVIDENCE
+        - NO_PROGRESS_NEED
+        - LOWER_PRIORITY
+        - DECISION_SUPPORTED
+      contains:
+        const: SEL
+      minContains: 1
+      maxContains: 1
+    required_checks:
+      type: array
+      uniqueItems: true
+      items:
+        type: string
+        enum:
+        - CHECK_LEFT_LANE_OCCUPANCY
+        - CHECK_RIGHT_LANE_OCCUPANCY
+        - CHECK_REAR_GAP
+        - CHECK_PREDICTED_CONFLICT
+        - CHECK_OBJECT_INTERACTION
+        - CHECK_TRAJECTORY_FEASIBILITY
+        - CHECK_LEGALITY
+        - CHECK_LANE_DIRECTION
+        - CHECK_ONCOMING_TRAFFIC
+        - CHECK_PEDESTRIAN_CLEARANCE
+        - CHECK_STOPPING_CAUSE
+        - CHECK_SIGNAL_ASSOCIATION
+        - CHECK_ROUTE_COMPATIBILITY
+        - CHECK_DATA_FRESHNESS
+  allOf:
+  - if:
+      properties:
+        recommendation:
+          const: CONTINUE_ROUTE
+      required:
+      - recommendation
+    then:
+      properties:
+        alternative_reasons:
+          prefixItems:
+          - const: SEL
+        situation:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+  - if:
+      properties:
+        recommendation:
+          const: SLOW_DOWN
+      required:
+      - recommendation
+    then:
+      properties:
+        alternative_reasons:
+          prefixItems:
+          - {}
+          - const: SEL
+        situation:
+          prefixItems:
+          - enum:
+            - CREEPING
+            - MOVING
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+  - if:
+      properties:
+        recommendation:
+          const: STOP
+      required:
+      - recommendation
+    then:
+      properties:
+        alternative_reasons:
+          prefixItems:
+          - {}
+          - {}
+          - const: SEL
+        situation:
+          prefixItems:
+          - enum:
+            - CREEPING
+            - MOVING
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+  - if:
+      properties:
+        recommendation:
+          const: WAIT
+      required:
+      - recommendation
+    then:
+      properties:
+        alternative_reasons:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - const: SEL
+        situation:
+          prefixItems:
+          - const: STOPPED
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+  - if:
+      properties:
+        recommendation:
+          const: CONSIDER_LANE_CHANGE_LEFT
+      required:
+      - recommendation
+    then:
+      properties:
+        alternative_reasons:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - const: SEL
+        situation:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - const: LANE_CANDIDATE
+          - {}
+          - {}
+          - {}
+  - if:
+      properties:
+        recommendation:
+          const: CONSIDER_LANE_CHANGE_RIGHT
+      required:
+      - recommendation
+    then:
+      properties:
+        alternative_reasons:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - const: SEL
+        situation:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - const: LANE_CANDIDATE
+          - {}
+          - {}
+  - if:
+      properties:
+        recommendation:
+          const: CONSIDER_PASSING_LEFT
+      required:
+      - recommendation
+    then:
+      properties:
+        alternative_reasons:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - const: SEL
+        situation:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - const: PASS_CANDIDATE
+          - {}
+          - {}
+          - {}
+  - if:
+      properties:
+        recommendation:
+          const: CONSIDER_PASSING_RIGHT
+      required:
+      - recommendation
+    then:
+      properties:
+        alternative_reasons:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - const: SEL
+        situation:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - const: PASS_CANDIDATE
+          - {}
+          - {}
+  - if:
+      properties:
+        recommendation:
+          const: ABSTAIN
+      required:
+      - recommendation
+    then:
+      properties:
+        alternative_reasons:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - const: SEL
+        situation:
+          prefixItems:
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
+          - {}
