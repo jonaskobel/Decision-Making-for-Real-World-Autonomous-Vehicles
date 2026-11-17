@@ -33,4 +33,8 @@ def default_templates() -> tuple[Template, ...]:
         Template("compact_facts_v1", compact_facts.build_prompt),
         Template("maneuver_alternatives_v1", maneuver_alternatives.build_prompt),
         Template("staged_assessment_v1", staged_assessment.build_prompt),
+        Template("maneuver_alternatives_v2", maneuver_alternatives.build_scene_prompt),
+        Template("staged_assessment_v2", staged_assessment.build_scene_prompt),
+        Template("maneuver_alternatives_v3", maneuver_alternatives.build_scene_prompt),
+        Template("staged_assessment_v3", staged_assessment.build_justification_prompt),
     )

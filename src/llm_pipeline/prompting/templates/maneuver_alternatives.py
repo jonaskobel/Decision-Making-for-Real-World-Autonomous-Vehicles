@@ -22,10 +22,12 @@ def describe_current_corridor(sample: SampleData) -> str:
     )
 
 
-def describe_left_lane_context(sample: SampleData) -> str:
+def describe_left_lane_context(
+    sample: SampleData, title: str = "LEFT LANE CHANGE: REPORTED FACTS"
+) -> str:
     """Group reported left-lane facts with actors observed to ego's left.
 
-    Args: sample supplies relevant object positions and reported lane properties.
+    Args: sample supplies relevant positions/lane properties; title labels the facts.
     Returns: Context without equating lateral position with lane membership.
     """
     lateral_ids = [
@@ -35,9 +37,7 @@ def describe_left_lane_context(sample: SampleData) -> str:
         and obj["relative_position_m"]["left"] > 0
     ]
     return (
-        describe_fields(
-            "LEFT LANE CHANGE: REPORTED FACTS", dict(sample.scene["left_lane"])
-        )
+        describe_fields(title, dict(sample.scene["left_lane"]))
         + f"\nRelevant actors at positive left coordinates: {value_text(lateral_ids)}. "
         "Lateral position alone does not establish lane membership or a conflict."
     )
@@ -60,6 +60,39 @@ def describe_alternatives(sample: SampleData) -> str:
             "RIGHT LANE CHANGE\nNo explicit right-lane assessment is supplied.",
             "PASSING OUTSIDE AN ADJACENT SAME-DIRECTION LANE\n"
             "No explicit opposing-lane or shoulder clearance and legality is supplied.",
+        )
+    )
+
+
+def build_scene_prompt(
+    sample: SampleData, actions: ActionSet, system_prompt: SystemPrompt
+) -> str:
+    """Compare the compact contract's alternatives, including adjacent-lane bypass.
+
+    Args: sample supplies facts; actions defines codes; system_prompt supplies policy.
+    Returns: Complete v2 prompt without legacy-only actions or output fields.
+    """
+    alternatives = "\n\n".join(
+        (
+            describe_current_corridor(sample),
+            describe_fields("CONTINUE_ROUTE / STOP / WAIT: EGO", dict(sample.scene["ego"])),
+            describe_fields("WAIT: OBSERVATIONS", dict(sample.scene["ego_waiting"])),
+            describe_left_lane_context(sample, "LEFT BYPASS: REPORTED FACTS"),
+            "RIGHT BYPASS\nNo explicit right-lane assessment is supplied.",
+            "BYPASS CANDIDATES\nConsider adjacent same-direction lanes and other "
+            "plausible spaces under the action-set policy. Missing clearance "
+            "does not establish a safe or legal maneuver.",
+        )
+    )
+    return "\n\n".join(
+        (
+            system_prompt.text,
+            actions.document["text"],
+            "Compare stopping, waiting, route continuation and bypass candidates. "
+            "Describe the scene and adjacent spaces with the declared codes.",
+            alternatives,
+            "COMPLETE DECISION-RELEVANT FACTS\n" + describe_scene(sample),
+            output_instructions(actions, sample),
         )
     )
 

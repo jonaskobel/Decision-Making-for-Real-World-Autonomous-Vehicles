@@ -51,11 +51,25 @@ class PromptBuilder:
 
         Args: sample supplies relevant facts and image; variant selects resources.
         Returns: Complete model input with source snapshots and content hashes.
-        Raises: ValueError for unavailable images, mutated facts or empty prompts.
+        Raises: ValueError for incompatible resources, unavailable images,
+            mutated inputs or empty prompts.
         """
 
         template = self.manager.select(variant.template)
         actions = self.actions.load(variant.action_set)
+        compatibility = actions.document.get("compatibility", {})
+        required_system = compatibility.get("system_prompt")
+        if required_system and variant.system_prompt != required_system:
+            raise ValueError(
+                f"Action set {actions.reference} requires "
+                f"system_prompt={required_system}, got {variant.system_prompt}"
+            )
+        allowed_templates = compatibility.get("templates")
+        if allowed_templates and variant.template not in allowed_templates:
+            raise ValueError(
+                f"Action set {actions.reference} requires one of these templates: "
+                f"{', '.join(allowed_templates)}; got {variant.template}"
+            )
         system = self.systems.load(variant.system_prompt)
         image = sample.image if variant.include_image else None
         if variant.include_image and image is None:

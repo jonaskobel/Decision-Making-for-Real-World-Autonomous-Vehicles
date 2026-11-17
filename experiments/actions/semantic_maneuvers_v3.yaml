@@ -1,0 +1,27 @@
+id: semantic_maneuvers_v3
+status: draft
+response_schema_file: schemas/semantic_maneuvers_v3.schema.json
+compatibility:
+  system_prompt: semantic_advisor_v3
+  templates: [full_json_v1, compact_facts_v1, maneuver_alternatives_v3, staged_assessment_v3]
+text: |-
+  action=WAIT(stopped)|STOP(moving)|CONTINUE_ROUTE|CONSIDER_{LANE_CHANGE,PASSING}_{LEFT,RIGHT}. Expand braces into literal codes.
+  LANE_CHANGE=adjacent same-direction lane; PASSING=other driveable side space. CONSIDER means planner candidate.
+  reason_codes=RED_CUE|STOP_CUE|CROSSING|QUEUE|ROADWORK|LOCAL_OBSTRUCTION_BLOCKS_ROAD|LEAD_MOVING|GREEN_CUE|GAP_AVAILABLE (highest priority first; red/green must apply to ego).
+  STOP_CUE needs an explicit stop instruction; blue lights alone do not establish one.
+  scene=INTERSECTION|URBAN_ROAD|RURAL_ROAD.
+  ego_lane=TURN_LANE_{STRAIGHT,LEFT,RIGHT,STRAIGHT_LEFT,STRAIGHT_RIGHT}|UNKNOWN_TURN_LANE|DRIVING_LANE|UNKNOWN_LANE.
+  left_ego/right_ego=ego_lane codes plus OPPOSING_LANE|BUS_LANE|TRAM_SPACE|CYCLE_PATH|PARKING|CURB|NO_ROAD|UNKNOWN_SPACE|SHOULDER.
+  TURN roles only at INTERSECTION; DRIVING_LANE/UNKNOWN_LANE elsewhere. Sides mean immediately adjacent space; outside intersections LEFT/RIGHT guesses mean bends.
+  reason_code_ego_lane/reason_code_left/reason_code_right: known labels use first supported SIGNS>ROAD_MARKS>TRAFFIC_LIGHTS>ROAD_GEOMETRY; CURB/NO_ROAD use NO_ROAD. Signal color alone is not lane-direction evidence.
+  UNKNOWN_TURN_LANE requires PROBABLY_{STRAIGHT,LEFT,RIGHT,STRAIGHT_LEFT,STRAIGHT_RIGHT}.
+  UNKNOWN_LANE requires PROBABLY_{STRAIGHT,LEFT,RIGHT} for ego, PROBABLY_{DRIVING_LANE,OPPOSING_LANE,BUS_LANE} for sides.
+  UNKNOWN_SPACE requires PROBABLY_{DRIVING_LANE,OPPOSING_LANE,BUS_LANE,TRAM_SPACE,CYCLE_PATH,PARKING,CURB,NO_ROAD,SHOULDER}. Always give one guess.
+  justify_left/justify_right=CANDIDATE(path)|ACTOR_CHECK(path+nearby actor)|NO_SPACE|BLOCKED|RESTRICTED|ROUTE_MISMATCH|CONFLICT(proven)|PRIORITY|NOT_NEEDED|NO_PATH_EVIDENCE(UNKNOWN_* side only).
+  RED_CUE/STOP_CUE/CROSSING/QUEUE => STOP or WAIT; sides PRIORITY or concrete exclusions.
+  Local obstruction/roadwork => consider CANDIDATE or ACTOR_CHECK sides, left wins ties. Missing rear/permission data alone is not a veto.
+  No candidate => STOP or WAIT with both exclusions. CONTINUE_ROUTE => both NOT_NEEDED. CURB/NO_ROAD => NO_SPACE unless continuing.
+  BUS may qualify unless an ego restriction is established; TRAM_SPACE/CYCLE_PATH/PARKING stay reserved. Never invent restrictions or conflicts.
+output_instructions: |-
+  Return only JSON with exactly these keys: action,reason_codes,scene,ego_lane,reason_code_ego_lane,left_ego,reason_code_left,right_ego,reason_code_right,justify_left,justify_right. One string code each; no arrays, nulls or prose.
+example: {"action":"CONSIDER_LANE_CHANGE_LEFT","reason_codes":"LOCAL_OBSTRUCTION_BLOCKS_ROAD","scene":"RURAL_ROAD","ego_lane":"UNKNOWN_LANE","reason_code_ego_lane":"PROBABLY_STRAIGHT","left_ego":"DRIVING_LANE","reason_code_left":"ROAD_MARKS","right_ego":"CURB","reason_code_right":"NO_ROAD","justify_left":"ACTOR_CHECK","justify_right":"NO_SPACE"}

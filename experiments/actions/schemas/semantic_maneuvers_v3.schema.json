@@ -1,0 +1,1035 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CompactSceneAlternativesV3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "action",
+    "reason_codes",
+    "scene",
+    "ego_lane",
+    "reason_code_ego_lane",
+    "left_ego",
+    "reason_code_left",
+    "right_ego",
+    "reason_code_right",
+    "justify_left",
+    "justify_right"
+  ],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "WAIT",
+        "CONTINUE_ROUTE",
+        "STOP",
+        "CONSIDER_PASSING_LEFT",
+        "CONSIDER_PASSING_RIGHT",
+        "CONSIDER_LANE_CHANGE_LEFT",
+        "CONSIDER_LANE_CHANGE_RIGHT"
+      ]
+    },
+    "reason_codes": {
+      "type": "string",
+      "enum": [
+        "RED_CUE",
+        "STOP_CUE",
+        "GREEN_CUE",
+        "ROADWORK",
+        "CROSSING",
+        "LOCAL_OBSTRUCTION_BLOCKS_ROAD",
+        "QUEUE",
+        "GAP_AVAILABLE",
+        "LEAD_MOVING"
+      ]
+    },
+    "scene": {
+      "type": "string",
+      "enum": [
+        "INTERSECTION",
+        "URBAN_ROAD",
+        "RURAL_ROAD"
+      ]
+    },
+    "ego_lane": {
+      "type": "string",
+      "enum": [
+        "TURN_LANE_STRAIGHT",
+        "TURN_LANE_LEFT",
+        "TURN_LANE_RIGHT",
+        "TURN_LANE_STRAIGHT_LEFT",
+        "TURN_LANE_STRAIGHT_RIGHT",
+        "UNKNOWN_TURN_LANE",
+        "DRIVING_LANE",
+        "UNKNOWN_LANE"
+      ]
+    },
+    "reason_code_ego_lane": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lane_evidence"
+        },
+        {
+          "$ref": "#/$defs/direction_guess"
+        }
+      ]
+    },
+    "left_ego": {
+      "$ref": "#/$defs/side"
+    },
+    "reason_code_left": {
+      "$ref": "#/$defs/side_reason"
+    },
+    "right_ego": {
+      "$ref": "#/$defs/side"
+    },
+    "reason_code_right": {
+      "$ref": "#/$defs/side_reason"
+    },
+    "justify_left": {
+      "$ref": "#/$defs/alternative"
+    },
+    "justify_right": {
+      "$ref": "#/$defs/alternative"
+    }
+  },
+  "$defs": {
+    "lane_evidence": {
+      "type": "string",
+      "enum": [
+        "TRAFFIC_LIGHTS",
+        "SIGNS",
+        "ROAD_MARKS",
+        "ROAD_GEOMETRY"
+      ]
+    },
+    "direction_guess": {
+      "type": "string",
+      "enum": [
+        "PROBABLY_STRAIGHT",
+        "PROBABLY_LEFT",
+        "PROBABLY_RIGHT",
+        "PROBABLY_STRAIGHT_LEFT",
+        "PROBABLY_STRAIGHT_RIGHT"
+      ]
+    },
+    "lane_type_guess": {
+      "type": "string",
+      "enum": [
+        "PROBABLY_DRIVING_LANE",
+        "PROBABLY_OPPOSING_LANE",
+        "PROBABLY_BUS_LANE"
+      ]
+    },
+    "space_type_guess": {
+      "type": "string",
+      "enum": [
+        "PROBABLY_DRIVING_LANE",
+        "PROBABLY_OPPOSING_LANE",
+        "PROBABLY_BUS_LANE",
+        "PROBABLY_TRAM_SPACE",
+        "PROBABLY_CYCLE_PATH",
+        "PROBABLY_PARKING",
+        "PROBABLY_CURB",
+        "PROBABLY_NO_ROAD",
+        "PROBABLY_SHOULDER"
+      ]
+    },
+    "side": {
+      "type": "string",
+      "enum": [
+        "TURN_LANE_STRAIGHT",
+        "TURN_LANE_LEFT",
+        "TURN_LANE_RIGHT",
+        "TURN_LANE_STRAIGHT_LEFT",
+        "TURN_LANE_STRAIGHT_RIGHT",
+        "UNKNOWN_TURN_LANE",
+        "DRIVING_LANE",
+        "UNKNOWN_LANE",
+        "OPPOSING_LANE",
+        "BUS_LANE",
+        "TRAM_SPACE",
+        "CYCLE_PATH",
+        "PARKING",
+        "CURB",
+        "NO_ROAD",
+        "SHOULDER",
+        "UNKNOWN_SPACE"
+      ]
+    },
+    "side_reason": {
+      "type": "string",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lane_evidence"
+        },
+        {
+          "$ref": "#/$defs/direction_guess"
+        },
+        {
+          "$ref": "#/$defs/space_type_guess"
+        },
+        {
+          "const": "NO_ROAD"
+        }
+      ]
+    },
+    "alternative": {
+      "type": "string",
+      "enum": [
+        "CANDIDATE",
+        "ACTOR_CHECK",
+        "NO_SPACE",
+        "BLOCKED",
+        "RESTRICTED",
+        "ROUTE_MISMATCH",
+        "CONFLICT",
+        "PRIORITY",
+        "NOT_NEEDED",
+        "NO_PATH_EVIDENCE"
+      ]
+    },
+    "active_alternative": {
+      "enum": [
+        "CANDIDATE",
+        "ACTOR_CHECK"
+      ]
+    },
+    "rejected_alternative": {
+      "enum": [
+        "NO_SPACE",
+        "BLOCKED",
+        "RESTRICTED",
+        "ROUTE_MISMATCH",
+        "CONFLICT",
+        "NO_PATH_EVIDENCE"
+      ]
+    },
+    "priority_alternative": {
+      "enum": [
+        "PRIORITY",
+        "NO_SPACE",
+        "BLOCKED",
+        "RESTRICTED",
+        "ROUTE_MISMATCH",
+        "CONFLICT",
+        "NO_PATH_EVIDENCE"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ego_lane": {
+            "pattern": "^UNKNOWN_"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_ego_lane": {
+            "$ref": "#/$defs/direction_guess"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reason_code_ego_lane": {
+            "$ref": "#/$defs/lane_evidence"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ego_lane": {
+            "pattern": "^(TURN_LANE_|UNKNOWN_TURN_LANE$)"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "const": "INTERSECTION"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "scene": {
+            "enum": [
+              "URBAN_ROAD",
+              "RURAL_ROAD"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ego_lane": {
+            "const": "UNKNOWN_LANE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_ego_lane": {
+            "enum": [
+              "PROBABLY_STRAIGHT",
+              "PROBABLY_LEFT",
+              "PROBABLY_RIGHT"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "left_ego": {
+            "pattern": "^UNKNOWN_"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_left": {
+            "pattern": "^PROBABLY_"
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "left_ego": {
+              "enum": [
+                "CURB",
+                "NO_ROAD"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "reason_code_left": {
+              "const": "NO_ROAD"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "reason_code_left": {
+              "$ref": "#/$defs/lane_evidence"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "left_ego": {
+            "const": "UNKNOWN_TURN_LANE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_left": {
+            "$ref": "#/$defs/direction_guess"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "left_ego": {
+            "const": "UNKNOWN_LANE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_left": {
+            "$ref": "#/$defs/lane_type_guess"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "left_ego": {
+            "const": "UNKNOWN_SPACE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_left": {
+            "$ref": "#/$defs/space_type_guess"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "left_ego": {
+            "pattern": "^(TURN_LANE_|UNKNOWN_TURN_LANE$)"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "const": "INTERSECTION"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "left_ego": {
+            "enum": [
+              "DRIVING_LANE",
+              "UNKNOWN_LANE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "enum": [
+              "URBAN_ROAD",
+              "RURAL_ROAD"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "right_ego": {
+            "pattern": "^UNKNOWN_"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_right": {
+            "pattern": "^PROBABLY_"
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "right_ego": {
+              "enum": [
+                "CURB",
+                "NO_ROAD"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "reason_code_right": {
+              "const": "NO_ROAD"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "reason_code_right": {
+              "$ref": "#/$defs/lane_evidence"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "right_ego": {
+            "const": "UNKNOWN_TURN_LANE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_right": {
+            "$ref": "#/$defs/direction_guess"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "right_ego": {
+            "const": "UNKNOWN_LANE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_right": {
+            "$ref": "#/$defs/lane_type_guess"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "right_ego": {
+            "const": "UNKNOWN_SPACE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_code_right": {
+            "$ref": "#/$defs/space_type_guess"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "right_ego": {
+            "pattern": "^(TURN_LANE_|UNKNOWN_TURN_LANE$)"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "const": "INTERSECTION"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "right_ego": {
+            "enum": [
+              "DRIVING_LANE",
+              "UNKNOWN_LANE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "enum": [
+              "URBAN_ROAD",
+              "RURAL_ROAD"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "RED_CUE",
+              "STOP_CUE",
+              "CROSSING",
+              "QUEUE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "enum": [
+              "WAIT",
+              "STOP"
+            ]
+          },
+          "justify_left": {
+            "$ref": "#/$defs/priority_alternative"
+          },
+          "justify_right": {
+            "$ref": "#/$defs/priority_alternative"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "GREEN_CUE",
+              "GAP_AVAILABLE",
+              "LEAD_MOVING"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "const": "CONTINUE_ROUTE"
+          },
+          "justify_left": {
+            "const": "NOT_NEEDED"
+          },
+          "justify_right": {
+            "const": "NOT_NEEDED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "ROADWORK",
+              "LOCAL_OBSTRUCTION_BLOCKS_ROAD"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "justify_left": {
+            "not": {
+              "enum": [
+                "PRIORITY",
+                "NOT_NEEDED"
+              ]
+            }
+          },
+          "justify_right": {
+            "not": {
+              "enum": [
+                "PRIORITY",
+                "NOT_NEEDED"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "ROADWORK",
+              "LOCAL_OBSTRUCTION_BLOCKS_ROAD"
+            ]
+          },
+          "justify_left": {
+            "$ref": "#/$defs/active_alternative"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "enum": [
+              "CONSIDER_LANE_CHANGE_LEFT",
+              "CONSIDER_PASSING_LEFT"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "ROADWORK",
+              "LOCAL_OBSTRUCTION_BLOCKS_ROAD"
+            ]
+          },
+          "justify_left": {
+            "$ref": "#/$defs/rejected_alternative"
+          },
+          "justify_right": {
+            "$ref": "#/$defs/active_alternative"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "enum": [
+              "CONSIDER_LANE_CHANGE_RIGHT",
+              "CONSIDER_PASSING_RIGHT"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "ROADWORK",
+              "LOCAL_OBSTRUCTION_BLOCKS_ROAD"
+            ]
+          },
+          "justify_left": {
+            "$ref": "#/$defs/rejected_alternative"
+          },
+          "justify_right": {
+            "$ref": "#/$defs/rejected_alternative"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "action": {
+            "enum": [
+              "WAIT",
+              "STOP"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "left_ego": {
+            "enum": [
+              "CURB",
+              "NO_ROAD"
+            ]
+          },
+          "action": {
+            "not": {
+              "const": "CONTINUE_ROUTE"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "justify_left": {
+            "const": "NO_SPACE"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "left_ego": {
+            "enum": [
+              "TURN_LANE_STRAIGHT",
+              "TURN_LANE_LEFT",
+              "TURN_LANE_RIGHT",
+              "TURN_LANE_STRAIGHT_LEFT",
+              "TURN_LANE_STRAIGHT_RIGHT",
+              "DRIVING_LANE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "justify_left": {
+            "not": {
+              "enum": [
+                "NO_SPACE",
+                "NO_PATH_EVIDENCE"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "justify_left": {
+            "const": "NO_PATH_EVIDENCE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "left_ego": {
+            "pattern": "^UNKNOWN_"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "CONSIDER_LANE_CHANGE_LEFT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "ROADWORK",
+              "LOCAL_OBSTRUCTION_BLOCKS_ROAD"
+            ]
+          },
+          "justify_left": {
+            "$ref": "#/$defs/active_alternative"
+          },
+          "left_ego": {
+            "enum": [
+              "TURN_LANE_STRAIGHT",
+              "TURN_LANE_LEFT",
+              "TURN_LANE_RIGHT",
+              "TURN_LANE_STRAIGHT_LEFT",
+              "TURN_LANE_STRAIGHT_RIGHT",
+              "DRIVING_LANE",
+              "BUS_LANE",
+              "UNKNOWN_LANE",
+              "UNKNOWN_TURN_LANE",
+              "UNKNOWN_SPACE"
+            ]
+          },
+          "reason_code_left": {
+            "enum": [
+              "TRAFFIC_LIGHTS",
+              "SIGNS",
+              "ROAD_MARKS",
+              "ROAD_GEOMETRY",
+              "PROBABLY_STRAIGHT",
+              "PROBABLY_LEFT",
+              "PROBABLY_RIGHT",
+              "PROBABLY_STRAIGHT_LEFT",
+              "PROBABLY_STRAIGHT_RIGHT",
+              "PROBABLY_DRIVING_LANE",
+              "PROBABLY_BUS_LANE"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "CONSIDER_PASSING_LEFT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "ROADWORK",
+              "LOCAL_OBSTRUCTION_BLOCKS_ROAD"
+            ]
+          },
+          "justify_left": {
+            "$ref": "#/$defs/active_alternative"
+          },
+          "left_ego": {
+            "enum": [
+              "OPPOSING_LANE",
+              "SHOULDER",
+              "UNKNOWN_LANE",
+              "UNKNOWN_SPACE"
+            ]
+          },
+          "reason_code_left": {
+            "enum": [
+              "TRAFFIC_LIGHTS",
+              "SIGNS",
+              "ROAD_MARKS",
+              "ROAD_GEOMETRY",
+              "PROBABLY_OPPOSING_LANE",
+              "PROBABLY_SHOULDER"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "right_ego": {
+            "enum": [
+              "CURB",
+              "NO_ROAD"
+            ]
+          },
+          "action": {
+            "not": {
+              "const": "CONTINUE_ROUTE"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "justify_right": {
+            "const": "NO_SPACE"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "right_ego": {
+            "enum": [
+              "TURN_LANE_STRAIGHT",
+              "TURN_LANE_LEFT",
+              "TURN_LANE_RIGHT",
+              "TURN_LANE_STRAIGHT_LEFT",
+              "TURN_LANE_STRAIGHT_RIGHT",
+              "DRIVING_LANE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "justify_right": {
+            "not": {
+              "enum": [
+                "NO_SPACE",
+                "NO_PATH_EVIDENCE"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "justify_right": {
+            "const": "NO_PATH_EVIDENCE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "right_ego": {
+            "pattern": "^UNKNOWN_"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "CONSIDER_LANE_CHANGE_RIGHT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "ROADWORK",
+              "LOCAL_OBSTRUCTION_BLOCKS_ROAD"
+            ]
+          },
+          "justify_right": {
+            "$ref": "#/$defs/active_alternative"
+          },
+          "right_ego": {
+            "enum": [
+              "TURN_LANE_STRAIGHT",
+              "TURN_LANE_LEFT",
+              "TURN_LANE_RIGHT",
+              "TURN_LANE_STRAIGHT_LEFT",
+              "TURN_LANE_STRAIGHT_RIGHT",
+              "DRIVING_LANE",
+              "BUS_LANE",
+              "UNKNOWN_LANE",
+              "UNKNOWN_TURN_LANE",
+              "UNKNOWN_SPACE"
+            ]
+          },
+          "reason_code_right": {
+            "enum": [
+              "TRAFFIC_LIGHTS",
+              "SIGNS",
+              "ROAD_MARKS",
+              "ROAD_GEOMETRY",
+              "PROBABLY_STRAIGHT",
+              "PROBABLY_LEFT",
+              "PROBABLY_RIGHT",
+              "PROBABLY_STRAIGHT_LEFT",
+              "PROBABLY_STRAIGHT_RIGHT",
+              "PROBABLY_DRIVING_LANE",
+              "PROBABLY_BUS_LANE"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "CONSIDER_PASSING_RIGHT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason_codes": {
+            "enum": [
+              "ROADWORK",
+              "LOCAL_OBSTRUCTION_BLOCKS_ROAD"
+            ]
+          },
+          "justify_right": {
+            "$ref": "#/$defs/active_alternative"
+          },
+          "right_ego": {
+            "enum": [
+              "OPPOSING_LANE",
+              "SHOULDER",
+              "UNKNOWN_LANE",
+              "UNKNOWN_SPACE"
+            ]
+          },
+          "reason_code_right": {
+            "enum": [
+              "TRAFFIC_LIGHTS",
+              "SIGNS",
+              "ROAD_MARKS",
+              "ROAD_GEOMETRY",
+              "PROBABLY_OPPOSING_LANE",
+              "PROBABLY_SHOULDER"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

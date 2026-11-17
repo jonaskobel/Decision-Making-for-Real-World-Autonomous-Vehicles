@@ -66,22 +66,30 @@ def response_schema(actions: ActionSet, object_ids: tuple[str, ...]) -> dict:
     """Bind allowed object references without changing the shared action set.
 
     Args: actions owns the schema; object_ids are the selected sample identities.
-    Returns: Independent schema allowing only these IDs, or an empty ID list.
+    Returns: Independent schema; an optional reference list allows only these IDs.
     """
     schema = deepcopy(actions.document["response_schema"])
-    references = schema["properties"]["supporting_object_ids"]
-    references["items"] = (
-        {"type": "string", "enum": list(object_ids)} if object_ids else False
-    )
+    references = schema["properties"].get("supporting_object_ids")
+    if references is not None:
+        references["items"] = (
+            {"type": "string", "enum": list(object_ids)} if object_ids else False
+        )
     return schema
 
 
 def output_instructions(actions: ActionSet, sample: SampleData) -> str:
-    """Append the exact output contract.
+    """Render a short declared contract or embed the schema for legacy resources.
 
     Args: actions supplies decisions; sample supplies valid reference IDs.
-    Returns: Strict JSON output instruction and bound schema.
+    Returns: Declared instructions, or strict JSON instructions with the bound schema.
     """
-    return "Return only valid JSON matching this schema:\n" + json_text(
-        response_schema(actions, sample.object_ids)
-    )
+    if "output_instructions" in actions.document:
+        return actions.document["output_instructions"]
+    schema = response_schema(actions, sample.object_ids)
+    if actions.document.get("compact_schema") is True:
+        schema_text = json.dumps(
+            schema, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+        )
+    else:
+        schema_text = json_text(schema)
+    return "Return only valid JSON matching this schema:\n" + schema_text

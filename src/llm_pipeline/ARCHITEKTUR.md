@@ -181,11 +181,28 @@ und liefert `SystemPrompt(reference, text)`.
 
 - versionsgebundener `id`;
 - `text`: Entscheidungen, Definitionen und Bedeutung der Antwortcodes;
-- `response_schema`: JSON Schema für die Modellantwort.
+- `response_schema` oder `response_schema_file`: genau eine Quelle für das
+  JSON Schema der Modellantwort. Dateireferenzen sind lokal im Aktionsverzeichnis.
+- optional `output_instructions`: kurze Ausgabeanweisung anstelle des Schemas im
+  Modell-Prompt. Die vollständige Validierung und der gespeicherte Vertrag bleiben erhalten.
 
-Das Aktionsset umfasst sowohl `scene_interpretation` als auch
-`recommendation`. Außerdem definiert es Begründungen, ausstehende Prüfungen,
-Evidenzkonflikte und das Antwortformat.
+Das Aktionsset definiert sein eigenes objektförmiges Antwortschema einschließlich
+Pflichtfeldern. Der Loader prüft diesen Vertrag ohne festgelegte Feldnamen.
+`semantic_maneuvers_v1` umfasst `scene_interpretation`, `recommendation`,
+Begründungen, ausstehende Prüfungen und Evidenzkonflikte.
+`semantic_maneuvers_v2` verwendet neun einzelne Codes für Aktion, Grund,
+Szenentyp und Spurkontext mit Evidenz beziehungsweise verpflichtender Vermutung.
+`semantic_maneuvers_v3` ergänzt `justify_left` und `justify_right` als einzelne
+Codes für die Bewertung beider Alternativen. Es unterscheidet wieder Spurwechsel
+in eine benachbarte gleichgerichtete Spur vom sonstigen Vorbeifahren. CANDIDATE
+und ACTOR_CHECK bleiben Planungskandidaten; bei einer lokalen Blockade schließen
+sie WAIT/STOP aus. Die Konfiguration steht in `experiments/configs/scene_labels_v3.yaml`.
+Der kurze v3-Aktionssatz verweist auf ein separates Prüfschema. Nur die knappen
+Code- und Ausgabeanweisungen gelangen in den Prompt; das vollständige Schema
+wird vom Loader aufgelöst und für Validierung und Run-Provenienz gespeichert.
+Die passende Kombination aus v2-System-Prompt und Templates steht in
+`experiments/configs/scene_labels_v2.yaml`; der Builder prüft die im Aktionsset
+deklarierten `compatibility.system_prompt`- und `compatibility.templates`-Referenzen.
 
 Alle vier Standard-Templates erhalten dasselbe Aktionsset.
 `semantic_maneuvers_v1` basiert auf den vorgegebenen Beispielen. Der dort
@@ -193,7 +210,8 @@ szenenspezifische Code `CHECK_O1_INTERACTION` wurde für den allgemeinen Vertrag
 zu `CHECK_OBJECT_INTERACTION` verallgemeinert; die betroffenen Akteure werden
 über `supporting_object_ids` angegeben.
 
-Die erlaubten Objekt-IDs des Schemas entstehen erst beim Promptaufbau.
+Wenn das Schema `supporting_object_ids` enthält, entstehen seine erlaubten
+Objekt-IDs erst beim Promptaufbau. Ohne dieses Feld wird keine Referenzliste ergänzt.
 Bei einer leeren Objektmenge akzeptiert das Schema ausschließlich eine leere
 Referenzliste. Feste IDs wie O1–O4 werden nicht in neue Samples übernommen.
 
@@ -395,6 +413,13 @@ Der Inhalt wird manuell ergänzt. Erst `status: complete`, eine
 Situationsbeschreibung und gültige erwartete Werte erlauben den Vergleich.
 Weitere erwartete Felder aus dem Antwortschema können ergänzt werden.
 Die Pipeline trägt niemals Modellvorhersagen als Ground Truth ein.
+
+V1 behält die beiden gezeigten Mindestfelder bei. Für andere Antwortverträge
+werden die Pflichtfelder aus dem gewählten Schema übernommen; ein neuer
+V2-Entwurf enthält somit alle neun Felder. Eine vollständige V2-Referenz muss
+alle neun gültig ausfüllen. Vorhandene Annotationen werden unverändert erhalten;
+andere Aktionsset-Versionen werden als inkompatibel ausgewiesen. Mengen mehrerer
+akzeptabler Vermutungen sind im Vergleich derzeit noch nicht implementiert.
 
 Jeder Run erhält eine Kopie der zum Start verfügbaren Annotation.
 Damit verändert eine spätere Bearbeitung nicht die historische Gegenüberstellung.

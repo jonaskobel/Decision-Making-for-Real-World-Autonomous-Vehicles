@@ -52,7 +52,9 @@ class ExperimentWriter:
                     and image_hash != prompt.provenance["image_sha256"]
                 ):
                     raise ValueError("Camera image changed during prompt preparation")
-        self.prepare_annotation(sample, prompts[0].provenance["action_set"], root)
+        self.prepare_annotation(
+            sample, prompts[0].provenance["action_set"], root, prompts[0].response_schema
+        )
         saved = tuple(self.write_prompt(root, prompt) for prompt in prompts)
         write_json(
             root / "prepared.json",
@@ -67,18 +69,23 @@ class ExperimentWriter:
         return root, saved
 
     def prepare_annotation(
-        self, sample: LoadedSample, action_set: str, root: Path
+        self,
+        sample: LoadedSample,
+        action_set: str,
+        root: Path,
+        response_schema: dict | None = None,
     ) -> None:
         """Create a blank annotation if absent and preserve its exact run version.
 
-        Args: sample identifies the folder; action_set seeds the draft; root is a new run.
+        Args: sample identifies the folder; action_set seeds the draft; root is a new
+            run; response_schema supplies draft fields, defaulting to legacy fields.
         Returns: None. Existing manual annotations are never modified.
         """
         path = sample.directory / "ground_truth.yaml"
         if not path.exists():
             with path.open("x", encoding="utf-8") as stream:
                 yaml.safe_dump(
-                    annotation_draft(sample.sample_id, action_set),
+                    annotation_draft(sample.sample_id, action_set, response_schema),
                     stream,
                     sort_keys=False,
                 )

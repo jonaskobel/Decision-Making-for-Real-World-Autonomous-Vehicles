@@ -1,0 +1,212 @@
+id: semantic_maneuvers_v2
+status: draft
+description: Compact scene labels with mandatory hypotheses for unknown lane context.
+compatibility:
+  runner_compatible: true
+  system_prompt: semantic_advisor_v2
+  templates: [full_json_v1, compact_facts_v1, maneuver_alternatives_v2, staged_assessment_v2]
+  note: >-
+    Use the matching v2 system prompt and the listed templates. The v1 system
+    prompt and v1 maneuver-oriented templates use a different decision contract.
+    Existing ground truth for v1 remains incompatible with this action set.
+
+text: |-
+  Return exactly nine fields, each containing one code. No lists, nulls, free text
+  or additional fields. reason_codes contains ONE code despite its plural name.
+
+  ACTION
+  WAIT: ego is already stopped and should remain stopped.
+  STOP: ego is still moving and should come to a stop.
+  CONTINUE_ROUTE: continue normal route following; no stopping reason takes priority.
+  CONSIDER_PASSING_LEFT / CONSIDER_PASSING_RIGHT: ask the planner to evaluate a
+  bypass of a local obstruction on that side, including an adjacent same-direction
+  lane. These are candidates, not execution approvals or claims of safe rear gaps.
+
+  REASON
+  RED_CUE: a red signal relevant to ego requires stopping or waiting.
+  GREEN_CUE: a green signal relevant to ego permits progress, subject to other actors.
+  ROADWORK: work activity constrains or blocks ego's route.
+  CROSSING: a crossing actor with priority requires ego to yield.
+  LOCAL_OBSTRUCTION_BLOCKS_ROAD: a local obstruction blocks ego's route.
+  QUEUE: ordinary traffic ahead requires stopping or waiting.
+  GAP_AVAILABLE: the route ahead permits progress without a stronger stopping reason.
+  LEAD_MOVING: the lead vehicle is moving and normal following can resume.
+
+  DECISION ORDER
+  1. A relevant red signal, priority crossing or ordinary queue takes precedence
+     over progress and bypassing. Select STOP if moving, otherwise WAIT.
+  2. For a local obstruction or roadwork, consider bypassing only on a supported,
+     plausible side compatible with markings and route. If both sides qualify,
+     prefer LEFT as an annotation tie-break. If neither qualifies, STOP or WAIT.
+  3. Otherwise CONTINUE_ROUTE. A green light never overrides a blocking queue,
+     crossing actor or other applicable stop requirement.
+  Select one reason describing the decisive condition. If several apply at the
+  same priority, use RED_CUE > CROSSING > QUEUE > ROADWORK >
+  LOCAL_OBSTRUCTION_BLOCKS_ROAD > LEAD_MOVING > GREEN_CUE > GAP_AVAILABLE.
+  Use the best-supported action; there is no ABSTAIN code.
+
+  SCENE AND LANES
+  INTERSECTION: ego is on an intersection approach or within the intersection.
+  URBAN_ROAD / RURAL_ROAD: a non-intersection road in that environment.
+  ego_lane describes ego's current lane role, not a numeric lane index.
+  left_ego / right_ego describe the immediately adjacent lane or space, not a
+  farther lane across a curb, separator or other lane.
+  TURN_LANE_STRAIGHT / LEFT / RIGHT / STRAIGHT_LEFT / STRAIGHT_RIGHT describe
+  permitted movements of an intersection approach lane or its continuation
+  through the junction; each code has the TURN_LANE_ prefix. They are valid only
+  with INTERSECTION.
+  UNKNOWN_TURN_LANE: an intersection approach lane or its continuation through
+  the junction is established, but its permitted movement is uncertain. Its
+  reason must guess that movement.
+  DRIVING_LANE: an ordinary same-direction lane outside an intersection.
+  UNKNOWN_LANE: a lane outside an intersection whose continuation or type is
+  uncertain. For ego, guess its continuation; for a side, guess its lane type.
+  Outside intersections, PROBABLY_LEFT / PROBABLY_RIGHT mean a bending lane;
+  shared-movement guesses belong to UNKNOWN_TURN_LANE.
+  OPPOSING_LANE / BUS_LANE / TRAM_SPACE / CYCLE_PATH / PARKING describe the
+  adjacent space's use. CURB is a curb boundary; NO_ROAD is a non-road boundary.
+  UNKNOWN_SPACE: the adjacent space's type is uncertain; guess its type.
+
+  LANE REASONS
+  For established lane labels, select the strongest direct evidence source:
+  SIGNS > ROAD_MARKS > TRAFFIC_LIGHTS > ROAD_GEOMETRY.
+  TRAFFIC_LIGHTS requires a lane-specific directional cue, not signal color alone.
+  CURB and NO_ROAD use NO_ROAD as their reason.
+  EVERY UNKNOWN_* value MUST have a matching PROBABLY_* reason. Give exactly one
+  best hypothesis; UNKNOWN, OCCLUDED, an empty reason or abstention is invalid.
+  PROBABLY_STRAIGHT_LEFT / PROBABLY_STRAIGHT_RIGHT each hypothesize a shared lane,
+  not two alternative answers. Hypotheses remain estimates and do not turn
+  missing measurements into facts or establish maneuver legality or clearance.
+
+annotation_notes:
+  - Reference labels must follow the decision order; schema validity alone does not establish scene understanding.
+  - Ambiguous action evidence requires manual adjudication before a reference is marked complete.
+  - Several acceptable lane hypotheses may be stored in the reference annotation, separately from the single-code model output.
+  - Existing sample labels are not migrated to this contract automatically.
+
+example:
+  action: WAIT
+  reason_codes: RED_CUE
+  scene: INTERSECTION
+  ego_lane: UNKNOWN_TURN_LANE
+  reason_code_ego_lane: PROBABLY_STRAIGHT
+  left_ego: TURN_LANE_STRAIGHT
+  reason_code_left: ROAD_MARKS
+  right_ego: CURB
+  reason_code_right: NO_ROAD
+
+response_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  title: CompactSceneLabelsV2
+  type: object
+  additionalProperties: false
+  required: [action, reason_codes, scene, ego_lane, reason_code_ego_lane, left_ego, reason_code_left, right_ego, reason_code_right]
+  properties:
+    action:
+      type: string
+      enum: [WAIT, CONTINUE_ROUTE, STOP, CONSIDER_PASSING_LEFT, CONSIDER_PASSING_RIGHT]
+    reason_codes:
+      type: string
+      enum: [RED_CUE, GREEN_CUE, ROADWORK, CROSSING, LOCAL_OBSTRUCTION_BLOCKS_ROAD, QUEUE, GAP_AVAILABLE, LEAD_MOVING]
+    scene:
+      type: string
+      enum: [INTERSECTION, URBAN_ROAD, RURAL_ROAD]
+    ego_lane:
+      type: string
+      enum: [TURN_LANE_STRAIGHT, TURN_LANE_LEFT, TURN_LANE_RIGHT, TURN_LANE_STRAIGHT_LEFT, TURN_LANE_STRAIGHT_RIGHT, UNKNOWN_TURN_LANE, DRIVING_LANE, UNKNOWN_LANE]
+    reason_code_ego_lane:
+      type: string
+      anyOf:
+        - {$ref: '#/$defs/lane_evidence'}
+        - {$ref: '#/$defs/direction_guess'}
+    left_ego: {$ref: '#/$defs/side'}
+    reason_code_left: {$ref: '#/$defs/side_reason'}
+    right_ego: {$ref: '#/$defs/side'}
+    reason_code_right: {$ref: '#/$defs/side_reason'}
+
+  $defs:
+    lane_evidence:
+      type: string
+      enum: [TRAFFIC_LIGHTS, SIGNS, ROAD_MARKS, ROAD_GEOMETRY]
+    direction_guess:
+      type: string
+      enum: [PROBABLY_STRAIGHT, PROBABLY_LEFT, PROBABLY_RIGHT, PROBABLY_STRAIGHT_LEFT, PROBABLY_STRAIGHT_RIGHT]
+    lane_type_guess:
+      type: string
+      enum: [PROBABLY_DRIVING_LANE, PROBABLY_OPPOSING_LANE, PROBABLY_BUS_LANE]
+    space_type_guess:
+      type: string
+      enum: [PROBABLY_DRIVING_LANE, PROBABLY_OPPOSING_LANE, PROBABLY_BUS_LANE, PROBABLY_TRAM_SPACE, PROBABLY_CYCLE_PATH, PROBABLY_PARKING, PROBABLY_CURB, PROBABLY_NO_ROAD]
+    side:
+      type: string
+      enum: [TURN_LANE_STRAIGHT, TURN_LANE_LEFT, TURN_LANE_RIGHT, TURN_LANE_STRAIGHT_LEFT, TURN_LANE_STRAIGHT_RIGHT, UNKNOWN_TURN_LANE, DRIVING_LANE, UNKNOWN_LANE, OPPOSING_LANE, BUS_LANE, TRAM_SPACE, CYCLE_PATH, PARKING, CURB, NO_ROAD, UNKNOWN_SPACE]
+    side_reason:
+      type: string
+      anyOf:
+        - {$ref: '#/$defs/lane_evidence'}
+        - {$ref: '#/$defs/direction_guess'}
+        - {$ref: '#/$defs/space_type_guess'}
+        - {const: NO_ROAD}
+
+  allOf:
+    # Every uncertain label requires a role-compatible hypothesis; known labels
+    # require evidence. TURN_LANE codes are restricted to intersection scenes.
+    - if: {properties: {ego_lane: {pattern: '^UNKNOWN_'}}}
+      then: {properties: {reason_code_ego_lane: {$ref: '#/$defs/direction_guess'}}}
+      else: {properties: {reason_code_ego_lane: {$ref: '#/$defs/lane_evidence'}}}
+    - if: {properties: {ego_lane: {pattern: '^(TURN_LANE_|UNKNOWN_TURN_LANE$)'}}}
+      then: {properties: {scene: {const: INTERSECTION}}}
+      else: {properties: {scene: {enum: [URBAN_ROAD, RURAL_ROAD]}}}
+    - if: {properties: {ego_lane: {const: UNKNOWN_LANE}}}
+      then:
+        properties:
+          reason_code_ego_lane: {enum: [PROBABLY_STRAIGHT, PROBABLY_LEFT, PROBABLY_RIGHT]}
+
+    - if: {properties: {left_ego: {pattern: '^UNKNOWN_'}}}
+      then: {properties: {reason_code_left: {pattern: '^PROBABLY_'}}}
+      else:
+        if: {properties: {left_ego: {enum: [CURB, NO_ROAD]}}}
+        then: {properties: {reason_code_left: {const: NO_ROAD}}}
+        else: {properties: {reason_code_left: {$ref: '#/$defs/lane_evidence'}}}
+    - if: {properties: {left_ego: {const: UNKNOWN_TURN_LANE}}}
+      then: {properties: {reason_code_left: {$ref: '#/$defs/direction_guess'}}}
+    - if: {properties: {left_ego: {const: UNKNOWN_LANE}}}
+      then: {properties: {reason_code_left: {$ref: '#/$defs/lane_type_guess'}}}
+    - if: {properties: {left_ego: {const: UNKNOWN_SPACE}}}
+      then: {properties: {reason_code_left: {$ref: '#/$defs/space_type_guess'}}}
+    - if: {properties: {left_ego: {pattern: '^(TURN_LANE_|UNKNOWN_TURN_LANE$)'}}}
+      then: {properties: {scene: {const: INTERSECTION}}}
+    - if: {properties: {left_ego: {enum: [DRIVING_LANE, UNKNOWN_LANE]}}}
+      then: {properties: {scene: {enum: [URBAN_ROAD, RURAL_ROAD]}}}
+
+    - if: {properties: {right_ego: {pattern: '^UNKNOWN_'}}}
+      then: {properties: {reason_code_right: {pattern: '^PROBABLY_'}}}
+      else:
+        if: {properties: {right_ego: {enum: [CURB, NO_ROAD]}}}
+        then: {properties: {reason_code_right: {const: NO_ROAD}}}
+        else: {properties: {reason_code_right: {$ref: '#/$defs/lane_evidence'}}}
+    - if: {properties: {right_ego: {const: UNKNOWN_TURN_LANE}}}
+      then: {properties: {reason_code_right: {$ref: '#/$defs/direction_guess'}}}
+    - if: {properties: {right_ego: {const: UNKNOWN_LANE}}}
+      then: {properties: {reason_code_right: {$ref: '#/$defs/lane_type_guess'}}}
+    - if: {properties: {right_ego: {const: UNKNOWN_SPACE}}}
+      then: {properties: {reason_code_right: {$ref: '#/$defs/space_type_guess'}}}
+    - if: {properties: {right_ego: {pattern: '^(TURN_LANE_|UNKNOWN_TURN_LANE$)'}}}
+      then: {properties: {scene: {const: INTERSECTION}}}
+    - if: {properties: {right_ego: {enum: [DRIVING_LANE, UNKNOWN_LANE]}}}
+      then: {properties: {scene: {enum: [URBAN_ROAD, RURAL_ROAD]}}}
+
+    # STOP and WAIT share stop reasons but differ by the observed ego motion.
+    # Motion and signal relevance must be checked against the input separately.
+    - if: {properties: {action: {enum: [STOP, WAIT]}}}
+      then:
+        properties:
+          reason_codes: {enum: [RED_CUE, ROADWORK, CROSSING, LOCAL_OBSTRUCTION_BLOCKS_ROAD, QUEUE]}
+    - if: {properties: {action: {const: CONTINUE_ROUTE}}}
+      then:
+        properties:
+          reason_codes: {enum: [GREEN_CUE, GAP_AVAILABLE, LEAD_MOVING]}
+    - if: {properties: {action: {enum: [CONSIDER_PASSING_LEFT, CONSIDER_PASSING_RIGHT]}}}
+      then:
+        properties:
+          reason_codes: {enum: [ROADWORK, LOCAL_OBSTRUCTION_BLOCKS_ROAD]}

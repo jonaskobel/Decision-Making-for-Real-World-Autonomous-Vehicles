@@ -9,10 +9,27 @@ import yaml
 from .types import ModelResult, PreparedPrompt
 
 
-def annotation_draft(sample_id: str, action_set: str) -> dict:
+def annotation_fields(response_schema: dict | None) -> list[str]:
+    """Select the manual reference's minimum fields without changing the schema.
+
+    Args: response_schema is the chosen contract, or None for legacy callers.
+    Returns: Legacy decision fields, or all required fields of a newer contract.
+    """
+    legacy = ["scene_interpretation", "recommendation"]
+    if response_schema is None or set(legacy).issubset(
+        response_schema.get("properties", {})
+    ):
+        return legacy
+    return list(response_schema["required"])
+
+
+def annotation_draft(
+    sample_id: str, action_set: str, response_schema: dict | None = None
+) -> dict:
     """Prepare an empty manual annotation, never inferred from model output.
 
-    Args: sample_id and action_set identify the annotation's evaluation contract.
+    Args: sample_id and action_set identify the evaluation contract;
+        response_schema supplies its fields, defaulting to the legacy contract.
     Returns: A draft requiring a human description and expected decisions.
     """
     return {
@@ -21,7 +38,7 @@ def annotation_draft(sample_id: str, action_set: str) -> dict:
         "action_set": action_set,
         "status": "draft",
         "description": "",
-        "expected": {"scene_interpretation": None, "recommendation": None},
+        "expected": {name: None for name in annotation_fields(response_schema)},
     }
 
 
@@ -72,7 +89,7 @@ def ground_truth_status(
         return "invalid", ["expected must be a mapping"]
 
     schema = dict(prompt.response_schema)
-    schema["required"] = ["scene_interpretation", "recommendation"]
+    schema["required"] = annotation_fields(prompt.response_schema)
     errors = schema_errors(expected, schema)
 
     if (
