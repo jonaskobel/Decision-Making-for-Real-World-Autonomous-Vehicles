@@ -152,6 +152,8 @@ src/llm_pipeline/
 │       ├── full_json.py
 │       ├── compact_facts.py
 │       ├── maneuver_alternatives.py
+│       ├── minimal_facts.py
+│       ├── readable_scene.py
 │       └── staged_assessment.py
 ├── inference/
 │   ├── registry.py       Vorhandene Modellwrapper adaptieren
@@ -234,6 +236,10 @@ def build_prompt(
 | `compact_facts_v1` | Abschnitte für Ego, Route, Spur, Objekte, Verkehr und Messkontext. |
 | `maneuver_alternatives_v1` | Fakten zuerst nach Manöveralternativen angeordnet; vollständige relevante Fakten folgen. |
 | `staged_assessment_v1` | Drei Bewertungsanweisungen und strukturierte Szenendaten in einem einzigen Modellaufruf. |
+| `minimal_facts_v1` | Sparse named facts, three significant digits and one line per actor; paired with the compact action-only resources. |
+| `minimal_facts_v2` | Same sparse renderer, explicitly paired with the new five-action bypass contract and short system prompt. |
+| `readable_scene_v1` | One measurement per line, spatial words, descriptive relevance terms and natural-language definitions for five actions. |
+| `readable_scene_single_line_v1` | Same renderer and resources, one complete line per actor; other sections retain their readable layout. |
 
 Die Templates besitzen kleine Hilfsfunktionen, beispielsweise
 `describe_ego`, `describe_objects` und `describe_current_corridor`.
@@ -246,6 +252,13 @@ ergänzen, keine Dateien laden und keine Modellentscheidung vorwegnehmen.
 Neue fachliche Berechnungen gehören in die Szenenanalyse.
 
 `None` bleibt im JSON `null` und in der Faktendarstellung `unknown`.
+The opt-in `minimal_facts_v1` presentation instead omits unknown mapping fields,
+with missing=unknown defined in its system prompt. It preserves false/zero,
+positional null placeholders and duration lower bounds; archived SampleData
+retains its original schema and precision.
+`readable_scene_v1` also omits unknown optional fields, while explicitly reporting
+unknown ego signal state. It preserves positive duration bounds with conservative
+truncation and includes known route/left-lane facts as readable lines.
 Ein unbekannter rückwärtiger Abstand wird nicht als sicher oder unsicher geraten.
 Leere Beobachtungslisten sind keine Abwesenheitsbelege.
 

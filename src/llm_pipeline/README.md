@@ -1,6 +1,6 @@
 # LLM Pipeline
 
-Diese Erweiterung verarbeitet gespeicherte Scene-Pipeline-Samples. Vier
+Diese Erweiterung verarbeitet gespeicherte Scene-Pipeline-Samples. Versionierte
 Python-Templates erzeugen dynamische Prompt-Strings aus denselben relevanten
 Objekten, einem versionierten System-Prompt und einem gemeinsamen Aktionsset.
 
@@ -107,6 +107,243 @@ the action directory. Resources without a short override keep their original
 schema-rendering behavior.
 V1/v2 prompt formats and existing references retain their contracts. Selecting
 the new config is explicit; reload notebook imports/configuration as described above.
+
+## Minimal input and action-only output
+
+`experiments/configs/compact_actions_v1.yaml` selects one new `minimal_facts_v1`
+variant with `compact_advisor_v1` and `compact_actions_v1`. It reuses the seven
+existing maneuver codes, returning only `{"action":"WAIT"}` (or another allowed
+action). No scene labels, reason codes, object references or explanations are
+requested in the answer. The schema validates the single field without entering
+the model prompt. Both existing models use `max_tokens: 64`, thinking disabled
+and the previous temperature of 0.2.
+
+Input uses one short line per section and selected object. For example:
+
+```text
+ego v=0 gear=DRIVE wait>=5
+left same_dir=true legal=true rear_safe=false
+camera attached=true age=0.05
+objects:
+O1 car f=12.3 l=-0.2 v=0 vx=0 stop>=5 block=true
+```
+
+Unknown mapping fields and entirely unknown sections are omitted; the system
+defines missing information as unknown. Known false/zero values remain. Signed
+forward/left coordinates and longitudinal ground velocity retain their signs.
+`stop>=` / `wait>=` preserve observed lower bounds; false bound flags remain
+explicit. Numbers use three significant digits; source files and saved run
+snapshots keep their original precision. Distance is omitted only when both
+planar coordinates exist. Available route/lane facts, signal observations,
+planner-reference distinction, camera attachment/age, geometry availability and
+uncertain-exclusion counts remain. Positional arrays keep null placeholders.
+
+Absolute times, topics, schema versions, planner world geometry, repeated
+definitions/relevance reasons and empty activity cues are omitted from this
+presentation. No lanes or scene labels are inferred by the formatter. Original
+SampleData and existing variants are unchanged. Preview, field guide and measured
+text token counts: [compact_actions_v1](../../experiments/previews/compact_actions_v1/README.md).
+
+Inspect a prompt directly, without model loading or output writes:
+
+```python
+experiment = load_config(PROJECT_ROOT / "experiments/configs/compact_actions_v1.yaml")
+prompt = PromptBuilder(experiment.resources).build(loaded_sample, experiment.variants[0])
+print(prompt.text)
+```
+
+Restart an already running notebook kernel before selecting the newly registered
+template, then reload the experiment configuration.
+
+Run the new experiment through the existing repeat runner when ready (from the
+repository root):
+
+```bash
+python runs/run_001.py \
+  --sample samples/samples_profile_mvp/training \
+  --models compact_actions_v1 \
+  --n-runs 5
+```
+
+Old v2/v3 annotations belong to a different action-set contract and are reported
+as incompatible. Create separate action-only references if semantic accuracy is
+to be scored. A shorter prompt/output does not establish runtime or accuracy
+improvements; image processing and generation still need a measured model run.
+
+## Five-action compact variant
+
+Use `experiments/configs/compact_actions_v2.yaml` with the new registered
+`minimal_facts_v2` template, `compact_advisor_v2` and `compact_actions_v2`:
+
+```text
+WAIT
+STOP
+CONTINUE_ROUTE
+CONSIDER_PASSING_LEFT
+CONSIDER_PASSING_RIGHT
+```
+
+PASSING now includes bypass candidates using an adjacent lane or other driveable
+side space. The model chooses a side without separately classifying a lane-change
+action. CONSIDER still proposes a planner check, rather than execution. The
+short system/action instructions and strict schema use this five-action contract;
+the answer remains only `{"action":"CODE"}`. `minimal_facts_v2` reuses the same
+sparse-facts renderer, preserving scene/lane/object evidence and image handling.
+The older seven-action variant remains available for comparisons.
+
+Full example text and compact facts for the previously run single sample:
+[compact_actions_v2 preview](../../experiments/previews/compact_actions_v2/README.md).
+The two models keep max_tokens=64, temperature=0.2 and thinking disabled.
+Use `--models compact_actions_v2` in the single-sample command; do not pass the
+training root unless a complete training batch is intended. Restart an existing
+notebook kernel and reload configuration before selecting the new template ID.
+References must identify the new action set; old annotations are not migrated.
+
+## Readable scene prompt
+
+`experiments/configs/readable_actions_v1.yaml` pairs the new `readable_scene_v1`
+template with `readable_advisor_v1` and `readable_actions_v1`. It generates the
+approved line-oriented English prompt directly from `LoadedSample.data`:
+
+```text
+EGO
+speed 1.7m/s
+waiting for 0.0s
+objects blocking: O2, O4
+
+OBJECTS
+
+id O1: car
+0.8m behind
+3.3m left
+total speed: 10.0m/s
+velocity along ego heading: +10.0m/s
+stationary for 0s
+ego relation: nearby, predicted path near corridor
+```
+
+Every selected object gets a block; identities and order stay unchanged.
+Relevance terms are descriptive aliases of the existing selection reasons, not
+newly inferred causes. They appear under `ego relation:`, including `nearby`
+when supplied. Trigger objects get a separate line, `This object triggered the
+sample.`, describing sample generation rather than model execution.
+Optional route/left-lane facts appear as readable lines
+when known, including explicit yes/no and zero. Unknown optional fields and
+irrelevant export metadata are omitted. Known object lanes, conflict flags and
+nonempty activity cues remain available. Signal text distinguishes planner
+references, measured stop-line distance and an ego-associated color; otherwise
+ego's signal state remains explicitly unknown.
+
+Ordinary measurements use one decimal; sub-resolution nonzero values keep
+their sign and a significant digit. Positive duration lower bounds are truncated
+conservatively to two decimal places, or finer for tiny values, and use
+`at least`. Exact source precision remains in SampleData and normal run snapshots.
+The renderer never modifies the source. The previous compact variants retain
+their formats and resources.
+
+```python
+experiment = load_config(PROJECT_ROOT / "experiments/configs/readable_actions_v1.yaml")
+prompt = PromptBuilder(experiment.resources).build(loaded_sample, experiment.variants[0])
+print(prompt.text)
+```
+
+Use `--models readable_actions_v1` in the existing single-sample runner command.
+Restart an existing notebook kernel and reload configuration to register the
+new template. The config uses the same two models, 64 output tokens,
+temperature=0.2 and thinking disabled. Answers still contain exactly one of the
+five action codes in `{"action":"CODE"}`; separate references must identify
+`readable_actions_v1`. No annotation migration is performed.
+
+Complete scene2.1 example and usage:
+[readable_actions_v1 preview](../../experiments/previews/readable_actions_v1/README.md).
+
+## One line per readable object
+
+Use `experiments/configs/readable_actions_single_line_v1.yaml` for the additional
+`readable_scene_single_line_v1` template. It uses the same readable system prompt,
+five-action set, measurements and descriptive terms, but places every complete
+object block on one line:
+
+```text
+OBJECTS
+id O1: car 0.8m behind 3.3m left total speed: 10.0m/s velocity along ego heading: +10.0m/s stationary for 0s ego relation: nearby, predicted path near corridor
+```
+
+For a trigger object, `This object triggered the sample.` follows its facts on
+the same line. Other section headings and bodies retain the readable layout;
+EGO, optional route/lane context, traffic signals, ACTIONS and OUTPUT remain
+separate sections. The original `readable_scene_v1` template still renders one
+measurement per line. Both versions use the same response schema and references.
+
+Select `--models readable_actions_single_line_v1` in the existing single-sample
+command. This config selects only the new layout, with the same two models,
+64 output tokens, temperature 0.2 and thinking disabled. Restart an existing
+notebook kernel and reload configuration before using the new registered ID.
+
+Complete preview and measured token counts:
+[readable single-line preview](../../experiments/previews/readable_actions_single_line_v1/README.md).
+
+## Repeat scene samples with separate startup timing
+
+The new runner keeps the scene → model → repetition → sample → prompt-variant
+loops visible in `dev/run_repeated.py`. For example, from the project directory:
+
+```bash
+python dev/run_repeated.py \
+  --sample samples/samples_profile_mvp/training \
+  --models scene_labels_v3 \
+  --n-runs 5
+```
+
+`--sample` / `--samples` accepts one or more sample directories or parent roots.
+`--config` is an alias for `--models`; either accepts a configuration name or
+YAML path. `--run-id` optionally supplies the experiment prefix. `n_runs` defaults
+to 1 and must be a positive integer. Every configured model and prompt variant
+runs; total requests are samples × repetitions × models × variants.
+
+Samples are grouped by scene ID within the same export directory and sorted by
+their numeric decision timestamp. Thus t0 and t0+n are different samples of a
+scene, while repetitions reuse the exact prompt text and frozen image bytes.
+Different export directories remain separate even when their scene IDs match.
+
+For each scene/model pair, the runner creates a session, measures `session.load()`
+once, executes all repetitions, then unloads in `finally`. Preparation precedes
+model loading. Startup excludes the factory's backend import/session creation.
+Per-request `result.json.elapsed_s` includes image decoding, input preparation
+and generation; it excludes startup, validation and output writing. No warmup,
+seed reset or conversation history is added by this runner.
+
+Outputs retain the existing layout:
+
+```text
+sample_.../llm_runs/<experiment>_rep001/
+├── repeat_context.json
+├── prepared.json
+├── prompts/<variant>/...
+├── models/<model>/<variant>/result.json
+├── models/<model>/<variant>/validation.json
+├── review.md
+└── completed.json
+```
+
+`repeat_context.json` records scene/export, sample timestamp, repetition and
+startup-session references. Each scene/model has one canonical
+`startup_<model-config-id>.json`, stored in that scene's earliest sample's first
+repetition root. It contains `startup_s`, model identity and load diagnostics.
+Other repetitions refer to the same record; they do not represent fresh startups.
+Reviews and completion markers are written after all configured models finish.
+Existing annotations and run directories are preserved. Startup or file errors
+propagate after cleanup; unfinished roots have no completion marker. Generation
+errors retain partial output and allow subsequent requests to continue.
+
+Each request log also shows the validated decision, for example
+`inference=7.985 s status=ok action=CONSIDER_PASSING_LEFT`. The runner reuses
+the parsed validation result, including legacy `recommendation` contracts.
+`action=INVALID` means generation or schema validation failed; `action=N/A`
+means a valid custom contract has no action/recommendation field. Raw answers
+and validation details remain in their existing output files. This applies to
+both `dev/run_repeated.py` and `runs/run_001.py`. An already running Python
+process keeps its loaded code; the added field takes effect on a new start.
 
 Beim ersten Vorbereiten entsteht im Sample-Ordner eine leere
 `ground_truth.yaml`. Diese manuell ausfüllen. Der nächste Modelllauf übernimmt

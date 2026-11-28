@@ -1,0 +1,16 @@
+resources: ..
+variants:
+- id: minimal_facts
+  template: minimal_facts_v2
+  system_prompt: compact_advisor_v2
+  action_set: compact_actions_v2
+  include_image: true
+models:
+- id: qwen35_9b
+  max_tokens: 64
+  temperature: 0.2
+  enable_thinking: false
+- id: gemma4_12b
+  max_tokens: 64
+  temperature: 0.2
+  enable_thinking: false

@@ -1,0 +1,17 @@
+# Same readable facts and five actions; one complete line per object.
+resources: ..
+variants:
+- id: readable_scene_single_line
+  template: readable_scene_single_line_v1
+  system_prompt: readable_advisor_v1
+  action_set: readable_actions_v1
+  include_image: true
+models:
+- id: qwen35_9b
+  max_tokens: 64
+  temperature: 0.2
+  enable_thinking: false
+- id: gemma4_12b
+  max_tokens: 64
+  temperature: 0.2
+  enable_thinking: false

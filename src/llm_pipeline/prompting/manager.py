@@ -6,6 +6,8 @@ from .templates import (
     compact_facts,
     maneuver_alternatives,
     staged_assessment,
+    minimal_facts,
+    readable_scene,
 )
 
 
@@ -37,4 +39,8 @@ def default_templates() -> tuple[Template, ...]:
         Template("staged_assessment_v2", staged_assessment.build_scene_prompt),
         Template("maneuver_alternatives_v3", maneuver_alternatives.build_scene_prompt),
         Template("staged_assessment_v3", staged_assessment.build_justification_prompt),
+        Template("minimal_facts_v1", minimal_facts.build_prompt),
+        Template("minimal_facts_v2", minimal_facts.build_prompt),
+        Template("readable_scene_v1", readable_scene.build_prompt),
+        Template("readable_scene_single_line_v1", readable_scene.build_single_line_prompt),
     )

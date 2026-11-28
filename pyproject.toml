@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+notebook = ["ipykernel", "ipywidgets>=8"]
 video = ["av>=14"]
 
 [tool.setuptools.packages.find]

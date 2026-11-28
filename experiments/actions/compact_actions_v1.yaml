@@ -1,0 +1,19 @@
+id: compact_actions_v1
+status: draft
+compatibility:
+  system_prompt: compact_advisor_v1
+  templates: [minimal_facts_v1]
+text: |-
+  WAIT=remain stopped; STOP=stop moving ego; CONTINUE_ROUTE=follow route.
+  CONSIDER_LANE_CHANGE_LEFT,CONSIDER_LANE_CHANGE_RIGHT=evaluate adjacent same-direction lane.
+  CONSIDER_PASSING_LEFT,CONSIDER_PASSING_RIGHT=evaluate other driveable side space.
+  Ego red/stop/crossing/queue takes priority. Local obstruction: consider a supported usable side, left first; unknown rear data alone is not a veto. If blocked without a candidate, WAIT/STOP; otherwise CONTINUE_ROUTE.
+output_instructions: 'Return only {"action":"CODE"}.'
+response_schema:
+  type: object
+  additionalProperties: false
+  required: [action]
+  properties:
+    action:
+      type: string
+      enum: [WAIT, STOP, CONTINUE_ROUTE, CONSIDER_LANE_CHANGE_LEFT, CONSIDER_LANE_CHANGE_RIGHT, CONSIDER_PASSING_LEFT, CONSIDER_PASSING_RIGHT]

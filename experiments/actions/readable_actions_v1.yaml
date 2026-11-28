@@ -1,0 +1,23 @@
+id: readable_actions_v1
+status: draft
+compatibility:
+  system_prompt: readable_advisor_v1
+  templates: [readable_scene_v1, readable_scene_single_line_v1]
+text: |-
+  WAIT: Ego is stopped and the corridor is blocked. Remain stopped if no alternative is currently available.
+  STOP: Ego is moving toward a blocked corridor and no alternative is currently available. Bring ego to a stop.
+  CONTINUE_ROUTE: The corridor is clear, or the gap to the object ahead is sufficient to continue following the route.
+  CONSIDER_PASSING_LEFT: The corridor is blocked and a lane on the left appears available and is not a turn lane. Ask the planner to evaluate passing the obstruction on the left.
+  CONSIDER_PASSING_RIGHT: The corridor is blocked and a lane on the right appears available and is not a turn lane. Ask the planner to evaluate passing the obstruction on the right.
+  Respect applicable stop and priority cues.
+  Prefer left if both passing alternatives qualify.
+  A passing action requests a planner check, not immediate execution.
+output_instructions: 'Return only {"action":"CODE"}.'
+response_schema:
+  type: object
+  additionalProperties: false
+  required: [action]
+  properties:
+    action:
+      type: string
+      enum: [WAIT, STOP, CONTINUE_ROUTE, CONSIDER_PASSING_LEFT, CONSIDER_PASSING_RIGHT]
