@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from scene_pipeline.output.data import build_sample_data
+from scene_pipeline.io.camera_views import side_image_filename
 from .types import LoadedSample
 
 
@@ -21,11 +22,13 @@ class SampleLoader:
         directory = Path(directory).resolve()
         manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
         scene = json.loads((directory / "scene.json").read_text(encoding="utf-8"))
-        data = build_sample_data(scene, manifest)
         data_path = directory / "sample_data.json"
-
+        saved = None
         if data_path.exists():
             saved = json.loads(data_path.read_text(encoding="utf-8"))
+        extensions = None if saved is None else saved.get("extensions")
+        data = build_sample_data(scene, manifest, extensions)
+        if saved is not None:
             if saved != data.to_dict():
                 raise ValueError(f"Inconsistent sample_data.json in {directory}")
 
@@ -37,13 +40,33 @@ class SampleLoader:
         ):
             raise ValueError(f"Manifest references a missing camera image: {directory}")
 
+        images = self._image_views(directory, data.extensions)
+        if image.is_file():
+            images["front"] = image
         return LoadedSample(
             manifest["sample_id"],
             directory,
             data,
             image if image.is_file() else None,
             manifest,
+            images,
         )
+
+    @staticmethod
+    def _image_views(directory: Path, extensions: dict) -> dict[str, Path]:
+        """Resolve only declared available side images with canonical basenames."""
+        images = {}
+        for view, metadata in extensions.get("cameras", {}).items():
+            filename = side_image_filename(view)
+            if metadata.get("status") != "available":
+                continue
+            if metadata.get("file") != filename:
+                raise ValueError(f"Invalid camera filename for {view}")
+            image = directory / filename
+            if not image.is_file() or image.resolve().parent != directory:
+                raise ValueError(f"Missing or external camera image: {image}")
+            images[view] = image
+        return images
 
 
 def discover_samples(paths: list[str | Path]) -> tuple[Path, ...]:

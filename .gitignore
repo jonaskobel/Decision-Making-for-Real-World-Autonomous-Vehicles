@@ -36,6 +36,7 @@ ENV/
 playground/
 
 dump/
+agents/
 backlog/
 /analysis
 cache/
@@ -43,6 +44,7 @@ samples/
 log/
 *.tmp
 *.temp
+videos/
 
 # Projektlokale Codex-Installation, npm-Cache und Laufzeitzustand
 agents/.runtime/

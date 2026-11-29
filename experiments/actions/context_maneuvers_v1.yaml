@@ -1,0 +1,39 @@
+id: context_maneuvers_v1
+compatibility:
+  system_prompt: context_advisor_v1
+  templates:
+    - compact_history_v1
+    - compact_context_v1
+    - structured_history_v1
+text: |
+  WAIT: Remain stopped when a supported obstruction or priority reason warrants waiting and no supported alternative is available.
+  STOP: Ask moving ego to stop when current evidence warrants stopping and no supported alternative is available.
+  CONTINUE_ROUTE: Continue following the route when the supplied evidence supports proceeding or following with a sufficient gap.
+  CONSIDER_PASSING_LEFT: Ask the planner to evaluate a supported opportunity to pass a local obstruction on the left.
+  CONSIDER_PASSING_RIGHT: Ask the planner to evaluate a supported opportunity to pass a local obstruction on the right.
+  Passing requests planner checks, never immediate execution. Unknown rear clearance alone is not a veto on a candidate; it remains a required planner check.
+  Prefer left when both passing alternatives qualify. Missing selected actors or absent conflict reports do not establish clearance.
+output_instructions: |
+  Return only JSON with exactly action, supporting_object_ids and reason.
+  Example shape: {"action":"CODE","supporting_object_ids":[],"reason":"One short sentence based on supplied evidence."}
+  Select one defined action; list only current object IDs used as evidence (or []); keep reason within 200 characters.
+response_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  title: ContextManeuverRecommendation
+  type: object
+  additionalProperties: false
+  required: [action, supporting_object_ids, reason]
+  properties:
+    action:
+      type: string
+      enum: [WAIT, STOP, CONTINUE_ROUTE, CONSIDER_PASSING_LEFT, CONSIDER_PASSING_RIGHT]
+    supporting_object_ids:
+      type: array
+      uniqueItems: true
+      maxItems: 12
+      items:
+        type: string
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 200

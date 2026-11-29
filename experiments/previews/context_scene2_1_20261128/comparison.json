@@ -1,0 +1,44 @@
+[
+  {
+    "experiment": "compact_history",
+    "profile": "profile_02.yml",
+    "decision_time_ns": "1781682450680247877",
+    "selected": 4,
+    "observed": 4,
+    "omitted": null,
+    "prompt_characters": 4488,
+    "history_ages_s": [
+      4.422598215,
+      2.421929869
+    ],
+    "sample_directory": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/prompt_previews/context_scene2_1_20261128/compact_history/sample_2eb82ddfc75400da",
+    "real_run_directory": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/prompt_previews/context_scene2_1_20261128/compact_history"
+  },
+  {
+    "experiment": "balanced_objects",
+    "profile": "profile_balanced_context.yml",
+    "decision_time_ns": "1781682450680247877",
+    "selected": 4,
+    "observed": 4,
+    "omitted": 0,
+    "prompt_characters": 3913,
+    "history_ages_s": [],
+    "sample_directory": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/prompt_previews/context_scene2_1_20261128/balanced_objects/sample_07951643bd19c3bb",
+    "real_run_directory": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/prompt_previews/context_scene2_1_20261128/balanced_objects"
+  },
+  {
+    "experiment": "structured_history",
+    "profile": "profile_balanced_context.yml",
+    "decision_time_ns": "1781682450680247877",
+    "selected": 4,
+    "observed": 4,
+    "omitted": 0,
+    "prompt_characters": 4553,
+    "history_ages_s": [
+      4.422598215,
+      2.421929869
+    ],
+    "sample_directory": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/prompt_previews/context_scene2_1_20261128/structured_history/sample_07951643bd19c3bb",
+    "real_run_directory": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/prompt_previews/context_scene2_1_20261128/structured_history"
+  }
+]

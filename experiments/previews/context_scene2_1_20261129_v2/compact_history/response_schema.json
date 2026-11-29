@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ContextManeuverRecommendation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "action",
+    "supporting_object_ids",
+    "reason"
+  ],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "HALT",
+        "CONTINUE_ROUTE",
+        "CONSIDER_PASSING_LEFT",
+        "CONSIDER_PASSING_RIGHT",
+        "ABSTAIN"
+      ]
+    },
+    "supporting_object_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "enum": [
+          "O1",
+          "O2",
+          "O3"
+        ]
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    }
+  }
+}

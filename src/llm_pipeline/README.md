@@ -8,6 +8,75 @@ Die vollständige Beschreibung steht in [ARCHITEKTUR.md](ARCHITEKTUR.md).
 Die vorgelagerte Sample-Erzeugung beschreibt
 [Scene Pipeline](../scene_pipeline/ARCHITEKTUR.md).
 
+Neu erzeugte Samples können zusätzlich `data.extensions` enthalten.
+`SampleLoader` erhält diese Daten und bietet gespeicherte Bildpfade über
+`loaded.images` an; `loaded.image` bleibt das Frontbild. Alle bisher registrierten
+Templates erhalten weiterhin die alte Datenansicht: zusätzlicher Kontext,
+Historie und Seitenbilder verändern ihre Prompttexte oder Bildanhänge nicht.
+Für spätere Experimente kann ein ausdrücklich registriertes
+`Template(..., include_extensions=True)` auf den gespeicherten Kontext zugreifen.
+Das aktiviert noch keine Mehrbild-Inferenz. Vorbereitete Läufe kopieren vorhandene
+Seitenbilder als Datenartefakte; das bisherige Modell erhält weiterhin nur das
+Frontbild gemäß `include_image`.
+
+## Drei kontrollierte Kontext-Beispiele für scene2.1
+
+Die Starter erzeugen jeweils ein Sample und einen sichtbaren Beispielprompt,
+ohne Modelle zu laden oder Annotationen anzulegen:
+
+```bash
+python runs/scene_run_compact_history.py
+python runs/scene_run_balanced_objects.py
+python runs/scene_run_structured_history.py
+```
+
+| Starter | Szenenprofil | Neue Darstellung |
+|---|---|---|
+| `scene_run_compact_history.py` | `profile_02` | kompakter aktueller Zustand plus kurze Historie |
+| `scene_run_balanced_objects.py` | `profile_balanced_context` | kompakter aktueller Zustand mit ausgewogenerer Auswahl, ohne Historie |
+| `scene_run_structured_history.py` | `profile_balanced_context` | gegliederter Prompt mit Auswahlgruppen und kurzer Historie |
+
+Standardmäßig verwenden die Starter `context_maneuvers_v1` mit fünf Aktionen.
+Mit `--prompt-version 2` verwenden sie `HALT` für Anhalten oder Stehenbleiben
+und `ABSTAIN` für unzureichende Evidenz. Beide Versionen geben `action`, aktuelle
+`supporting_object_ids` und eine kurze `reason` aus. Die Experimentdateien für
+Previews enthalten `models: []`.
+
+Ohne Zeitoption wird das erste bestätigte Sample der Szene verwendet. Die
+Triggerparameter und das 5-s-Fenster sind in beiden Profilen gleich. Ist die
+externe Platte aus `scenes/scenes.yml` nicht verfügbar, wird für `scene2.1` der
+vorhandene lokale Ordner `~/Documents/Semesterarbeit/scen2/scen2.1` verwendet.
+Explizite Eingaben und ein gemeinsamer Vergleichszeitpunkt sind ebenfalls möglich:
+
+```bash
+python runs/scene_run_compact_history.py --prompt-version 2 --timestamp-ns 1781682474680247877 --no-plots
+python runs/scene_run_balanced_objects.py --prompt-version 2 --timestamp-ns 1781682474680247877 --no-plots
+python runs/scene_run_structured_history.py --prompt-version 2 --timestamp-ns 1781682474680247877 --no-plots
+```
+
+`--timestamp-ns` wählt einen absoluten inklusiven Empfangszeitpunkt. Alternativ
+wählt `--offset-s` den Abstand zum ersten Empfang auf einem ausgewählten Topic.
+`--bag` gibt einen Aufnahmepfad vor.
+`--output` muss ein neues Verzeichnis benennen. Standardmäßig liegt jeder Lauf
+in einem eigenen Ordner unter `samples/prompt_previews/`. Dort stehen `prompt.txt`,
+`response_schema.json`, `prompt_provenance.json`, aufgelöste Experiment- und
+Szenenkonfiguration sowie `preview.json`; der Sample-Unterordner enthält die
+Szenendaten und verfügbaren Kamerabilder. Nur das Frontbild wird angehängt.
+
+Die kurze Historie wählt tatsächliche Beobachtungen ungefähr 4 s und 2 s vor der
+Entscheidung. Tatsächliches Alter und fehlende Beobachtungen bleiben sichtbar.
+Zuordnung erfolgt über Track-IDs; im Prompt stehen ausschließlich aktuelle
+Kurz-IDs. v2 zeigt eine Zeile pro direktem Entscheidungsobjekt und verwendet
+für historische Positionen den aktuellen Ego-Bezug bei einem gemeinsamen
+Weltframe (`map` oder `odom`). Ist der Framebezug unbekannt, bleibt eine
+beobachtete Geschwindigkeit nutzbar. Die Alter bezeichnen Zeitpunkte der
+gespeicherten Szenenzustände. Der Prognoseblock fasst räumliche Korridornähe
+und Status der zeitlichen Konfliktprüfung separat zusammen.
+
+Das kombinierte Beispiel verändert sowohl Auswahl als auch Darstellung und
+Historienumfang. Die drei Previews sind deshalb Anschauungsbeispiele, kein
+Nachweis eines kausalen Qualitätsvorteils einer einzelnen Änderung.
+
 ## Einstieg
 
 Alle Befehle im Repository ausführen. Ein konkretes Sample oder einen einzelnen

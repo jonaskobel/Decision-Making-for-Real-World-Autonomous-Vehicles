@@ -77,6 +77,8 @@ class PromptBuilder:
                 f"{sample.sample_id}: variant {variant.id} requires an image"
             )
         data = deepcopy(sample.data)
+        if not template.include_extensions:
+            data = replace(data, extensions={})
         data = replace(
             data, camera=dict(data.camera, attached_to_prompt=image is not None)
         )

@@ -6,6 +6,8 @@ from .templates import (
     compact_facts,
     maneuver_alternatives,
     staged_assessment,
+    context_prompts,
+    context_prompts_v2,
 )
 
 
@@ -37,4 +39,10 @@ def default_templates() -> tuple[Template, ...]:
         Template("staged_assessment_v2", staged_assessment.build_scene_prompt),
         Template("maneuver_alternatives_v3", maneuver_alternatives.build_scene_prompt),
         Template("staged_assessment_v3", staged_assessment.build_justification_prompt),
+        Template("compact_history_v1", context_prompts.compact_history, include_extensions=True),
+        Template("compact_context_v1", context_prompts.compact_current, include_extensions=True),
+        Template("structured_history_v1", context_prompts.structured_history, include_extensions=True),
+        Template("compact_history_v2", context_prompts_v2.compact_history, include_extensions=True),
+        Template("compact_context_v2", context_prompts_v2.compact_current, include_extensions=True),
+        Template("structured_history_v2", context_prompts_v2.structured_history, include_extensions=True),
     )

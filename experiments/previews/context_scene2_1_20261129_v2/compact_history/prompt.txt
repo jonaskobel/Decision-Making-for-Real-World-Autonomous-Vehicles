@@ -1,0 +1,39 @@
+TASK AND ACTIONS
+Recommend one action for the current Autoware scene using the supplied facts and any attached front image. Your recommendation advises the planner.
+Use recorded history when supplied to understand changes. Refer to current object IDs as evidence. Treat the existing planner intent as context for your decision.
+Treat clearance as unknown where evidence is missing. Corridor overlap describes a geometric relation. Treat a stop's cause as unknown when only its duration is available.
+Choose the first applicable rule:
+1. HALT: Stop if moving and stay stopped if stationary. Use when an immediate hazard or stop obligation requires a stop, or when an obstruction or yielding requires stopping and neither continuing nor a passing candidate is supported. This applies even if ego motion is unknown.
+2. Supported travel along the route, including following at an adequate gap: CONTINUE_ROUTE.
+3. Local obstruction with evidence supporting a side: CONSIDER_PASSING_LEFT or CONSIDER_PASSING_RIGHT. Rule out a side with a known conflict. Prefer left only when both sides are equally supported. The planner checks legality, feasibility and clearance, including any unknown rear clearance, before a pass.
+4. Missing or conflicting evidence prevents a supported choice: ABSTAIN. Name the evidence needed to decide.
+
+EGO NOW
+Speed: 1.55 m/s; state: moving forward
+Low speed / stopped means speed at most 0.5 m/s. Durations are lower bounds.
+Planner-intended speed: 1.55 m/s; ego-associated signal: unknown.
+
+OBJECTS NOW
+Showing 3 of 4 tracked objects.
+Object centres. FV/LV are ground velocities along forward/left ego axes in m/s.
+Direct decision context:
+O1 CAR: 0.52 m ahead, 2.97 m right; speed 0.147 m/s; velocity FV/LV -0.146/0.022; low speed >=8.27s; corridor overlap no.
+O2 CAR: 6.83 m ahead, 4.27 m right; speed 0.229 m/s; velocity FV/LV -0.228/0.0264; low speed >=6.21s; corridor overlap no.
+O3 CAR: 29 m ahead, 1.16 m left; speed 15.7 m/s; velocity FV/LV -15.7/0.578; corridor overlap no.
+
+HISTORY
+Observed scenes, oldest first. Past positions use the current ego frame.
+Scene offsets: 4.4 s ago | 2.4 s ago
+O1 | 4.4 s ago: 0.23 m ahead, 2.84 m right, speed 0.0541 m/s | 2.4 s ago: 0.383 m ahead, 2.86 m right, speed 0.0759 m/s
+O2 | 4.4 s ago: 6.89 m ahead, 4.21 m right, speed 0.0977 m/s | 2.4 s ago: 7.12 m ahead, 4.27 m right, speed 0.251 m/s
+O3 | 4.4 s ago: track not observed | 2.4 s ago: track not observed
+
+PREDICTION
+Predicted path near the reference corridor (spatial): O1, O2, O3.
+Time-aligned conflict unknown: all listed objects.
+
+OUTPUT
+Return one JSON object with exactly these fields:
+action: one code from the rules above.
+supporting_object_ids: distinct current object IDs used as evidence, or [] if none (maximum 12).
+reason: one sentence grounded in the supplied evidence (maximum 200 characters).

@@ -11,6 +11,7 @@ from .prompting.formatting import json_text
 from .prompting.builder import digest
 from .types import LoadedSample, PreparedPrompt, ModelResult
 from .validation import annotation_draft
+from scene_pipeline.io.camera_views import side_image_filename
 
 
 def write_json(path: Path, document: object) -> None:
@@ -43,6 +44,7 @@ class ExperimentWriter:
         root.mkdir(parents=True, exist_ok=False)
         write_json(root / "sample_data.json", sample.data.to_dict())
         write_json(root / "source_manifest.json", sample.manifest)
+        self.prepare_side_images(sample, root)
         if any(prompt.image is not None for prompt in prompts):
             shutil.copyfile(sample.image, root / "camera.jpg")
             image_hash = digest((root / "camera.jpg").read_bytes())
@@ -67,6 +69,20 @@ class ExperimentWriter:
             },
         )
         return root, saved
+
+    @staticmethod
+    def prepare_side_images(sample: LoadedSample, root: Path) -> None:
+        """Freeze declared side images as data artifacts, never as model attachments."""
+        for role, view in sample.data.extensions.get("cameras", {}).items():
+            filename = side_image_filename(role)
+            if view.get("status") != "available":
+                continue
+            source = sample.directory / filename
+            if view.get("file") != filename:
+                raise ValueError(f"Invalid side camera filename for {role}")
+            if not source.is_file() or source.resolve().parent != sample.directory.resolve():
+                raise ValueError(f"Missing or external side camera image: {source}")
+            shutil.copyfile(source, root / filename)
 
     def prepare_annotation(
         self,

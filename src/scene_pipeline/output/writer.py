@@ -6,6 +6,20 @@ from pathlib import Path
 from ..types import LLMSample
 from .summary import validate_summary
 from .data import build_sample_data
+from ..io.camera_views import side_image_filename
+from .context import validate_extensions
+
+
+def validate_image_views(metadata, images) -> None:
+    """Require side-image files and availability metadata to describe the same views."""
+    expected = {
+        role for role, view in metadata.items() if view.get("status") == "available"
+    }
+    if expected != set(images):
+        raise ValueError("Side-camera bytes do not match available image metadata")
+    for role in expected:
+        if metadata[role].get("file") != side_image_filename(role):
+            raise ValueError(f"Invalid side camera filename for {role}")
 
 
 class SampleWriter:
@@ -27,6 +41,8 @@ class SampleWriter:
         """
         validate_summary(sample.summary)
         data = sample.data or build_sample_data(sample.summary, sample.manifest)
+        validate_extensions(dict(data.extensions))
+        validate_image_views(data.extensions.get("cameras", {}), sample.images_jpeg)
         manifest = json.dumps(
             sample.manifest, ensure_ascii=False, indent=2, allow_nan=False
         )
@@ -42,6 +58,8 @@ class SampleWriter:
         )
         if sample.image_jpeg is not None:
             (target / "camera.jpg").write_bytes(sample.image_jpeg)
+        for view, image in sample.images_jpeg.items():
+            (target / side_image_filename(view)).write_bytes(image)
         for name, figure in sample.plots.items():
             figure.write_html(
                 str(target / f"scene_{name}.html"),

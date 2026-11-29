@@ -1,0 +1,43 @@
+{
+  "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/scene2.1/sample_37fbd455b0f1f905",
+  "sample_id": "sample_37fbd455b0f1f905",
+  "object_ids": [
+    "O1",
+    "O2",
+    "O3",
+    "O4"
+  ],
+  "template": "readable_scene_v1",
+  "system_prompt": "readable_advisor_v1",
+  "action_set": "readable_actions_v1",
+  "prompt_sha256": "7b3111b7fa118c154554e0b118e8ad1a85f63515fa05acde9e732f2a1f896cf1",
+  "image_sha256": "b8d8ec4d653ba645736392ccf232e7da80d397c4ddebb26df5a0044771066deb",
+  "sample_data_sha256": "9fe2deb335a63a810645cff913ccdc4afcf854d93ff2def7d9a8e6ea9e4a4429",
+  "relevance_aliases": {
+    "inside_influence_sector": "influence sector",
+    "nearby_maneuver_context": "nearby",
+    "occupies_reference_corridor": "corridor overlap",
+    "predicted_path_near_corridor": "predicted path near corridor",
+    "possible_timed_conflict": "possible timed conflict",
+    "invalid_geometry": "invalid geometry"
+  },
+  "training_validation": {
+    "samples": 47,
+    "objects": 859,
+    "trigger_notes": 47,
+    "source_nonmutation": true,
+    "selected_ids_preserved": true
+  },
+  "method": "Cached tokenizers; encode(add_special_tokens=False) on exact raw prompt text; excludes chat wrappers and image tokens. No model weights loaded or generation.",
+  "text_tokens": {
+    "Qwen3.5-9B-MLX-4bit": {
+      "tokenizer_snapshot": "938d8919941c6e7efd3c7150eff7fe9d12afa631",
+      "tokens": 634
+    },
+    "gemma-4-12B-it-4bit": {
+      "tokenizer_snapshot": "73bcf09092aa277861d5a191b989b666f7f32e8f",
+      "tokens": 638
+    }
+  },
+  "trigger_note": "This object triggered the sample."
+}

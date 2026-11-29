@@ -1,0 +1,896 @@
+{
+  "measured_at": "2026-11-19T19:59:46+01:00",
+  "dataset": "samples/samples_profile_mvp/training",
+  "sample_count": 47,
+  "object_count": 859,
+  "method": "Cached tokenizers.Tokenizer.from_file(tokenizer.json); encode(add_special_tokens=False). Raw prompt text only; excludes chat wrapper and image tokens. No model weights loaded or calls made.",
+  "numeric_precision": "Three significant digits; source SampleData not modified.",
+  "tokenizer_snapshots": {
+    "qwen35_9b": "938d8919941c6e7efd3c7150eff7fe9d12afa631",
+    "gemma4_12b": "73bcf09092aa277861d5a191b989b666f7f32e8f"
+  },
+  "summary": {
+    "qwen35_9b": {
+      "total_text_tokens": {
+        "minimal_facts": 48927,
+        "compact_facts_v3": 264185,
+        "full_json_v3": 318454
+      },
+      "median_text_tokens": {
+        "minimal_facts": 991,
+        "compact_facts_v3": 5349,
+        "full_json_v3": 6440
+      },
+      "reduction_vs_compact_v3_pct": 81.48,
+      "reduction_vs_full_json_v3_pct": 84.64
+    },
+    "gemma4_12b": {
+      "total_text_tokens": {
+        "minimal_facts": 50680,
+        "compact_facts_v3": 283523,
+        "full_json_v3": 334984
+      },
+      "median_text_tokens": {
+        "minimal_facts": 1026,
+        "compact_facts_v3": 5735,
+        "full_json_v3": 6771
+      },
+      "reduction_vs_compact_v3_pct": 82.12,
+      "reduction_vs_full_json_v3_pct": 84.87
+    }
+  },
+  "preview": {
+    "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.14/sample_09bd7c79caa54d44",
+    "sample_id": "sample_09bd7c79caa54d44",
+    "object_count": 17,
+    "prompt_sha256": "8db3927439a2b7babfebbea10626d6bf9a4b0c57114fa73ef86d6181a74155cf"
+  },
+  "samples": [
+    {
+      "scene": "countscen1.1",
+      "sample_id": "sample_03bb9c7328dc62ab",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.1/sample_03bb9c7328dc62ab",
+      "objects": 4,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 503,
+          "full_json_v3": 2655,
+          "compact_facts_v3": 2240
+        },
+        "gemma4_12b": {
+          "minimal_facts": 526,
+          "full_json_v3": 2851,
+          "compact_facts_v3": 2449
+        }
+      }
+    },
+    {
+      "scene": "countscen1.11",
+      "sample_id": "sample_4c3f5946c9c56b40",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.11/sample_4c3f5946c9c56b40",
+      "objects": 28,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1475,
+          "full_json_v3": 9627,
+          "compact_facts_v3": 7956
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1522,
+          "full_json_v3": 10091,
+          "compact_facts_v3": 8510
+        }
+      }
+    },
+    {
+      "scene": "countscen1.12",
+      "sample_id": "sample_5778687c9af70c8f",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.12/sample_5778687c9af70c8f",
+      "objects": 22,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1172,
+          "full_json_v3": 7807,
+          "compact_facts_v3": 6472
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1213,
+          "full_json_v3": 8196,
+          "compact_facts_v3": 6931
+        }
+      }
+    },
+    {
+      "scene": "countscen1.13",
+      "sample_id": "sample_4aa9821a0ab6366e",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.13/sample_4aa9821a0ab6366e",
+      "objects": 47,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1997,
+          "full_json_v3": 14614,
+          "compact_facts_v3": 12025
+        },
+        "gemma4_12b": {
+          "minimal_facts": 2063,
+          "full_json_v3": 15294,
+          "compact_facts_v3": 12852
+        }
+      }
+    },
+    {
+      "scene": "countscen1.14",
+      "sample_id": "sample_09bd7c79caa54d44",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.14/sample_09bd7c79caa54d44",
+      "objects": 17,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1012,
+          "full_json_v3": 6536,
+          "compact_facts_v3": 5425
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1048,
+          "full_json_v3": 6887,
+          "compact_facts_v3": 5833
+        }
+      }
+    },
+    {
+      "scene": "countscen1.18",
+      "sample_id": "sample_737dc73b1ed24e66",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.18/sample_737dc73b1ed24e66",
+      "objects": 6,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 632,
+          "full_json_v3": 3601,
+          "compact_facts_v3": 3009
+        },
+        "gemma4_12b": {
+          "minimal_facts": 657,
+          "full_json_v3": 3823,
+          "compact_facts_v3": 3255
+        }
+      }
+    },
+    {
+      "scene": "countscen1.19",
+      "sample_id": "sample_33812383a23fd1b2",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.19/sample_33812383a23fd1b2",
+      "objects": 12,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 812,
+          "full_json_v3": 5124,
+          "compact_facts_v3": 4269
+        },
+        "gemma4_12b": {
+          "minimal_facts": 843,
+          "full_json_v3": 5411,
+          "compact_facts_v3": 4596
+        }
+      }
+    },
+    {
+      "scene": "countscen1.2",
+      "sample_id": "sample_02880123aa532b4e",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.2/sample_02880123aa532b4e",
+      "objects": 4,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 546,
+          "full_json_v3": 2760,
+          "compact_facts_v3": 2315
+        },
+        "gemma4_12b": {
+          "minimal_facts": 570,
+          "full_json_v3": 2959,
+          "compact_facts_v3": 2527
+        }
+      }
+    },
+    {
+      "scene": "countscen1.2.1",
+      "sample_id": "sample_533b83aeb1bbc9b6",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.2.1/sample_533b83aeb1bbc9b6",
+      "objects": 9,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 691,
+          "full_json_v3": 4305,
+          "compact_facts_v3": 3592
+        },
+        "gemma4_12b": {
+          "minimal_facts": 719,
+          "full_json_v3": 4562,
+          "compact_facts_v3": 3883
+        }
+      }
+    },
+    {
+      "scene": "countscen1.20",
+      "sample_id": "sample_28a7864437574090",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.20/sample_28a7864437574090",
+      "objects": 19,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1112,
+          "full_json_v3": 7080,
+          "compact_facts_v3": 5887
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1150,
+          "full_json_v3": 7436,
+          "compact_facts_v3": 6306
+        }
+      }
+    },
+    {
+      "scene": "countscen1.23",
+      "sample_id": "sample_e961fec5bdc404fb",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.23/sample_e961fec5bdc404fb",
+      "objects": 26,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1347,
+          "full_json_v3": 8959,
+          "compact_facts_v3": 7424
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1392,
+          "full_json_v3": 9390,
+          "compact_facts_v3": 7937
+        }
+      }
+    },
+    {
+      "scene": "countscen1.24.1",
+      "sample_id": "sample_b1eabb79f1aaec4e",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.24.1/sample_b1eabb79f1aaec4e",
+      "objects": 9,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 681,
+          "full_json_v3": 4211,
+          "compact_facts_v3": 3516
+        },
+        "gemma4_12b": {
+          "minimal_facts": 709,
+          "full_json_v3": 4451,
+          "compact_facts_v3": 3790
+        }
+      }
+    },
+    {
+      "scene": "countscen1.25",
+      "sample_id": "sample_a65f6c3864b0f81a",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.25/sample_a65f6c3864b0f81a",
+      "objects": 23,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1227,
+          "full_json_v3": 8026,
+          "compact_facts_v3": 6657
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1269,
+          "full_json_v3": 8408,
+          "compact_facts_v3": 7114
+        }
+      }
+    },
+    {
+      "scene": "countscen1.26",
+      "sample_id": "sample_989aa4d9ab604143",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.26/sample_989aa4d9ab604143",
+      "objects": 35,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1697,
+          "full_json_v3": 11425,
+          "compact_facts_v3": 9420
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1751,
+          "full_json_v3": 11956,
+          "compact_facts_v3": 10062
+        }
+      }
+    },
+    {
+      "scene": "countscen1.27",
+      "sample_id": "sample_1c994f21dda1c3da",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.27/sample_1c994f21dda1c3da",
+      "objects": 22,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1131,
+          "full_json_v3": 7711,
+          "compact_facts_v3": 6376
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1172,
+          "full_json_v3": 8102,
+          "compact_facts_v3": 6837
+        }
+      }
+    },
+    {
+      "scene": "countscen1.28",
+      "sample_id": "sample_5cbb5121c78fd5e9",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.28/sample_5cbb5121c78fd5e9",
+      "objects": 43,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 2011,
+          "full_json_v3": 13653,
+          "compact_facts_v3": 11284
+        },
+        "gemma4_12b": {
+          "minimal_facts": 2073,
+          "full_json_v3": 14267,
+          "compact_facts_v3": 12033
+        }
+      }
+    },
+    {
+      "scene": "countscen1.29",
+      "sample_id": "sample_e7f3c01456e55650",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.29/sample_e7f3c01456e55650",
+      "objects": 22,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1147,
+          "full_json_v3": 7726,
+          "compact_facts_v3": 6373
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1188,
+          "full_json_v3": 8101,
+          "compact_facts_v3": 6820
+        }
+      }
+    },
+    {
+      "scene": "countscen1.3",
+      "sample_id": "sample_06f16297dbcb71d3",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.3/sample_06f16297dbcb71d3",
+      "objects": 19,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1054,
+          "full_json_v3": 7011,
+          "compact_facts_v3": 5786
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1092,
+          "full_json_v3": 7370,
+          "compact_facts_v3": 6208
+        }
+      }
+    },
+    {
+      "scene": "countscen1.30",
+      "sample_id": "sample_40eb58c3b4533835",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.30/sample_40eb58c3b4533835",
+      "objects": 3,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 466,
+          "full_json_v3": 2667,
+          "compact_facts_v3": 2254
+        },
+        "gemma4_12b": {
+          "minimal_facts": 488,
+          "full_json_v3": 2857,
+          "compact_facts_v3": 2460
+        }
+      }
+    },
+    {
+      "scene": "countscen1.31",
+      "sample_id": "sample_12be351492f3c2e9",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.31/sample_12be351492f3c2e9",
+      "objects": 17,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 957,
+          "full_json_v3": 6406,
+          "compact_facts_v3": 5303
+        },
+        "gemma4_12b": {
+          "minimal_facts": 993,
+          "full_json_v3": 6745,
+          "compact_facts_v3": 5699
+        }
+      }
+    },
+    {
+      "scene": "countscen1.32",
+      "sample_id": "sample_a987a21192fe2ebc",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.32/sample_a987a21192fe2ebc",
+      "objects": 27,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1416,
+          "full_json_v3": 9286,
+          "compact_facts_v3": 7677
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1462,
+          "full_json_v3": 9723,
+          "compact_facts_v3": 8201
+        }
+      }
+    },
+    {
+      "scene": "countscen1.4",
+      "sample_id": "sample_b4af25dce616463a",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.4/sample_b4af25dce616463a",
+      "objects": 20,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1069,
+          "full_json_v3": 7160,
+          "compact_facts_v3": 5931
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1108,
+          "full_json_v3": 7520,
+          "compact_facts_v3": 6355
+        }
+      }
+    },
+    {
+      "scene": "countscen1.5",
+      "sample_id": "sample_ee9b8d60845be2ff",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.5/sample_ee9b8d60845be2ff",
+      "objects": 24,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1282,
+          "full_json_v3": 8452,
+          "compact_facts_v3": 7001
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1325,
+          "full_json_v3": 8871,
+          "compact_facts_v3": 7496
+        }
+      }
+    },
+    {
+      "scene": "countscen1.6",
+      "sample_id": "sample_1200094dff19fc7e",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.6/sample_1200094dff19fc7e",
+      "objects": 43,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 2033,
+          "full_json_v3": 13655,
+          "compact_facts_v3": 11292
+        },
+        "gemma4_12b": {
+          "minimal_facts": 2095,
+          "full_json_v3": 14264,
+          "compact_facts_v3": 12036
+        }
+      }
+    },
+    {
+      "scene": "countscen1.7",
+      "sample_id": "sample_b24cb2fc76d8e25a",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.7/sample_b24cb2fc76d8e25a",
+      "objects": 14,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 912,
+          "full_json_v3": 5740,
+          "compact_facts_v3": 4759
+        },
+        "gemma4_12b": {
+          "minimal_facts": 945,
+          "full_json_v3": 6053,
+          "compact_facts_v3": 5118
+        }
+      }
+    },
+    {
+      "scene": "countscen1.8",
+      "sample_id": "sample_a3df564055a316ed",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.8/sample_a3df564055a316ed",
+      "objects": 24,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1241,
+          "full_json_v3": 8328,
+          "compact_facts_v3": 6865
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1284,
+          "full_json_v3": 8734,
+          "compact_facts_v3": 7349
+        }
+      }
+    },
+    {
+      "scene": "countscen1.9",
+      "sample_id": "sample_857e3b2d40f4ee73",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.9/sample_857e3b2d40f4ee73",
+      "objects": 7,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 609,
+          "full_json_v3": 3724,
+          "compact_facts_v3": 3119
+        },
+        "gemma4_12b": {
+          "minimal_facts": 635,
+          "full_json_v3": 3954,
+          "compact_facts_v3": 3377
+        }
+      }
+    },
+    {
+      "scene": "countscen2.1",
+      "sample_id": "sample_55123043756d66da",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen2.1/sample_55123043756d66da",
+      "objects": 10,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 719,
+          "full_json_v3": 4353,
+          "compact_facts_v3": 3619
+        },
+        "gemma4_12b": {
+          "minimal_facts": 748,
+          "full_json_v3": 4630,
+          "compact_facts_v3": 3927
+        }
+      }
+    },
+    {
+      "scene": "countscen3.1",
+      "sample_id": "sample_e2d68488d7ee0385",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.1/sample_e2d68488d7ee0385",
+      "objects": 7,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 582,
+          "full_json_v3": 3379,
+          "compact_facts_v3": 2819
+        },
+        "gemma4_12b": {
+          "minimal_facts": 608,
+          "full_json_v3": 3604,
+          "compact_facts_v3": 3066
+        }
+      }
+    },
+    {
+      "scene": "countscen3.10",
+      "sample_id": "sample_6c93b894831f49e3",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.10/sample_6c93b894831f49e3",
+      "objects": 27,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1373,
+          "full_json_v3": 9239,
+          "compact_facts_v3": 7664
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1419,
+          "full_json_v3": 9705,
+          "compact_facts_v3": 8217
+        }
+      }
+    },
+    {
+      "scene": "countscen3.11",
+      "sample_id": "sample_00e0ac36cce51422",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.11/sample_00e0ac36cce51422",
+      "objects": 12,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 766,
+          "full_json_v3": 5020,
+          "compact_facts_v3": 4197
+        },
+        "gemma4_12b": {
+          "minimal_facts": 797,
+          "full_json_v3": 5304,
+          "compact_facts_v3": 4523
+        }
+      }
+    },
+    {
+      "scene": "countscen3.13",
+      "sample_id": "sample_b324c1c743e4c16d",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.13/sample_b324c1c743e4c16d",
+      "objects": 31,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1516,
+          "full_json_v3": 10055,
+          "compact_facts_v3": 8335
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1566,
+          "full_json_v3": 10554,
+          "compact_facts_v3": 8928
+        }
+      }
+    },
+    {
+      "scene": "countscen3.15",
+      "sample_id": "sample_7554634538856880",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.15/sample_7554634538856880",
+      "objects": 25,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1325,
+          "full_json_v3": 8682,
+          "compact_facts_v3": 7217
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1369,
+          "full_json_v3": 9113,
+          "compact_facts_v3": 7729
+        }
+      }
+    },
+    {
+      "scene": "countscen3.16",
+      "sample_id": "sample_ef521ee5afcb4f5e",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.16/sample_ef521ee5afcb4f5e",
+      "objects": 9,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 704,
+          "full_json_v3": 4288,
+          "compact_facts_v3": 3559
+        },
+        "gemma4_12b": {
+          "minimal_facts": 732,
+          "full_json_v3": 4533,
+          "compact_facts_v3": 3837
+        }
+      }
+    },
+    {
+      "scene": "countscen3.2",
+      "sample_id": "sample_4c059e9a3099917e",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.2/sample_4c059e9a3099917e",
+      "objects": 12,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 783,
+          "full_json_v3": 5064,
+          "compact_facts_v3": 4211
+        },
+        "gemma4_12b": {
+          "minimal_facts": 814,
+          "full_json_v3": 5348,
+          "compact_facts_v3": 4537
+        }
+      }
+    },
+    {
+      "scene": "countscen3.3",
+      "sample_id": "sample_0b2cb93897a2f748",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.3/sample_0b2cb93897a2f748",
+      "objects": 16,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 914,
+          "full_json_v3": 6085,
+          "compact_facts_v3": 5044
+        },
+        "gemma4_12b": {
+          "minimal_facts": 949,
+          "full_json_v3": 6404,
+          "compact_facts_v3": 5417
+        }
+      }
+    },
+    {
+      "scene": "countscen3.4",
+      "sample_id": "sample_ecc07da4d7f431b0",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.4/sample_ecc07da4d7f431b0",
+      "objects": 28,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1485,
+          "full_json_v3": 9664,
+          "compact_facts_v3": 7989
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1532,
+          "full_json_v3": 10128,
+          "compact_facts_v3": 8543
+        }
+      }
+    },
+    {
+      "scene": "countscen3.6",
+      "sample_id": "sample_ff9f20741e9b4e0e",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.6/sample_ff9f20741e9b4e0e",
+      "objects": 12,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 803,
+          "full_json_v3": 5111,
+          "compact_facts_v3": 4250
+        },
+        "gemma4_12b": {
+          "minimal_facts": 834,
+          "full_json_v3": 5399,
+          "compact_facts_v3": 4580
+        }
+      }
+    },
+    {
+      "scene": "countscen3.7",
+      "sample_id": "sample_e47e87586dcf00be",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.7/sample_e47e87586dcf00be",
+      "objects": 16,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 991,
+          "full_json_v3": 6296,
+          "compact_facts_v3": 5211
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1026,
+          "full_json_v3": 6629,
+          "compact_facts_v3": 5598
+        }
+      }
+    },
+    {
+      "scene": "countscen3.8",
+      "sample_id": "sample_625144cf69d33f13",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.8/sample_625144cf69d33f13",
+      "objects": 17,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 983,
+          "full_json_v3": 6440,
+          "compact_facts_v3": 5349
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1019,
+          "full_json_v3": 6771,
+          "compact_facts_v3": 5735
+        }
+      }
+    },
+    {
+      "scene": "countscen3.9",
+      "sample_id": "sample_e28d4d1ecd62e3e5",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen3.9/sample_e28d4d1ecd62e3e5",
+      "objects": 28,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1468,
+          "full_json_v3": 9523,
+          "compact_facts_v3": 7898
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1515,
+          "full_json_v3": 9965,
+          "compact_facts_v3": 8430
+        }
+      }
+    },
+    {
+      "scene": "countscen4.1",
+      "sample_id": "sample_9bf39a755016136b",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen4.1/sample_9bf39a755016136b",
+      "objects": 22,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 1143,
+          "full_json_v3": 7773,
+          "compact_facts_v3": 6456
+        },
+        "gemma4_12b": {
+          "minimal_facts": 1184,
+          "full_json_v3": 8172,
+          "compact_facts_v3": 6927
+        }
+      }
+    },
+    {
+      "scene": "scen5.1",
+      "sample_id": "sample_4ca178595c820c14",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/scen5.1/sample_4ca178595c820c14",
+      "objects": 3,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 489,
+          "full_json_v3": 2435,
+          "compact_facts_v3": 2041
+        },
+        "gemma4_12b": {
+          "minimal_facts": 511,
+          "full_json_v3": 2620,
+          "compact_facts_v3": 2236
+        }
+      }
+    },
+    {
+      "scene": "scen5.2",
+      "sample_id": "sample_a7099172ef740449",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/scen5.2/sample_a7099172ef740449",
+      "objects": 3,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 425,
+          "full_json_v3": 2282,
+          "compact_facts_v3": 1952
+        },
+        "gemma4_12b": {
+          "minimal_facts": 447,
+          "full_json_v3": 2467,
+          "compact_facts_v3": 2147
+        }
+      }
+    },
+    {
+      "scene": "scen7.1",
+      "sample_id": "sample_58d61bfa8fa66341",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/scen7.1/sample_58d61bfa8fa66341",
+      "objects": 16,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 899,
+          "full_json_v3": 5867,
+          "compact_facts_v3": 4893
+        },
+        "gemma4_12b": {
+          "minimal_facts": 934,
+          "full_json_v3": 6191,
+          "compact_facts_v3": 5266
+        }
+      }
+    },
+    {
+      "scene": "scene2.1",
+      "sample_id": "sample_37fbd455b0f1f905",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/scene2.1/sample_37fbd455b0f1f905",
+      "objects": 4,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 459,
+          "full_json_v3": 2815,
+          "compact_facts_v3": 2391
+        },
+        "gemma4_12b": {
+          "minimal_facts": 482,
+          "full_json_v3": 3013,
+          "compact_facts_v3": 2608
+        }
+      }
+    },
+    {
+      "scene": "scene2.2",
+      "sample_id": "sample_6fa009113300a955",
+      "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/scene2.2/sample_6fa009113300a955",
+      "objects": 15,
+      "tokens": {
+        "qwen35_9b": {
+          "minimal_facts": 868,
+          "full_json_v3": 5834,
+          "compact_facts_v3": 4863
+        },
+        "gemma4_12b": {
+          "minimal_facts": 902,
+          "full_json_v3": 6158,
+          "compact_facts_v3": 5238
+        }
+      }
+    }
+  ]
+}

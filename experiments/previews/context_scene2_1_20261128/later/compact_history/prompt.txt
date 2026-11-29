@@ -1,0 +1,49 @@
+TASK/ACTIONS
+You are the semantic maneuver advisor for an Autoware driving scene.
+Choose one action for NOW from the supplied measured facts and attached front image.
+The direct and environment groups explain selection, not right of way or stopping cause.
+When supplied, use observed history to understand changes; use only current actors as object evidence.
+Planner intent describes the existing plan and does not determine the required action.
+Do not infer parking, intention, legal permission or safety from motion duration alone.
+Respect supported stop and priority cues. Explain material uncertainty without inventing facts.
+WAIT: Remain stopped when a supported obstruction or priority reason warrants waiting and no supported alternative is available.
+STOP: Ask moving ego to stop when current evidence warrants stopping and no supported alternative is available.
+CONTINUE_ROUTE: Continue following the route when the supplied evidence supports proceeding or following with a sufficient gap.
+CONSIDER_PASSING_LEFT: Ask the planner to evaluate a supported opportunity to pass a local obstruction on the left.
+CONSIDER_PASSING_RIGHT: Ask the planner to evaluate a supported opportunity to pass a local obstruction on the right.
+Passing requests planner checks, never immediate execution. Unknown rear clearance alone is not a veto on a candidate; it remains a required planner check.
+Prefer left when both passing alternatives qualify. Missing selected actors or absent conflict reports do not establish clearance.
+Units: positions m, speeds m/s, durations s. f=forward and l=left from ego; positions are object centres. vx/vy are signed ground velocity along ego axes, not closing speed. >= is an observed duration lower bound. Corridor overlap is geometry, not an established stopping cause. Path proximity is not a collision. Missing observations are unknown, not clearance.
+
+EGO NOW
+speed=1.55m/s; state=moving_forward; observed_stopped_for>=0s; stopped_threshold=0.5m/s
+planner_intended_speed=1.55m/s at_point_distance=0.0488m (planner intent, not the required action); ego_signal=unknown; front_image_attached=true
+
+OBJECTS NOW
+selection=legacy_relevance; selected=3; observed=4; not_in_prompt=1; budget_omitted=unknown
+O1 CAR group=direct f=0.52 l=-2.97 speed=0.147 vx=-0.146 vy=0.022 observed_stopped_for>=8.27s corridor_overlap=false
+O2 CAR group=direct f=6.83 l=-4.27 speed=0.229 vx=-0.228 vy=0.0264 observed_stopped_for>=6.21s corridor_overlap=false
+O3 CAR group=direct f=29 l=1.16 speed=15.7 vx=-15.7 vy=0.578 observed_stopped_for>=0s corridor_overlap=false
+
+HISTORY
+Observed past only. Historical positions use the CURRENT ego frame (ego motion compensated). Same IDs denote the same tracked objects. Missing observations do not prove disappearance; past observations alone do not establish a current hazard.
+age=4.4s ego_speed_then=0.798m/s
+O1: f=0.23 l=-2.84 speed=0.0541
+O2: f=6.89 l=-4.21 speed=0.0977
+O3: not_observed_in_snapshot
+age=2.4s ego_speed_then=1.55m/s
+O1: f=0.383 l=-2.86 speed=0.0759
+O2: f=7.12 l=-4.27 speed=0.251
+O3: not_observed_in_snapshot
+
+PREDICTION
+O1 path_near_corridor=reported; possible_timed_conflict=unknown; selected_path_confidence=1; observation_age=0.0267s; horizon_from_observation=6s; remaining_horizon=5.97s; endpoint_f=-0.354 endpoint_l=-2.84
+O2 path_near_corridor=reported; possible_timed_conflict=unknown; selected_path_confidence=1; observation_age=0.0267s; horizon_from_observation=6s; remaining_horizon=5.97s; endpoint_f=5.47 endpoint_l=-4.11
+O3 path_near_corridor=reported; possible_timed_conflict=unknown; selected_path_confidence=0.769; observation_age=0.0267s; horizon_from_observation=6s; remaining_horizon=5.97s; endpoint_f=-63.7 endpoint_l=15.7
+
+OUTPUT
+Return only JSON with exactly action, supporting_object_ids and reason.
+Example shape: {"action":"CODE","supporting_object_ids":[],"reason":"One short sentence based on supplied evidence."}
+Select one defined action; list only current object IDs used as evidence (or []); keep reason within 200 characters.
+
+Allowed supporting_object_ids from CURRENT objects only: ["O1","O2","O3"]

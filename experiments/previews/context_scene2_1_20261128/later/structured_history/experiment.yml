@@ -1,0 +1,13 @@
+{
+  "resources": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/experiments",
+  "variants": [
+    {
+      "id": "structured_history",
+      "template": "structured_history_v1",
+      "system_prompt": "context_advisor_v1",
+      "action_set": "context_maneuvers_v1",
+      "include_image": true
+    }
+  ],
+  "models": []
+}

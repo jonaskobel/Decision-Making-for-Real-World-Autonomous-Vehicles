@@ -1,0 +1,38 @@
+id: context_maneuvers_v2
+compatibility:
+  system_prompt: context_advisor_v2
+  templates:
+    - compact_history_v2
+    - compact_context_v2
+    - structured_history_v2
+text: |
+  Choose the first applicable rule:
+  1. HALT: Stop if moving and stay stopped if stationary. Use when an immediate hazard or stop obligation requires a stop, or when an obstruction or yielding requires stopping and neither continuing nor a passing candidate is supported. This applies even if ego motion is unknown.
+  2. Supported travel along the route, including following at an adequate gap: CONTINUE_ROUTE.
+  3. Local obstruction with evidence supporting a side: CONSIDER_PASSING_LEFT or CONSIDER_PASSING_RIGHT. Rule out a side with a known conflict. Prefer left only when both sides are equally supported. The planner checks legality, feasibility and clearance, including any unknown rear clearance, before a pass.
+  4. Missing or conflicting evidence prevents a supported choice: ABSTAIN. Name the evidence needed to decide.
+output_instructions: |
+  Return one JSON object with exactly these fields:
+  action: one code from the rules above.
+  supporting_object_ids: distinct current object IDs used as evidence, or [] if none (maximum 12).
+  reason: one sentence grounded in the supplied evidence (maximum 200 characters).
+response_schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  title: ContextManeuverRecommendation
+  type: object
+  additionalProperties: false
+  required: [action, supporting_object_ids, reason]
+  properties:
+    action:
+      type: string
+      enum: [HALT, CONTINUE_ROUTE, CONSIDER_PASSING_LEFT, CONSIDER_PASSING_RIGHT, ABSTAIN]
+    supporting_object_ids:
+      type: array
+      uniqueItems: true
+      maxItems: 12
+      items:
+        type: string
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 200

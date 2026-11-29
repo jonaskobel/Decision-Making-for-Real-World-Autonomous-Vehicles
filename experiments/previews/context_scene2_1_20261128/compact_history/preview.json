@@ -1,0 +1,52 @@
+{
+  "status": "complete",
+  "experiment": "compact_history",
+  "scene_id": "scene2.1",
+  "sample_id": "sample_2eb82ddfc75400da",
+  "sample_directory": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/prompt_previews/context_scene2_1_20261128/compact_history/sample_2eb82ddfc75400da",
+  "source_recordings": [
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_6_cut.mcap",
+      "size_bytes": 2773036874,
+      "modified_ns": "1784121182000000000"
+    },
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_7_cut.mcap",
+      "size_bytes": 695216311,
+      "modified_ns": "1784121012000000000"
+    }
+  ],
+  "scene_profile": "profile_02.yml",
+  "variant": "compact_history",
+  "source_experiment": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/experiments/configs/compact_history_v1.yaml",
+  "decision_time_ns": "1781682450680247877",
+  "confirmation_time_ns": "1781682450680247877",
+  "observation_duration_s": 5.0,
+  "prompt_file": "prompt.txt",
+  "prompt_characters": 4488,
+  "selected_object_count": 4,
+  "selected_object_ids": [
+    "O1",
+    "O2",
+    "O3",
+    "O4"
+  ],
+  "object_selection": {
+    "policy": "legacy"
+  },
+  "history_in_prompt": true,
+  "available_history_snapshots": 5,
+  "front_image_attached": true,
+  "side_images_stored": [
+    "front_left",
+    "front_right",
+    "rear_left",
+    "rear_right"
+  ],
+  "output_fields": [
+    "action",
+    "supporting_object_ids",
+    "reason"
+  ],
+  "models_executed": 0
+}

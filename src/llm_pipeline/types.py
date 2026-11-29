@@ -1,7 +1,7 @@
 """Small shared contracts for prompt construction and model execution."""
 
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
@@ -38,10 +38,12 @@ class Template:
     """Explicitly registered formatter.
 
     Args: reference identifies the version; render is a pure three-argument function.
+        include_extensions explicitly exposes additional saved observations.
     """
 
     reference: str
     render: TemplateFunction
+    include_extensions: bool = False
 
 
 @dataclass(frozen=True)
@@ -49,7 +51,8 @@ class LoadedSample:
     """One completed sample on disk.
 
     Args: sample_id is its identity; directory is the source; data contains prompt
-        facts; image is an optional camera path; manifest is provenance only.
+        facts; image is the optional legacy front image; manifest is provenance.
+        images maps all available saved views without attaching them to a model.
     """
 
     sample_id: str
@@ -57,6 +60,7 @@ class LoadedSample:
     data: SampleData
     image: Path | None
     manifest: dict
+    images: dict[str, Path] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

@@ -10,9 +10,11 @@ from .types import BagMessage, ChannelUpdate, SceneSource, SceneWindow, LLMSampl
 from .io.scene_loader import load_scene
 from .io.bag_reader import BagReader
 from .io.camera import CameraBuffer, CameraInfoExtractor
+from .io.camera_views import CameraViews
 from .extraction.registry import default_registry
 from .state.store import StateStore
 from .state.history import TrackHistory
+from .state.scene_history import SceneHistory
 from .state.window import WindowBuffer
 from .state.sampling import build_context
 from .trigger.base import build_trigger_groups
@@ -82,6 +84,11 @@ class ScenePipeline:
         self.windows = WindowBuffer()
         self.episodes = EpisodeManager(cfg.observation_duration_s, cfg.rearm_duration_s)
         self.camera = CameraBuffer(cfg.camera_topic, cfg.camera_max_age_s)
+        self.side_cameras = CameraViews(cfg.side_camera_topics, cfg.camera_max_age_s)
+        self.scene_history = SceneHistory(
+            cfg.history_s, cfg.sample_context.history_interval_s,
+            cfg.sample_context.history_max_snapshots,
+        )
         self.events = []
         self._next_tick = None
         self._last_time = None
@@ -154,7 +161,9 @@ class ScenePipeline:
             window = replay._window_at(messages, timestamp_ns)
             analysis = replay.analyzer.analyze(window, replay.history)
             return replay.builder.build(
-                source, window, analysis, replay.camera, replay.run_metadata
+                source, window, analysis, replay.camera, replay.run_metadata,
+                snapshots=replay.scene_history.snapshots(timestamp_ns),
+                side_cameras=replay.side_cameras,
             )
 
     def _prepare_recording(self, source, config_path=None):
@@ -169,7 +178,10 @@ class ScenePipeline:
         reader = BagReader(source)
         available = reader.topics()
         selected = tuple(
-            dict.fromkeys((*self.registry.topics, self.config.camera_topic))
+            dict.fromkeys((
+                *self.registry.topics, self.config.camera_topic,
+                *self.config.side_camera_topics.values(),
+            ))
         )
         self.run_metadata = {
             "recorded_types": {t: available[t] for t in selected if t in available},
@@ -194,6 +206,10 @@ class ScenePipeline:
         cutoff_ns = timestamp_ns - int(self.config.observation_duration_s * 1e9)
         for message in messages:
             received_ns = message.received_ns
+            if message.topic in self.config.side_camera_topics.values():
+                if received_ns <= timestamp_ns:
+                    self.side_cameras.add(message)
+                continue
             if last_ns is not None and received_ns < last_ns:
                 raise ValueError("Message stream is not ordered by receipt time")
             if start_ns is None:
@@ -228,6 +244,11 @@ class ScenePipeline:
         )
 
         for timestamp, batch in groupby(messages, key=message_time):
+            batch = tuple(batch)
+            if all(message.topic in self.config.side_camera_topics.values() for message in batch):
+                for message in batch:
+                    self.side_cameras.add(message)
+                continue
             if self._last_time is not None and timestamp < self._last_time:
                 raise ValueError("Message stream is not ordered by receipt time")
 
@@ -277,6 +298,9 @@ class ScenePipeline:
         Returns: The extracted updates, shared with state, history and windows.
         """
 
+        if message.topic in self.config.side_camera_topics.values():
+            self.side_cameras.add(message)
+            return ()
         self.message_count += 1
         if message.topic == self.config.camera_topic:
             self.camera.add(message)
@@ -293,6 +317,7 @@ class ScenePipeline:
             self.store.update(item)
             self.history.update(item)
             self.windows.append(item)
+        self.scene_history.observe(self.store.snapshot(message.received_ns))
         return updates
 
     def _advance_timers(
@@ -349,7 +374,9 @@ class ScenePipeline:
                 window = self.windows.finish(event, state)
                 analysis = self.analyzer.analyze(window, self.history)
                 sample = self.builder.build(
-                    source, window, analysis, self.camera, self.run_metadata
+                    source, window, analysis, self.camera, self.run_metadata,
+                    snapshots=self.scene_history.snapshots(timestamp),
+                    side_cameras=self.side_cameras,
                 )
                 if sample is not None:
                     yield sample

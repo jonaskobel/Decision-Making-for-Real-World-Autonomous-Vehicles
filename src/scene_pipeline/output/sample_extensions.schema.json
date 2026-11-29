@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Additive sample context version 1.0",
+  "type": "object",
+  "required": ["schema_version", "decision_time_ns", "ego", "planning_context", "objects", "sources", "history"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "decision_time_ns": {"$ref": "#/$defs/timestamp"},
+    "ego": {"type": "object"},
+    "planning_context": {"type": "object"},
+    "sources": {"type": "object"},
+    "objects": {"type": "array", "items": {"$ref": "#/$defs/object"}},
+    "history": {
+      "type": "object",
+      "required": ["max_age_s", "interval_s", "max_snapshots", "snapshots"],
+      "properties": {
+        "max_age_s": {"type": "number", "exclusiveMinimum": 0},
+        "interval_s": {"type": "number", "exclusiveMinimum": 0},
+        "max_snapshots": {"type": "integer", "minimum": 1},
+        "snapshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["timestamp_ns", "age_s", "ego", "objects", "sources"],
+            "properties": {
+              "timestamp_ns": {"$ref": "#/$defs/timestamp"},
+              "age_s": {"type": "number", "exclusiveMinimum": 0},
+              "ego": {"type": "object"},
+              "objects": {"type": "array", "items": {"$ref": "#/$defs/object"}},
+              "sources": {"type": "object"}
+            }
+          }
+        }
+      }
+    },
+    "cameras": {
+      "type": "object",
+      "propertyNames": {"enum": ["front_left", "front_right", "rear_left", "rear_right"]},
+      "additionalProperties": {
+        "type": "object",
+        "required": ["status", "topic", "source_time_ns", "received_time_ns", "age_s"],
+        "properties": {
+          "status": {"enum": ["available", "missing"]},
+          "topic": {"type": "string"},
+          "source_time_ns": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+          "received_time_ns": {"anyOf": [{"$ref": "#/$defs/timestamp"}, {"type": "null"}]},
+          "age_s": {"type": ["number", "null"], "minimum": 0},
+          "file": {"type": "string", "pattern": "^camera_(front|rear)_(left|right)\\.jpg$"}
+        },
+        "if": {"properties": {"status": {"const": "available"}}},
+        "then": {"required": ["file"]}
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {"type": "string", "pattern": "^-?[0-9]+$"},
+    "object": {
+      "type": "object",
+      "required": ["track_id", "legacy_object_id", "class", "pose", "relative_position_m", "speed_mps"],
+      "properties": {
+        "track_id": {"type": "string", "minLength": 1},
+        "legacy_object_id": {"type": ["string", "null"]},
+        "class": {"type": "string"},
+        "pose": {"type": "object"},
+        "relative_position_m": {"type": "object"},
+        "speed_mps": {"type": ["number", "null"]},
+        "prediction": {
+          "type": ["object", "null"],
+          "properties": {
+            "confidence": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            "horizon_s": {"type": "number", "minimum": 0},
+            "point_count": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    }
+  }
+}

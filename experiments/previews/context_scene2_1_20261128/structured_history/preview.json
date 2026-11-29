@@ -1,0 +1,82 @@
+{
+  "status": "complete",
+  "experiment": "structured_history",
+  "scene_id": "scene2.1",
+  "sample_id": "sample_07951643bd19c3bb",
+  "sample_directory": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/samples/prompt_previews/context_scene2_1_20261128/structured_history/sample_07951643bd19c3bb",
+  "source_recordings": [
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_6_cut.mcap",
+      "size_bytes": 2773036874,
+      "modified_ns": "1784121182000000000"
+    },
+    {
+      "path": "/Users/jonaskobel/Documents/Semesterarbeit/scen2/scen2.1/rosbag2_2026_06_17-09_43_01_7_cut.mcap",
+      "size_bytes": 695216311,
+      "modified_ns": "1784121012000000000"
+    }
+  ],
+  "scene_profile": "profile_balanced_context.yml",
+  "variant": "structured_history",
+  "source_experiment": "/Users/jonaskobel/Library/Mobile Documents/com~apple~CloudDocs/TUM /Forschungsarbeit/Decision-Making-for-Real-World-Autonomous-Vehicles/experiments/configs/structured_history_v1.yaml",
+  "decision_time_ns": "1781682450680247877",
+  "confirmation_time_ns": "1781682450680247877",
+  "observation_duration_s": 5.0,
+  "prompt_file": "prompt.txt",
+  "prompt_characters": 4553,
+  "selected_object_count": 4,
+  "selected_object_ids": [
+    "O1",
+    "O2",
+    "O3",
+    "O4"
+  ],
+  "object_selection": {
+    "policy": "balanced",
+    "status": "available",
+    "reason": null,
+    "observed_count": 4,
+    "eligible_count": 4,
+    "selected_count": 4,
+    "omitted_count": 0,
+    "unselected_observed_count": 0,
+    "excluded_invalid_count": 0,
+    "direct_eligible_count": 3,
+    "context_eligible_count": 1,
+    "direct_selected_count": 3,
+    "context_selected_count": 1,
+    "max_selected_objects": 12,
+    "context_object_quota": 4,
+    "direct_track_ids": [
+      "abd3a0c7-be47-cf4f-ecda-81a4d65d978f",
+      "7cf7db92-4722-d9a3-1f4f-74474cce423c",
+      "5082f51d-329f-a626-c13a-87d9c911f149"
+    ],
+    "context_track_ids": [
+      "a1a4d297-5efc-f326-63f8-02fd4eed1c17"
+    ],
+    "omitted_track_ids": [],
+    "context_region_order": [
+      "left",
+      "right",
+      "rear",
+      "front"
+    ],
+    "context_ranking": "regional_round_robin_vulnerable_first_then_distance_track_id"
+  },
+  "history_in_prompt": true,
+  "available_history_snapshots": 5,
+  "front_image_attached": true,
+  "side_images_stored": [
+    "front_left",
+    "front_right",
+    "rear_left",
+    "rear_right"
+  ],
+  "output_fields": [
+    "action",
+    "supporting_object_ids",
+    "reason"
+  ],
+  "models_executed": 0
+}

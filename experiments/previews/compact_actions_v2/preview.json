@@ -1,0 +1,29 @@
+{
+  "source": "samples/samples_profile_mvp/training/20261115T111139_972456Z_485f69f4/countscen1.14/sample_09bd7c79caa54d44",
+  "sample_id": "sample_09bd7c79caa54d44",
+  "objects": 17,
+  "action_codes": [
+    "WAIT",
+    "STOP",
+    "CONTINUE_ROUTE",
+    "CONSIDER_PASSING_LEFT",
+    "CONSIDER_PASSING_RIGHT"
+  ],
+  "template": "minimal_facts_v2",
+  "prompt_sha256": "ac9d16607e96f0c3263bad65a52a35b376163f02d08e7efd073fdec1cfaacee3",
+  "image_sha256": "0fb7e4daac9cae0fc63262e3e3a13a8d476c00f13d8f4c1b623a345dfb276746",
+  "sample_data_sha256": "37fb934c10b82710d877614e2cf238930d50d135028ae4efbe3ec019c847f5b6",
+  "method": "Cached tokenizers; encode(add_special_tokens=False) of raw text; excludes chat wrappers and image tokens; no model load or generation.",
+  "text_tokens": {
+    "Qwen3.5-9B-MLX-4bit": {
+      "tokenizer_snapshot": "938d8919941c6e7efd3c7150eff7fe9d12afa631",
+      "compact_actions_v1": 1012,
+      "compact_actions_v2": 1009
+    },
+    "gemma-4-12B-it-4bit": {
+      "tokenizer_snapshot": "73bcf09092aa277861d5a191b989b666f7f32e8f",
+      "compact_actions_v1": 1048,
+      "compact_actions_v2": 1039
+    }
+  }
+}

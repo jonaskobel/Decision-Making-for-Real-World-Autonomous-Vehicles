@@ -310,6 +310,7 @@ class AnalysisResult:
         traffic: Traffic observations and planner evidence.
         map_context: Optional provider results.
         zone: XY influence polygon in ego coordinates.
+        selection: Optional experimental object-budget metadata; empty for legacy.
     """
 
     context: EvaluationContext
@@ -320,6 +321,7 @@ class AnalysisResult:
     traffic: Mapping[str, Any]
     map_context: Mapping[str, Any]
     zone: np.ndarray
+    selection: Mapping[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -330,14 +332,18 @@ class SampleData:
         scene: Validated scene dictionary containing only relevant objects.
         camera: Image timing and availability, without image bytes.
         quality: Selection policy and missing/uncertain information.
+        extensions: Optional richer observations for future experiments. Existing
+            prompts use the legacy projection unless explicitly opted in.
 
     Nested mappings are read-only by contract; builders copy them from live state.
-    Ground truth, model answers and full unfiltered object batches never belong here.
+    Ground truth and model answers never belong here. Extensions may contain
+    additional observations, but never change the selected legacy scene.
     """
 
     scene: Mapping[str, Any]
     camera: Mapping[str, Any]
     quality: Mapping[str, Any]
+    extensions: Mapping[str, Any] = field(default_factory=dict)
 
     @property
     def objects(self) -> tuple[Mapping[str, Any], ...]:
@@ -349,16 +355,19 @@ class SampleData:
         """Access stable sample-local IDs. Args: None. Returns: Ordered ID tuple."""
         return tuple(obj["id"] for obj in self.objects)
 
-    def to_dict(self) -> dict:
-        """Copy exportable facts. Args: None. Returns: Independent JSON payload."""
+    def to_dict(self, *, include_extensions: bool = True) -> dict:
+        """Copy facts; include_extensions=False reproduces the legacy payload."""
         from copy import deepcopy
 
-        return deepcopy({
+        result = {
             "schema_version": "1.0",
             "scene": dict(self.scene),
             "camera": dict(self.camera),
             "quality": dict(self.quality),
-        })
+        }
+        if include_extensions and self.extensions:
+            result["extensions"] = dict(self.extensions)
+        return deepcopy(result)
 
 
 @dataclass(frozen=True)
@@ -372,6 +381,7 @@ class LLMSample:
         image_jpeg: Selected JPEG bytes, or None.
         plots: Plotly figures keyed by all/relevant.
         data: Frozen-in-time prompt facts; optional for older Python callers.
+        images_jpeg: Optional additional camera views; front remains image_jpeg.
     """
 
     sample_id: str
@@ -380,3 +390,4 @@ class LLMSample:
     image_jpeg: bytes | None
     plots: Mapping[str, Any]
     data: SampleData | None = None
+    images_jpeg: Mapping[str, bytes] = field(default_factory=dict)

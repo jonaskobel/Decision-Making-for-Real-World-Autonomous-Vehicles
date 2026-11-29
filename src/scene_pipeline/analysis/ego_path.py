@@ -9,6 +9,7 @@ from ..state.sampling import build_context, to_ego_matrix
 from .geometry import sector_mask, sector_polygon, transform_points
 from .map_context import UnknownMapProvider
 from .traffic import evaluate_traffic_context
+from .selection import select_balanced_objects, unavailable_selection
 
 
 def timed_ego_path(context, config: PipelineConfig):
@@ -150,7 +151,13 @@ class EgoPathAnalyzer:
             self.config.analysis.opening_angle_deg, self.config.analysis.radius_m
         )
         if geometry is None:
-            return unknown_analysis(context, traffic, map_context, zone, self.config)
+            result = unknown_analysis(context, traffic, map_context, zone, self.config)
+            if self.config.analysis.selection_policy == "balanced":
+                observed = result.context.geometry
+                result = replace(result, selection=unavailable_selection(
+                    0 if observed is None else len(observed.ids), self.config.analysis,
+                ))
+            return result
 
         cfg = self.config.analysis
         sector = sector_mask(geometry.position, cfg.opening_angle_deg, cfg.radius_m)
@@ -180,6 +187,12 @@ class EgoPathAnalyzer:
 
         # translate the reasons in readable markings
         reasons = build_reasons(geometry, sector, nearby, spatial, anchors, conflicts)
+        selection = {}
+        if cfg.selection_policy == "balanced":
+            relevant, selection = select_balanced_objects(
+                geometry, sector, nearby, spatial, anchors, conflicts, cfg,
+            )
+            reasons = balanced_reasons(geometry, reasons, relevant, selection, cfg)
 
         return AnalysisResult(
             context,
@@ -190,7 +203,21 @@ class EgoPathAnalyzer:
             traffic,
             map_context,
             zone,
+            selection,
         )
+
+
+def balanced_reasons(geometry, reasons, relevant, selection, config) -> tuple:
+    """Label selected supplementary actors without claiming a stopping cause."""
+    context_ids = set(selection["context_track_ids"])
+    result = list(reasons)
+    for row in np.flatnonzero(relevant):
+        if str(geometry.ids[row]) not in context_ids:
+            continue
+        nearby = geometry.distance[row] <= config.maneuver_context_radius_m
+        reason = "balanced_nearby_context" if nearby else "balanced_sector_context"
+        result[row] = (*result[row], reason)
+    return tuple(result)
 
 
 def unknown_analysis(context, traffic, map_context, zone, config) -> AnalysisResult:

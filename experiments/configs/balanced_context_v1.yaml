@@ -1,0 +1,8 @@
+resources: ..
+variants:
+  - id: balanced_context
+    template: compact_context_v1
+    system_prompt: context_advisor_v1
+    action_set: context_maneuvers_v1
+    include_image: true
+models: []

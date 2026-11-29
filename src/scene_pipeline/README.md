@@ -93,6 +93,95 @@ Die Grenzen sind `[start, end)`. Vorherige ausgewählte Nachrichten werden
 weiterhin gelesen, um TF, Marker, Kalibrierung und Bewegungshistorie aufzubauen.
 Eine Teilbereichsanalyse ist daher nicht automatisch ein schneller Dateisprung.
 
+## Zusätzliche Sample-Daten und Seitenkameras
+
+Neue Samples ergänzen `sample_data.json` um einen separat versionierten
+`extensions`-Bereich. Die bisherigen Felder `scene`, `camera`, `quality`,
+`sample.data.objects` und `object_ids` behalten ihre Bedeutung und Auswahl.
+`scene.json` bleibt die bisherige ausgewählte Szene. Aktuelle Prompts, Trigger,
+das 5-s-Beobachtungsfenster und das Sample-Raster bleiben unverändert.
+
+```python
+legacy = sample.data.to_dict(include_extensions=False)
+context = sample.data.extensions
+all_observed_objects = context["objects"]
+previous_scenes = context["history"]["snapshots"]
+planned_speed = context["planning_context"]["planned_speed_mps"]
+```
+
+Der Kontext enthält Ego-Pose/Fahrzustand, geplante Geschwindigkeit am nächsten
+geeigneten Trajektorienpunkt, zusätzliche Objektattribute und numerische
+Prognosekurzfassungen. `objects` enthält alle frischen Beobachtungen, einschließlich
+nicht für den bisherigen Prompt ausgewählter Akteure. `track_id` bezeichnet den
+aufgezeichneten Track; `legacy_object_id` verweist auf die unveränderte alte
+Kurz-ID oder ist `null`. `nearby_context` erfasst jede Objektklasse, verändert
+aber keine aktive Auswahlregel. Globale Posen behalten ihren tatsächlichen Frame.
+
+Die Zusatzhistorie wird während desselben kausalen Replays aufgebaut, auch vor
+einer Triggerbestätigung. Standardmäßig werden höchstens 30 frühere Zustände
+mit mindestens etwa 2 s Abstand und höchstens `history_s` (standardmäßig 60 s)
+Alter gespeichert. Jede Szene hat ihre eigene Ego-Pose und ihren eigenen
+Quell-/Empfangszeitbezug. Fehlende Vorgeschichte wird nicht aufgefüllt. Relative
+Positionen beziehen sich auf Ego zum jeweiligen historischen Zeitpunkt; eine
+Abstandsänderung allein beweist keine Objektbewegung. Diese Historie ist vom
+unveränderten 5-s-Trigger-/Plotfenster unabhängig.
+
+```yaml
+sample_context:
+  history_interval_s: 2.0
+  history_max_snapshots: 30
+  planning_point_max_distance_m: 5.0
+```
+
+Optional werden die vorhandenen Basler-Topics `frontleft`, `frontright`,
+`rearleft` und `rearright` unter `/edgar/sensor/camera/basler/` gelesen, jeweils
+mit Suffix `/image_resized_compressed`. Ihre Rollen heißen `front_left`,
+`front_right`, `rear_left`, `rear_right`. Verfügbare Bilder werden als
+`camera_<Rolle>.jpg` gespeichert; Metadaten stehen in `extensions.cameras`,
+JPEG-Bytes unter `sample.images_jpeg`. Quell- und Empfangszeit dürfen nicht nach
+dem Sample liegen; beide müssen `camera_max_age_s` einhalten. Die Ansichten
+sind zeitlich begrenzt zugeordnet, nicht als exakt simultan garantiert.
+Fehlende/veraltete Seitenbilder verhindern kein Sample. `camera.jpg` und
+`sample.image_jpeg` bleiben das bisherige Frontbild. Seitenbilder gelangen
+nicht automatisch in bestehende Modellanfragen. Mit `side_camera_topics: {}`
+lässt sich die zusätzliche Bildaufnahme deaktivieren; eine Teilmenge der vier
+Rollen kann auf andere absolute ROS-Topicnamen abgebildet werden.
+
+Bestehende Exporte werden weder erweitert noch überschrieben. Die zusätzlichen
+Informationen entstehen bei einem neuen Pipeline-Lauf. Das separate
+`sample_extensions.schema.json` validiert den neuen Bereich; das bisherige
+Szenenschema bleibt unverändert.
+
+## Optionales Profil für ausgewogenere Objektauswahl
+
+`params/profile_balanced_context.yml` ergänzt die bisherigen Analysekandidaten
+um nahe Akteure jeder Klasse, einschließlich Fußgängern. Direkte geometrische
+Beziehungen, Prognosehinweise und Triggeranker werden priorisiert. Ergänzender
+Umgebungskontext wird über die räumlichen Bereiche links, rechts, hinten und
+vorne verteilt berücksichtigt; diese Bereiche sind keine Spurzuordnungen.
+
+```yaml
+analysis:
+  selection_policy: balanced
+  max_selected_objects: 12
+  context_object_quota: 4
+```
+
+Das Beispielbudget ist ein experimenteller Parameter, kein optimierter oder
+sicherheitsvalidierter Wert. Wenn genügend ergänzende Akteure vorhanden sind,
+reserviert das Profil bis zu vier der zwölf Plätze für diesen Kontext.
+Beobachtete, geeignete, ausgewählte und ausgelassene Objektzahlen sowie die
+Auswahlgruppen stehen in `sample.data.quality.object_selection`. Auch direkte
+Akteure können bei einer dichten Szene außerhalb des Budgets liegen; ausgelassene
+Akteure werden dokumentiert. Ein für den Prompt nicht ausgewähltes Objekt ist
+keine nachgewiesene Abwesenheit. Die zusätzlichen vollständigen Beobachtungen
+bleiben unter `extensions.objects` verfügbar.
+
+Ohne ausdrückliches `selection_policy: balanced` gilt das bisherige Verfahren
+`legacy`. Alte Profile, Triggerregeln, 5-s-Beobachtungsfenster und Periodic-Raster
+werden nicht umgestellt. Beispielstarter und Promptdateien sind in der
+[LLM-Pipeline](../llm_pipeline/README.md) beschrieben.
+
 Konfiguration und Prüfung:
 
 ```bash

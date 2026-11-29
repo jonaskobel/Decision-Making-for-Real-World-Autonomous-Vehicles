@@ -1,0 +1,44 @@
+EGO
+speed 1.7m/s
+waiting for 0.0s
+objects blocking: O2, O4
+
+OBJECTS
+
+id O1: car
+0.8m behind
+3.3m left
+total speed: 10.0m/s
+velocity along ego heading: +10.0m/s
+stationary for 0s
+ego relation: nearby, predicted path near corridor
+
+id O2: car
+12.0m ahead
+0.04m left
+total speed: 0.2m/s
+velocity along ego heading: +0.2m/s
+stationary for at least 6.66s
+ego relation: influence sector, nearby, corridor overlap, predicted path near corridor
+This object triggered the sample.
+
+id O3: bicycle
+32.3m ahead
+8.3m right
+total speed: 7.0m/s
+velocity along ego heading: +7.0m/s
+stationary for 0s
+ego relation: influence sector
+
+id O4: unknown object
+14.6m ahead
+1.3m right
+total speed: 0.2m/s
+velocity along ego heading: +0.2m/s
+stationary for at least 0.72s
+ego relation: influence sector, corridor overlap, predicted path near corridor
+
+TRAFFIC SIGNAL
+planner reference distance 174m
+ego signal state unknown
+The planner reference is not a measured stop-line distance.

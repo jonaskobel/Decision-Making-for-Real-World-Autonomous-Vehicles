@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "action"
+  ],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "WAIT",
+        "STOP",
+        "CONTINUE_ROUTE",
+        "CONSIDER_PASSING_LEFT",
+        "CONSIDER_PASSING_RIGHT"
+      ]
+    }
+  }
+}

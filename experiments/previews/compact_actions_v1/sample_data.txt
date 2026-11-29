@@ -1,0 +1,23 @@
+ego v=0 gear=DRIVE wait>=2.26 blockers=["O2","O12"]
+signal ref=24.1 obs=[{"id":"1015742","elements":[{"color":0,"shape":0,"status":0,"confidence":0}],"schema":"group"}] ego=false
+intersection planner_geometry=true
+context corridor=planned_trajectory horizon=5 map=false geometry=true uncertain_excluded=0
+camera attached=true age=0.063
+objects:
+O1 car f=2.84 l=5.47 v=0.0491 vx=-0.0491 stop>=3.51 block=false
+O2 car f=10.2 l=0.00438 v=0.0126 vx=0.0126 stop>=6.03 block=true
+O3 bicycle f=13.4 l=-5.07 v=6.3 vx=6.3 stop>=0 block=false
+O4 car f=11.1 l=5.71 v=0.02 vx=0.02 stop>=7.47 block=false
+O5 car f=3.42 l=2.59 v=0.0172 vx=-0.0172 stop>=4.14 block=false
+O6 car f=10.6 l=2.72 v=0.00499 vx=0.00498 stop>=5.85 block=false
+O7 car f=16.8 l=2.57 v=0.00259 vx=0.00259 stop>=9.63 block=false
+O8 bicycle f=-0.303 l=-4.84 v=6.23 vx=6.23 stop>=0 block=false
+O9 car f=25.3 l=2.78 v=0.132 vx=-0.132 stop>=5.94 block=false
+O10 bicycle f=40.6 l=-4.88 v=0.0874 vx=-0.0817 stop>=5.76 block=false
+O11 car f=-24 l=-0.174 v=6.66 vx=6.66 stop>=0 block=false
+O12 car f=16.3 l=-0.0534 v=0.00498 vx=0.00498 stop>=5.58 block=true
+O13 car f=24.5 l=5.64 v=0.0193 vx=0.0193 stop>=5.22 block=false
+O14 car f=45.1 l=29.6 v=0.0109 vx=-0.00219 stop>=4.05 block=false
+O15 pedestrian f=33.7 l=-6.82 v=0.553 vx=-0.294 stop>=0 block=false
+O16 bicycle f=-41.5 l=2.51 v=8.43 vx=8.43 stop>=0 block=false
+O17 car f=50.4 l=32.2 v=0.0232 vx=0.00575 stop>=3.06 block=false

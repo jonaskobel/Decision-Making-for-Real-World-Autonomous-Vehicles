@@ -25,4 +25,4 @@ video = ["av>=14"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"scene_pipeline.output" = ["scene.schema.json"]
+"scene_pipeline.output" = ["scene.schema.json", "sample_extensions.schema.json"]

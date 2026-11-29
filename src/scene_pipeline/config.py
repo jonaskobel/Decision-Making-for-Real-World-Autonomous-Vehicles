@@ -1,6 +1,7 @@
 """Explicit, serializable hyperparameters; no runtime plugin discovery."""
 
 from dataclasses import dataclass, field
+from collections.abc import Mapping
 
 from utils.validation import positive
 
@@ -71,6 +72,8 @@ class AnalysisConfig:
 
     Args: sector uses degrees/metres; corridor_half_width_m includes a margin;
         horizon_s limits prediction inspection. All are explicit assumptions.
+        selection_policy opts into a bounded experimental selection; the legacy
+        policy ignores max_selected_objects and context_object_quota.
     """
 
     opening_angle_deg: float = 100.0
@@ -80,6 +83,9 @@ class AnalysisConfig:
     ego_length_m: float = 4.8
     ego_width_m: float = 2.0
     maneuver_context_radius_m: float = 30.0
+    selection_policy: str = "legacy"
+    max_selected_objects: int = 12
+    context_object_quota: int = 4
 
     def __post_init__(self) -> None:
         """Validate geometry. Returns: None; invalid values raise ValueError."""
@@ -95,6 +101,50 @@ class AnalysisConfig:
             positive(name, getattr(self, name))
         if self.opening_angle_deg > 360:
             raise ValueError("opening_angle_deg must be <= 360")
+        if self.selection_policy not in ("legacy", "balanced"):
+            raise ValueError("selection_policy must be legacy or balanced")
+        if type(self.max_selected_objects) is not int or self.max_selected_objects < 1:
+            raise ValueError("max_selected_objects must be a positive integer")
+        valid_quota = (
+            type(self.context_object_quota) is int
+            and 0 <= self.context_object_quota <= self.max_selected_objects
+        )
+        if not valid_quota:
+            raise ValueError("context_object_quota must be within the object budget")
+
+
+@dataclass(frozen=True)
+class SampleContextConfig:
+    """Additive export settings, independent of trigger and sample timing.
+
+    Args: history_interval_s spaces retained snapshots; history_max_snapshots
+        bounds their count; planning_point_max_distance_m bounds planner lookup.
+    """
+
+    history_interval_s: float = 2.0
+    history_max_snapshots: int = 30
+    planning_point_max_distance_m: float = 5.0
+
+    def __post_init__(self) -> None:
+        """Reject invalid export limits. Returns: None."""
+        positive("history_interval_s", self.history_interval_s)
+        if int(self.history_interval_s * 1e9) < 1:
+            raise ValueError("history_interval_s must be at least one nanosecond")
+        positive("planning_point_max_distance_m", self.planning_point_max_distance_m)
+        if type(self.history_max_snapshots) is not int or self.history_max_snapshots < 1:
+            raise ValueError("history_max_snapshots must be a positive integer")
+
+
+def default_side_camera_topics() -> dict[str, str]:
+    """Return independent optional side-view topic settings. Args: None."""
+    names = {
+        "front_left": "frontleft", "front_right": "frontright",
+        "rear_left": "rearleft", "rear_right": "rearright",
+    }
+    return {
+        view: f"/edgar/sensor/camera/basler/{name}/image_resized_compressed"
+        for view, name in names.items()
+    }
 
 
 @dataclass(frozen=True)
@@ -112,6 +162,8 @@ class PipelineConfig:
         camera_max_age_s: Maximum source and receipt age for the image.
         require_camera: Skip multimodal export when no valid image exists.
         stopped, queue, analysis: Explicit module hyperparameters.
+        sample_context: Additional saved context, not an active prompt policy.
+        side_camera_topics: Optional named compressed views; empty disables them.
     """
 
     timeframe: TimeFrame = field(default_factory=TimeFrame)
@@ -129,6 +181,8 @@ class PipelineConfig:
     stopped: StoppedVehicleConfig = field(default_factory=StoppedVehicleConfig)
     queue: QueueConfig = field(default_factory=QueueConfig)
     analysis: AnalysisConfig = field(default_factory=AnalysisConfig)
+    sample_context: SampleContextConfig = field(default_factory=SampleContextConfig)
+    side_camera_topics: Mapping[str, str] = field(default_factory=default_side_camera_topics)
 
     def __post_init__(self) -> None:
         """Validate time limits. Returns: None; invalid values raise ValueError."""
@@ -145,6 +199,20 @@ class PipelineConfig:
                 raise ValueError(f"{name} must be at least one nanosecond")
         if self.history_s < self.stopped.min_stationary_duration_s:
             raise ValueError("history_s must cover min_stationary_duration_s")
+        self._validate_side_cameras()
+
+    def _validate_side_cameras(self) -> None:
+        """Validate optional view wiring without changing front-camera rules."""
+        if not isinstance(self.side_camera_topics, Mapping):
+            raise ValueError("side_camera_topics must be a view-to-topic mapping")
+        roles = set(default_side_camera_topics())
+        if set(self.side_camera_topics) - roles:
+            raise ValueError("Unknown side camera view")
+        topics = list(self.side_camera_topics.values())
+        if any(not isinstance(t, str) or not t.startswith("/") for t in topics):
+            raise ValueError("Side camera topics must be absolute ROS topic names")
+        if len(set(topics)) != len(topics) or self.camera_topic in topics:
+            raise ValueError("Camera topics must be distinct")
 
 
 def load_config(path) -> PipelineConfig:
@@ -165,6 +233,7 @@ def load_config(path) -> PipelineConfig:
         ("stopped", StoppedVehicleConfig),
         ("queue", QueueConfig),
         ("analysis", AnalysisConfig),
+        ("sample_context", SampleContextConfig),
     ):
         if name in values:
             values[name] = constructor(**values[name])

@@ -9,6 +9,7 @@ from ..config import PipelineConfig
 from .summary import SummaryBuilder
 from .plots import ScenePlotter
 from .data import build_sample_data
+from .context import SampleContextBuilder
 
 
 class SampleBuilder:
@@ -23,6 +24,7 @@ class SampleBuilder:
         self.plots = plots
         self.summary = SummaryBuilder(config)
         self.plotter = ScenePlotter(config)
+        self.context = SampleContextBuilder(config)
 
     def build(
         self,
@@ -31,11 +33,15 @@ class SampleBuilder:
         analysis: AnalysisResult,
         camera,
         run_metadata: dict,
+        *,
+        snapshots=(),
+        side_cameras=None,
     ) -> LLMSample | None:
         """Prepare one sample.
 
         Args: source identifies input; window/analysis share a decision time; camera is
             CameraBuffer; run_metadata documents schemas and trigger wiring.
+            snapshots are past states; side_cameras supplies optional extra views.
         Returns: LLMSample or None when a required camera frame is unavailable.
         """
         frame = camera.select(window.end_ns)
@@ -100,6 +106,8 @@ class SampleBuilder:
                 "geometry_available": analysis.context.geometry is not None,
             },
         }
+        if analysis.selection:
+            manifest["selection_quality"]["object_selection"] = dict(analysis.selection)
         if event is None:
             manifest.update(
                 sampling_mode="timestamp",
@@ -113,5 +121,13 @@ class SampleBuilder:
                 mode: self.plotter.plot(window, analysis, mode, reverse)
                 for mode in ("all", "relevant")
             }
-        data = build_sample_data(summary, manifest)
-        return LLMSample(manifest["sample_id"], data.scene, manifest, image, plots, data)
+        extensions = self.context.build(window, analysis, snapshots, mapping)
+        views, side_images = {}, {}
+        if side_cameras is not None:
+            recorded = run_metadata.get("recorded_types")
+            views, side_images = side_cameras.select(window.end_ns, recorded)
+        extensions["cameras"] = views
+        data = build_sample_data(summary, manifest, extensions)
+        return LLMSample(
+            manifest["sample_id"], data.scene, manifest, image, plots, data, side_images
+        )
