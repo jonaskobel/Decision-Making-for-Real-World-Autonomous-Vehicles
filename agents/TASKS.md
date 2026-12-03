@@ -6,6 +6,7 @@ Regeln: [WORKFLOW.md](WORKFLOW.md). Neue Aufgaben: [Vorlage](templates/TASK.md).
 
 | ID | Ziel | Modus | Status | Verantwortlich | Auftrag / Ergebnisse |
 |---|---|---|---|---|---|
+| TEXT-ONLY-REPEATS | Alte LLM-Runs der periodischen Text-only-Kopie entfernen und Qwen/Gemma je Sample fünfmal ohne Kamera ausführen können | implement | done | Hauptagent + Testagent + Reviewer | [Abschluss](reports/TEXT-ONLY-REPEATS/closure.md), [Tests](reports/TEXT-ONLY-REPEATS/tests.md), [Review](reports/TEXT-ONLY-REPEATS/review.md); 6.035 alte Runs entfernt, 9.954 Quelldateien unverändert, 1.207 Text-Prompts geprüft, acht Tests grün |
 | A-000 | Agentensystem für dieses Repository einrichten | implement | done | Hauptagent | [Setupbericht](reports/A-000/setup.md), [Review](reports/A-000/review.md) |
 | A-001 | Direkt ausführbaren Terminalstarter und vollständige CLI herstellen | implement | done | Hauptagent | [Taskblatt](projects/A-001.md), [Terminalbericht](reports/A-001/closure.md) |
 | T-001 | Folgesample zu explizitem Replay-Zeitpunkt nach WAIT ermöglichen | implement | done | Hauptagent | [Taskblatt](projects/T-001.md), [Abschluss](reports/T-001/20261112T215629.045381Z-23475/closure.md), [Review](reports/T-001/20261112T215629.045381Z-23475/review.md); 14 neue Tests grün, Gesamtlauf 53/54 (bestehende fehlende example.yml) |

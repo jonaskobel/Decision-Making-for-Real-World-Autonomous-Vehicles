@@ -283,6 +283,28 @@ notebook kernel and reload configuration before using the new registered ID.
 Complete preview and measured token counts:
 [readable single-line preview](../../experiments/previews/readable_actions_single_line_v1/README.md).
 
+## Periodic samples with data only
+
+From the repository root, run all samples in
+`samples/samples_profile_periodic_text_only` five times with each of
+`qwen35_9b` and `gemma4_12b`:
+
+```bash
+python runs/run_002_text_only.py
+```
+
+The runner reuses `runs/run_001.py` and loads/unloads weights once per scene and
+model. It uses `readable_actions_single_line_text_only_v1.yaml`: the same readable
+facts, action set, and generation settings as the camera experiment, with
+`include_image: false`. Models receive no front-camera image; prompts explicitly
+say to use the scene description only. Source images and annotations remain in
+the sample directories, while new run snapshots contain no camera image.
+
+Optional `--samples`, `--config` / `--models`, `--n-runs`, and `--run-id` work as
+in the shared runner. Image-enabled configurations are rejected. Outputs use
+`sample_.../llm_runs/<experiment>_rep001/` through `rep005` by default. Re-running
+the script creates a new batch and does not delete previous results.
+
 ## Repeat scene samples with separate startup timing
 
 The new runner keeps the scene → model → repetition → sample → prompt-variant
