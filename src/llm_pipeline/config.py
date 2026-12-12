@@ -57,10 +57,38 @@ class ModelConfig:
     temperature: float = 0.2
     enable_thinking: bool = False
     thinking_budget: int | None = None
+    # CUDA-only controls; existing MLX IDs retain their original loading policy.
+    checkpoint: str | None = None
+    revision: str | None = None
+    quantization: str | None = None
+    dtype: str = "bfloat16"
+    device: str = "cuda:0"
+    attn_implementation: str = "sdpa"
+    local_files_only: bool = True
+    cache_dir: str | None = None
+    trust_remote_code: bool = False
+    bnb_double_quant: bool = True
+    top_p: float = 0.95
+    top_k: int = 20
+    repetition_penalty: float = 1.0
+    seed: int = 42
+    max_input_tokens: int = 8192
+    image_max_edge: int = 1024
+    max_image_tiles: int = 4
+    downsample_mode: str = "16x"
 
     def __post_init__(self) -> None:
         """Validate generation limits. Args: None. Returns: None."""
         identifier(self.id)
+        # These dataclasses import neither Torch nor Transformers. Reuse their
+        # validation so YAML and direct wrapper calls have the same contract.
+        from models.cuda_options import GenerationOptions, ModelLoadOptions
+        GenerationOptions(**self.generation_settings())
+        ModelLoadOptions(**self.load_settings())
+        for name in ("checkpoint", "revision"):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{name} must be a nonempty string or null")
         if type(self.max_tokens) is not int or self.max_tokens <= 0:
             raise ValueError("max_tokens must be a positive integer")
         if (
@@ -79,6 +107,22 @@ class ModelConfig:
                 raise ValueError("thinking_budget must be within 1..max_tokens")
             if not self.enable_thinking:
                 raise ValueError("thinking_budget requires enable_thinking")
+
+    def generation_settings(self) -> dict:
+        """Return CUDA wrapper generation options without backend loading fields."""
+        names = ("max_tokens", "temperature", "enable_thinking", "thinking_budget",
+                 "top_p", "top_k", "repetition_penalty", "seed", "max_input_tokens",
+                 "image_max_edge", "max_image_tiles", "downsample_mode")
+        return {name: getattr(self, name) for name in names}
+
+    def load_settings(self, spec=None) -> dict:
+        """Resolve checkpoint defaults for quantization and pinned revision."""
+        names = ("dtype", "device", "attn_implementation", "local_files_only",
+                 "cache_dir", "trust_remote_code", "bnb_double_quant")
+        result = {name: getattr(self, name) for name in names}
+        result["quantization"] = self.quantization if self.quantization is not None else (spec.quantization if spec else "nf4")
+        result["revision"] = self.revision if self.revision is not None else (spec.revision if spec else "main")
+        return result
 
 
 @dataclass(frozen=True)

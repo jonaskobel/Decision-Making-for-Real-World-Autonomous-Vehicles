@@ -1,5 +1,11 @@
 # Decision-Making-for-Real-World-Autonomous-Vehicles
 
+Die [Conda-Einrichtung für Linux/CUDA und Apple Silicon](docs/ENVIRONMENTS.md)
+beschreibt Installation, Programmstart und die Grenzen der aktuellen Modelladapter.
+
+Die [RTX-5080-Modellübersicht](docs/RTX5080_MODELS.md) beschreibt direkte CUDA-Wrapper,
+die neue `baseline_rtx5080.yaml`, alle YAML-Optionen und den separaten Modelldownload.
+
 Das [projektbezogene Agentensystem](agents/README.md) verbindet Codeanalyse,
 Änderungsberichte, Implementierung, Tests, Review und wissenschaftliche Recherche.
 Der Hauptagent koordiniert konkrete Aufträge nach dem [Taskregister](agents/TASKS.md).

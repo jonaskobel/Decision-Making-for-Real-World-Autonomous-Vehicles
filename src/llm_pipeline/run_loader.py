@@ -40,5 +40,6 @@ def load_result(path: Path) -> ModelResult:
         **{
             name: document[name]
             for name in ("model_id", "status", "raw_text", "elapsed_s", "error")
-        }
+        },
+        metadata=document.get("metadata", {}),
     )

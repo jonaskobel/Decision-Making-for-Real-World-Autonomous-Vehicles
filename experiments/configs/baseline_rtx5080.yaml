@@ -1,0 +1,142 @@
+# RTX 5080 direct Transformers/CUDA baseline. No downloads during inference.
+# Readable scene text plus one front-camera image; explicit CUDA model IDs.
+resources: ..
+variants:
+#  - id: compact_facts
+#    template: compact_facts_v1
+#    system_prompt: semantic_advisor_v1
+#    action_set: semantic_maneuvers_v1
+#     include_image: true
+- id: readable_scene_single_line
+  template: readable_scene_single_line_v1
+  system_prompt: readable_advisor_v1
+  action_set: readable_actions_v1
+  include_image: true
+
+# Settings below are shared using a YAML merge; every checkpoint stays explicit.
+# Remove model entries to run a smaller subset. A single model stays loaded while
+# all samples/variants are processed. See docs/RTX5080_MODELS.md for every option.
+models:
+  - &cuda_defaults
+    id: qwen35_4b_cuda
+    checkpoint: Qwen/Qwen3.5-4B
+    revision: 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+    quantization: nf4
+    max_tokens: 2000
+    temperature: 0.2          # 0 = greedy; >0 = sampling
+    enable_thinking: false   # Qwen/Gemma/MiniCPM4.6 only
+    thinking_budget: null    # CUDA requires null; max_tokens bounds total output
+    top_p: 0.95
+    top_k: 20                # 0 disables top-k filtering
+    repetition_penalty: 1.0
+    seed: 42                 # reset per request; not a guarantee of determinism
+    max_input_tokens: 8192   # expanded image+text prompt; reject, never truncate
+    image_max_edge: 1024     # aspect-preserving resize before native processor
+    max_image_tiles: 4       # InternVL patches / MiniCPM slices; otherwise fixed 4
+    downsample_mode: 16x     # MiniCPM4.6: 16x or 4x; otherwise leave 16x
+    dtype: bfloat16          # unquantized components and NF4 compute dtype
+    device: cuda:0           # single GPU; no CPU offloading
+    attn_implementation: sdpa # sdpa | eager | flash_attention_2 (extra dependency)
+    bnb_double_quant: true   # applies only to NF4
+    local_files_only: true  # missing weights fail without a download
+    cache_dir: /home/dellpro2/JonasK/cache/huggingface/hub # shared downloaded snapshots
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: qwen35_2b_cuda
+    checkpoint: Qwen/Qwen3.5-2B
+    revision: 15852e8c16360a2fea060d615a32b45270f8a8fc
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: qwen35_9b_cuda
+    checkpoint: Qwen/Qwen3.5-9B
+    revision: c202236235762e1c871ad0ccb60c8ee5ba337b9a
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: internvl35_4b_cuda
+    checkpoint: OpenGVLab/InternVL3_5-4B-HF
+    revision: 6bd4487402110ef9889ba50eb7aefeb302526fed
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: internvl35_2b_cuda
+    checkpoint: OpenGVLab/InternVL3_5-2B-HF
+    revision: 3f301ffcf3dcbb47893afae6650ea3e78d96fb6d
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: internvl35_8b_cuda
+    checkpoint: OpenGVLab/InternVL3_5-8B-HF
+    revision: 741a7d03020411e666c6109218ab71e08151ef86
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: gemma4_e4b_cuda
+    checkpoint: google/gemma-4-E4B-it
+    revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: gemma4_e2b_cuda
+    checkpoint: google/gemma-4-E2B-it
+    revision: 4adf15748de9e1a0097b6274cee9c15836c41c37
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: gemma4_12b_cuda
+    checkpoint: google/gemma-4-12B-it
+    revision: 43c9d014b231474fa7212dbb48a762566c2b255d
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: ministral3_8b_cuda
+    checkpoint: mistralai/Ministral-3-8B-Instruct-2512-BF16
+    revision: fb3313d27dd71163eb24636a1845883489b542f2
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: ministral3_3b_cuda
+    checkpoint: mistralai/Ministral-3-3B-Instruct-2512-BF16
+    revision: ef287ce8b4b5f858eaf679e9d6402265beb8624f
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: llava_onevision_7b_cuda
+    checkpoint: llava-hf/llava-onevision-qwen2-7b-ov-hf
+    revision: 0d50680527681998e456c7b78950205bedd8a068
+    quantization: nf4
+    trust_remote_code: false
+
+  - <<: *cuda_defaults
+    id: minicpm_v46_cuda
+    checkpoint: openbmb/MiniCPM-V-4.6
+    revision: 97328f3c2d70c4645b6a35594807eb6932068635
+    quantization: none
+    trust_remote_code: false
+
+# Optional entries: uncomment to add these to this experiment. --all downloads
+# them as well, even while they are commented here.
+#  - <<: *cuda_defaults
+#    id: qwen35_08b_cuda
+#    checkpoint: Qwen/Qwen3.5-0.8B
+#    revision: 2fc06364715b967f1860aea9cf38778875588b17
+#    quantization: int8
+#    trust_remote_code: false
+#  - <<: *cuda_defaults
+#    id: ministral3_14b_cuda
+#    checkpoint: mistralai/Ministral-3-14B-Instruct-2512-BF16
+#    revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+#    quantization: nf4
+#    trust_remote_code: false

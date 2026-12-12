@@ -94,6 +94,7 @@ class ModelResult:
     raw_text: str
     elapsed_s: float
     error: str | None = None
+    metadata: dict = field(default_factory=dict)
 
 
 class ModelSession(Protocol):

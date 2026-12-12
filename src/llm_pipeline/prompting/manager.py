@@ -8,6 +8,7 @@ from .templates import (
     staged_assessment,
     context_prompts,
     context_prompts_v2,
+    readable_scene,
 )
 
 
@@ -33,6 +34,8 @@ def default_templates() -> tuple[Template, ...]:
     return (
         Template("full_json_v1", full_json.build_prompt),
         Template("compact_facts_v1", compact_facts.build_prompt),
+        Template("readable_scene_v1", readable_scene.build_prompt),
+        Template("readable_scene_single_line_v1", readable_scene.build_single_line_prompt),
         Template("maneuver_alternatives_v1", maneuver_alternatives.build_prompt),
         Template("staged_assessment_v1", staged_assessment.build_prompt),
         Template("maneuver_alternatives_v2", maneuver_alternatives.build_scene_prompt),

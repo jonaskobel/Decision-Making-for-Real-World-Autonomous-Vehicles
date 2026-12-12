@@ -1,0 +1,11 @@
+# Run from the repository root on an Apple Silicon Mac (osx-arm64).
+# This profile has not been tested on the Linux workstation.
+name: decision-making-mac
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -e .[mac,video,notebook]

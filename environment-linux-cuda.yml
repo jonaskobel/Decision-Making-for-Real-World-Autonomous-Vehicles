@@ -1,0 +1,11 @@
+# Run from the repository root: conda env create -f environment-linux-cuda.yml
+# Linux x86_64 / NVIDIA; no model weights are downloaded during installation.
+name: decision-making-rtx5080
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -e .[cuda,video,notebook]

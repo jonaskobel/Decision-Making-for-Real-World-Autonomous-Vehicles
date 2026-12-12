@@ -17,6 +17,14 @@ class MLXSession:
 
     def __init__(self, config: ModelConfig, wrapper: type, options_type: type):
         """Store dependencies without loading weights. Args: config and wrapper types. Returns: None."""
+        defaults = ModelConfig(id=config.id)
+        cuda_only = ("checkpoint", "revision", "quantization", "dtype", "device",
+                     "attn_implementation", "local_files_only", "cache_dir",
+                     "trust_remote_code", "bnb_double_quant", "top_p", "top_k",
+                     "repetition_penalty", "seed", "max_input_tokens", "image_max_edge",
+                     "max_image_tiles", "downsample_mode")
+        if any(getattr(config, name) != getattr(defaults, name) for name in cuda_only):
+            raise ValueError("CUDA-only settings require a _cuda model ID; MLX wrappers use their original settings")
         self.config = config
         self.wrapper = wrapper
         self.options_type = options_type
@@ -82,4 +90,8 @@ def gemma_session(config: ModelConfig) -> ModelSession:
 
 def default_models() -> dict[str, Callable[[ModelConfig], ModelSession]]:
     """Declare available factories. Args: None. Returns: Registry without importing MLX."""
-    return {"qwen35_9b": qwen_session, "gemma4_12b": gemma_session}
+    from models.cuda_catalog import CUDA_MODELS
+    from .cuda import CUDASession
+
+    return {"qwen35_9b": qwen_session, "gemma4_12b": gemma_session,
+            **{model_id: CUDASession for model_id in CUDA_MODELS}}

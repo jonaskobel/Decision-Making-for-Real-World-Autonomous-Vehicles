@@ -23,6 +23,7 @@ SOURCE_ROOT = PROJECT_ROOT / "src"
 if str(SOURCE_ROOT) not in sys.path:
     sys.path.insert(0, str(SOURCE_ROOT))
 
+from app_logging.logger import ActionCodeFormatter
 from llm_pipeline.config import ExperimentConfig, ModelConfig, identifier, load_config
 from llm_pipeline.inference.registry import default_models
 from llm_pipeline.inference.runner import generate_one
@@ -289,6 +290,17 @@ def run_samples(
                                 result.elapsed_s,
                                 result.status,
                                 action,
+                                extra={
+                                    "predicted_action_code": action,
+                                    "ground_truth_action_code": next(
+                                        (
+                                            row["expected"]
+                                            for row in comparison["comparison"]
+                                            if row["field"] in ("action", "recommendation")
+                                        ),
+                                        None,
+                                    ),
+                                },
                             )
             finally:
                 session.unload()
@@ -334,9 +346,11 @@ def main(argv: list[str] | None = None) -> tuple[Path, ...]:
     if args.n_runs < 1:
         parser.error("--n-runs must be positive")
 
-    logging.basicConfig(
-        level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
+    terminal_handler = logging.StreamHandler()
+    terminal_handler.setFormatter(
+        ActionCodeFormatter("%(asctime)s %(levelname)s %(message)s")
     )
+    logging.basicConfig(level=logging.INFO, handlers=[terminal_handler])
 
     config = load_config(resolve_config(args.config))
 

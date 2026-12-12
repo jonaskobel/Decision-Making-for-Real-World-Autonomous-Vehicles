@@ -26,9 +26,11 @@ def generate_one(session: ModelSession, prompt: PreparedPrompt) -> ModelResult:
             "".join(chunks),
             perf_counter() - started,
             f"{type(error).__name__}: {error}",
+            metadata=getattr(session, "metadata", {}),
         )
     return ModelResult(
-        session.model_id, "ok", "".join(chunks), perf_counter() - started
+        session.model_id, "ok", "".join(chunks), perf_counter() - started,
+        metadata=getattr(session, "metadata", {}),
     )
 
 
@@ -65,7 +67,8 @@ class ModelRunner:
                 load_error = f"{type(error).__name__}: {error}"
             load_s = perf_counter() - started
             if load_error is not None:
-                result = ModelResult(config.id, "error", "", 0.0, load_error)
+                result = ModelResult(config.id, "error", "", 0.0, load_error,
+                                     metadata=getattr(session, "metadata", {}))
                 for prompt in prompts:
                     on_result(prompt, result)
                 return {

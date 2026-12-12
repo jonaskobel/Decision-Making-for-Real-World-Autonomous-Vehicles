@@ -6,6 +6,8 @@
 
 **Weiterführung mit Publikationsziel:** Die [Forschungs- und Paper-Roadmap](PAPER_ROADMAP.md) bewertet mögliche Themen nach Relevanz, Neuheitspotenzial und Acht-Wochen-Machbarkeit und konkretisiert Forschungsfragen, Versuche, Referenzannotation und Veröffentlichungspaket.
 
+**CUDA-Modellrecherche vom 29. November 2026:** [FastVLM, Alpamayo 1.5 VQA und Dolphins](FASTVLM_ALPAMAYO_DOLPHINS.md) dokumentiert Einsatzzwecke, mögliche Wrapper, Eingaben und Vorverarbeitung, RTX-5080-Grenzen sowie den Vergleich kurzer und mehrsekündiger Frontkamera-Historien für Alpamayo. Die Integrationen sind Vorschläge; es wurden dafür keine Modellgewichte heruntergeladen oder Benchmarks ausgeführt.
+
 ## 1. Die wichtigsten Ergebnisse für diese Forschungsarbeit
 
 Die passende Forschungsfrage lautet: **Wie beeinflussen Szenenrepräsentation, Prompt-Aufbau und Modellgröße die Qualität und Latenz einer lokalen multimodalen Manöverempfehlung?** Die aktuelle Architektur eignet sich dafür: numerische Wahrnehmungsdaten und ein Kamerabild werden mit einem begrenzten Aktionsraum kombiniert; die eigentliche Trajektorienplanung bleibt außerhalb des LLM.

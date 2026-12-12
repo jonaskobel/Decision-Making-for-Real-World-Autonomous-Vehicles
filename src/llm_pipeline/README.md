@@ -8,6 +8,13 @@ Die vollständige Beschreibung steht in [ARCHITEKTUR.md](ARCHITEKTUR.md).
 Die vorgelagerte Sample-Erzeugung beschreibt
 [Scene Pipeline](../scene_pipeline/ARCHITEKTUR.md).
 
+Für Linux/NVIDIA gibt es die separate
+[`baseline_rtx5080.yaml`](../../experiments/configs/baseline_rtx5080.yaml).
+Die `_cuda`-IDs laden Qwen3.5, Gemma4, Ministral3, InternVL3.5,
+LLaVA-OneVision und MiniCPM-V direkt über PyTorch/Transformers. Die bisherigen
+Mac-IDs bleiben erhalten. [Modellliste, alle Optionen und Downloadanleitung](../../docs/RTX5080_MODELS.md).
+Standardmäßig werden nur bereits lokal heruntergeladene Gewichte geladen.
+
 Neu erzeugte Samples können zusätzlich `data.extensions` enthalten.
 `SampleLoader` erhält diese Daten und bietet gespeicherte Bildpfade über
 `loaded.images` an; `loaded.image` bleibt das Frontbild. Alle bisher registrierten
