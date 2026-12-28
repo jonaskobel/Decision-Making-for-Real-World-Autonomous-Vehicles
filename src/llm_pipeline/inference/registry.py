@@ -1,4 +1,4 @@
-"""Explicit factories adapting the existing Qwen and Gemma model wrappers."""
+"""Explicit factories for the registered MLX, CUDA and GGUF model backends."""
 
 from collections.abc import Callable, Iterator
 
@@ -88,10 +88,19 @@ def gemma_session(config: ModelConfig) -> ModelSession:
     return MLXSession(config, GEMMA_4_12B, GenerationOptions)
 
 
+def gguf_session(config: ModelConfig) -> ModelSession:
+    """Adapt a pinned GGUF model lazily, without loading weights or a runtime."""
+    from models.gguf_session import GGUFSession
+
+    return GGUFSession(config)
+
+
 def default_models() -> dict[str, Callable[[ModelConfig], ModelSession]]:
-    """Declare available factories. Args: None. Returns: Registry without importing MLX."""
+    """Declare available factories without importing GPU libraries or loading weights."""
     from models.cuda_catalog import CUDA_MODELS
+    from models.gguf_catalog import GGUF_MODELS
     from .cuda import CUDASession
 
     return {"qwen35_9b": qwen_session, "gemma4_12b": gemma_session,
-            **{model_id: CUDASession for model_id in CUDA_MODELS}}
+            **{model_id: CUDASession for model_id in CUDA_MODELS},
+            **{model_id: gguf_session for model_id in GGUF_MODELS}}

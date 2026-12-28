@@ -1,0 +1,49 @@
+# Large-model counterpart to baseline_rtx5080.yaml: scene text + front image.
+# Uses the downloaded GGUF models through the normal python -m llm_pipeline CLI.
+# Quantized files and GPU/CPU placement profiles are pinned in models/gguf_catalog.py.
+# GPT-OSS-20B is text-only; use large_models_text.yaml for that model.
+resources: ..
+variants:
+  - id: readable_scene_single_line
+    template: readable_scene_single_line_v1
+    system_prompt: readable_advisor_v1
+    action_set: readable_actions_v1
+    include_image: true
+
+# Match the baseline generation/context/image settings for a controlled prompt comparison.
+# GGUF quantization is already fixed in the downloaded weights, not selected via NF4.
+models:
+  - &gguf_defaults
+    id: qwen38_27b_gguf # UD-IQ4_XS
+    checkpoint: unsloth/Qwen3.8-27B-GGUF
+    revision: 4af51b3542f775b0a8e4b310bfb3f17e01c306c9
+    max_tokens: 2000
+    temperature: 0.2
+    enable_thinking: false
+    thinking_budget: null
+    top_p: 0.95
+    top_k: 20
+    repetition_penalty: 1.0
+    seed: 42
+    max_input_tokens: 8192
+    image_max_edge: 1024
+
+  - <<: *gguf_defaults
+    id: muse_glimmer30b_gguf # UD-Q4_K_XL
+    checkpoint: unsloth/Muse-Glimmer-30B-GGUF
+    revision: faa5b025c584459c13febfa5c59883516710ae39
+
+  - <<: *gguf_defaults
+    id: gemma4_26ba4b_gguf # Google QAT Q4_0
+    checkpoint: google/gemma-4-26B-A4B-it-qat-q4_0-gguf
+    revision: d1c082be9cf3c8a514acf63b8761f4b41935842e
+
+  - <<: *gguf_defaults
+    id: mistral_small32_24b_gguf # Q4_K_S
+    checkpoint: bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF
+    revision: b3592d09be469bedab6be51f577824b3b6b76ba1
+
+  - <<: *gguf_defaults
+    id: qwen4_35ba3b_gguf # UD-IQ4_XS; additional CPU placement allowed
+    checkpoint: unsloth/Qwen4-35B-A3B-GGUF
+    revision: 3260a77d6f04ad2a5b227b1915b6a1d148140fad

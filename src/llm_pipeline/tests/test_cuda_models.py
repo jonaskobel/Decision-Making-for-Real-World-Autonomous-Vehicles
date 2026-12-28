@@ -55,7 +55,7 @@ import sys
 from llm_pipeline.inference.registry import default_models
 from models.download_models import download_plan
 assert len(download_plan(all_models=True)) == 16
-assert len(default_models()) == 18
+assert len(default_models()) == 24
 assert 'torch' not in sys.modules
 assert 'transformers' not in sys.modules
 assert 'mlx' not in sys.modules

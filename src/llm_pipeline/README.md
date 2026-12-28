@@ -15,6 +15,13 @@ LLaVA-OneVision und MiniCPM-V direkt über PyTorch/Transformers. Die bisherigen
 Mac-IDs bleiben erhalten. [Modellliste, alle Optionen und Downloadanleitung](../../docs/RTX5080_MODELS.md).
 Standardmäßig werden nur bereits lokal heruntergeladene Gewichte geladen.
 
+Die sechs zusätzlichen `_gguf`-Modelle sind ebenfalls über denselben
+Pipeline-Einstieg registriert. Die Konfigurationen
+[`large_models_text.yaml`](../../experiments/configs/large_models_text.yaml) und
+[`large_models_image.yaml`](../../experiments/configs/large_models_image.yaml)
+verwenden den GGUF-Adapter mit lokaler llama.cpp-Laufzeit und erlaubter
+CPU-Auslagerung. [Modellliste, Einrichtung und Startbefehle](../../docs/LARGE_MODELS.md).
+
 Neu erzeugte Samples können zusätzlich `data.extensions` enthalten.
 `SampleLoader` erhält diese Daten und bietet gespeicherte Bildpfade über
 `loaded.images` an; `loaded.image` bleibt das Frontbild. Alle bisher registrierten
@@ -104,6 +111,12 @@ Die erzeugten Run-Verzeichnisse werden ausgegeben. Ausgaben liegen unter
 `sample_.../llm_runs/<run_id>/`. Jeder Aufruf erzeugt einen neuen Lauf.
 `--run-id experiment_01` vergibt einen expliziten Namen; bestehende Läufe
 werden nicht überschrieben.
+
+Mit `--models <ID> ...` lässt sich eine Teilmenge der Modelle aus der gewählten
+YAML ausführen. `--limit N` begrenzt die entdeckten Samples vor der Ausführung.
+Diese Optionen gelten für `prepare` und `run` mit allen Modell-Backends.
+Ein Modellfehler führt bei `run` zu Exitcode 1; Details stehen im gespeicherten
+Lauf unter `completed.json` und den Modell-Ergebnissen.
 
 ## Compact scene labels (v2)
 

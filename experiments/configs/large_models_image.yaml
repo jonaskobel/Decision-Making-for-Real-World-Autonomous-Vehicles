@@ -1,0 +1,29 @@
+# Same generation budget as the text experiment; one front image per request.
+# GPT-OSS is text-only and deliberately absent from this configuration.
+resources: ..
+variants:
+  - id: readable_scene_image
+    template: readable_scene_single_line_v1
+    system_prompt: readable_advisor_v1
+    action_set: readable_actions_v1
+    include_image: true
+models:
+  - &defaults
+    id: qwen38_27b_gguf
+    max_tokens: 512
+    temperature: 0.2
+    enable_thinking: false
+    max_input_tokens: 3072
+    image_max_edge: 768
+    top_p: 0.95
+    top_k: 20
+    repetition_penalty: 1.0
+    seed: 42
+  - <<: *defaults
+    id: muse_glimmer30b_gguf
+  - <<: *defaults
+    id: gemma4_26ba4b_gguf
+  - <<: *defaults
+    id: mistral_small32_24b_gguf
+  - <<: *defaults
+    id: qwen4_35ba3b_gguf
