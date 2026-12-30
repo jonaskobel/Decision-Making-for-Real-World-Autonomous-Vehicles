@@ -43,16 +43,16 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from scene_pipeline import (
+from scenes import (
     PipelineConfig,
     SampleWriter,
     ScenePipeline,
     SceneSource,
     TimeFrame,
 )
-from scene_pipeline.config import load_config
-from scene_pipeline.io.bag_reader import BagReader
-from scene_pipeline.io.scene_loader import load_scene
+from scenes.config import load_config
+from scenes.io.bag_reader import BagReader
+from scenes.io.scene_loader import load_scene
 
 
 def seconds_to_ns(value: float, *, allow_zero: bool = False) -> int:
@@ -314,7 +314,9 @@ def load_scene_aliases(path: Path) -> list[str]:
     records = document.get("scenes") if isinstance(document, dict) else None
     if not isinstance(records, list) or not records:
         raise ValueError(f"Expected a nonempty scenes list in {path}")
-    aliases = [record.get("alias") if isinstance(record, dict) else None for record in records]
+    aliases = [
+        record.get("alias") if isinstance(record, dict) else None for record in records
+    ]
     if not all(isinstance(alias, str) and alias.strip() for alias in aliases):
         raise ValueError(f"Every scene needs a nonempty string alias in {path}")
     return aliases
@@ -331,7 +333,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--scene", "--scenes", dest="scenes", nargs="+")
-    selection.add_argument("--all-scenes", action="store_true", help="Process every alias in --scenes-file.")
+    selection.add_argument(
+        "--all-scenes",
+        action="store_true",
+        help="Process every alias in --scenes-file.",
+    )
     parser.add_argument(
         "--scenes-file", type=Path, default=PROJECT_ROOT / "scenes/scenes.yml"
     )

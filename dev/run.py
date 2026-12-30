@@ -31,13 +31,13 @@ SOURCE_ROOT = PROJECT_ROOT / "src"
 if str(SOURCE_ROOT) not in sys.path:
     sys.path.insert(0, str(SOURCE_ROOT))
 
-from app_logging.logger import Logger
+from logging.logger import Logger
 from experiment_selection import load_scenes_from_experiment as load_selected_scenes
-from llm_pipeline.config import load_config as load_llm_config
-from llm_pipeline.pipeline import LLMPipeline
-from llm_pipeline.sample_loader import discover_samples
-from scene_pipeline import PipelineConfig, SampleWriter, ScenePipeline, TimeFrame
-from scene_pipeline.config import (
+from llm_pipeline_old.config import load_config as load_llm_config
+from llm_pipeline_old.pipeline import LLMPipeline
+from llm_pipeline_old.sample_loader import discover_samples
+from scenes import PipelineConfig, SampleWriter, ScenePipeline, TimeFrame
+from scenes.config import (
     AnalysisConfig,
     QueueConfig,
     StoppedVehicleConfig,
@@ -189,9 +189,13 @@ def run_one_scene(
 
     events_path = writer.write_events(pipeline.events)
     if plots:
-        writer.write_timeline(pipeline.plot_timeline(
-            scene, sample_timestamps_ns, config_path=scenes_file,
-        ))
+        writer.write_timeline(
+            pipeline.plot_timeline(
+                scene,
+                sample_timestamps_ns,
+                config_path=scenes_file,
+            )
+        )
 
     LOGGER.info(
         "Scene %s completed: %d messages, %d samples, %.1f s",

@@ -19,11 +19,14 @@ from uuid import uuid4
 
 import yaml
 
-from llm_pipeline.prompting.loaders import ActionSetLoader
-from llm_pipeline.sample_loader import discover_samples
-from llm_pipeline.types import PreparedPrompt
-from llm_pipeline.validation import annotation_draft, ground_truth_status, load_ground_truth
-
+from llm_pipeline_old.prompting.loaders import ActionSetLoader
+from llm_pipeline_old.sample_loader import discover_samples
+from llm_pipeline_old.types import PreparedPrompt
+from llm_pipeline_old.validation import (
+    annotation_draft,
+    ground_truth_status,
+    load_ground_truth,
+)
 
 ACTION_CODES = {
     1: "WAIT",
@@ -47,8 +50,10 @@ class LabelSample:
 
 def _natural_key(value: str) -> tuple:
     """Sort scene names numerically, e.g. scene2 before scene10."""
-    return tuple((0, int(part)) if part.isdigit() else (1, part.casefold())
-                 for part in re.split(r"(\d+)", value))
+    return tuple(
+        (0, int(part)) if part.isdigit() else (1, part.casefold())
+        for part in re.split(r"(\d+)", value)
+    )
 
 
 def _index_sample(directory: Path) -> LabelSample:
@@ -61,7 +66,9 @@ def _index_sample(directory: Path) -> LabelSample:
     raw_time = scene.get("decision_time_ns")
     if isinstance(raw_time, bool) or not re.fullmatch(r"[0-9]+", str(raw_time)):
         raise ValueError(f"Ungültiger ganzzahliger decision_time_ns: {directory}")
-    return LabelSample(directory, manifest["sample_id"], manifest["scene_id"], int(raw_time))
+    return LabelSample(
+        directory, manifest["sample_id"], manifest["scene_id"], int(raw_time)
+    )
 
 
 def timestamp_utc(timestamp_ns: int) -> str:
@@ -84,17 +91,31 @@ class LabelingSession:
         actions = ActionSetLoader(action_file.parent).load(action_file.stem)
         self.action_set = actions.reference
         self.response_schema = actions.document["response_schema"]
-        if (set(self.response_schema["required"]) != {"action"}
-                or set(self.response_schema["properties"]) != {"action"}
-                or set(self.response_schema["properties"]["action"]["enum"])
-                != set(ACTION_CODES.values())):
-            raise ValueError("Die Labelansicht benötigt einen Vertrag mit genau diesen fünf Aktionen.")
-        samples = [_index_sample(path) for path in discover_samples([self.dataset_root])]
-        self.samples = tuple(sorted(samples, key=lambda sample: (
-            _natural_key(sample.scene_id),
-            _natural_key(str(sample.directory.parent.relative_to(self.dataset_root))),
-            sample.decision_time_ns, sample.sample_id,
-        )))
+        if (
+            set(self.response_schema["required"]) != {"action"}
+            or set(self.response_schema["properties"]) != {"action"}
+            or set(self.response_schema["properties"]["action"]["enum"])
+            != set(ACTION_CODES.values())
+        ):
+            raise ValueError(
+                "Die Labelansicht benötigt einen Vertrag mit genau diesen fünf Aktionen."
+            )
+        samples = [
+            _index_sample(path) for path in discover_samples([self.dataset_root])
+        ]
+        self.samples = tuple(
+            sorted(
+                samples,
+                key=lambda sample: (
+                    _natural_key(sample.scene_id),
+                    _natural_key(
+                        str(sample.directory.parent.relative_to(self.dataset_root))
+                    ),
+                    sample.decision_time_ns,
+                    sample.sample_id,
+                ),
+            )
+        )
         self.index = 0
         self._snapshot: bytes | None = None
         self.first_unlabeled()
@@ -106,8 +127,14 @@ class LabelingSession:
 
     def _prompt(self, sample: LabelSample) -> PreparedPrompt:
         """Bind the existing ground-truth validator to one sample and action set."""
-        return PreparedPrompt(sample.sample_id, "manual_labeling", "", None,
-                              self.response_schema, {"action_set": self.action_set})
+        return PreparedPrompt(
+            sample.sample_id,
+            "manual_labeling",
+            "",
+            None,
+            self.response_schema,
+            {"action_set": self.action_set},
+        )
 
     def read_annotation(self, sample: LabelSample) -> dict | None:
         """Read existing truth without changing the snapshot captured on navigation."""
@@ -115,7 +142,9 @@ class LabelingSession:
 
     def is_complete(self, sample: LabelSample) -> bool:
         """Count only identity-compatible, schema-valid complete references."""
-        status, _ = ground_truth_status(self.read_annotation(sample), self._prompt(sample))
+        status, _ = ground_truth_status(
+            self.read_annotation(sample), self._prompt(sample)
+        )
         return status == "complete"
 
     @property
@@ -135,8 +164,14 @@ class LabelingSession:
 
     def first_unlabeled(self) -> None:
         """Resume at the first sample without a valid complete annotation."""
-        self.index = next((i for i, sample in enumerate(self.samples)
-                           if not self.is_complete(sample)), len(self.samples))
+        self.index = next(
+            (
+                i
+                for i, sample in enumerate(self.samples)
+                if not self.is_complete(sample)
+            ),
+            len(self.samples),
+        )
         self._capture_snapshot()
 
     def save(self, code: int | str, description: str = "") -> Path:
@@ -156,13 +191,19 @@ class LabelingSession:
         path = sample.directory / "ground_truth.yaml"
         previous = path.read_bytes() if path.exists() else None
         if previous != self._snapshot:
-            raise ValueError(f"Ground truth wurde zwischenzeitlich geändert. Neu auswählen: {path}")
+            raise ValueError(
+                f"Ground truth wurde zwischenzeitlich geändert. Neu auswählen: {path}"
+            )
         document = self.read_annotation(sample)
         if document is None:
-            document = annotation_draft(sample.sample_id, self.action_set, self.response_schema)
-        if (document.get("sample_id") != sample.sample_id
-                or document.get("action_set") != self.action_set
-                or document.get("schema_version") != "1.0"):
+            document = annotation_draft(
+                sample.sample_id, self.action_set, self.response_schema
+            )
+        if (
+            document.get("sample_id") != sample.sample_id
+            or document.get("action_set") != self.action_set
+            or document.get("schema_version") != "1.0"
+        ):
             raise ValueError(f"Inkompatible vorhandene Ground Truth: {path}")
         document = deepcopy(document)
         action = ACTION_CODES[int(normalized)]
@@ -184,19 +225,28 @@ class LabelingSession:
         self.move(1)
         return path
 
-    def _write_annotation(self, path: Path, content: str, previous: bytes | None) -> None:
+    def _write_annotation(
+        self, path: Path, content: str, previous: bytes | None
+    ) -> None:
         """Back up exact old bytes and replace via a flushed sibling temporary file."""
         temporary = None
         try:
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
-                                             prefix=".ground_truth_", suffix=".tmp",
-                                             delete=False) as stream:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=path.parent,
+                prefix=".ground_truth_",
+                suffix=".tmp",
+                delete=False,
+            ) as stream:
                 temporary = Path(stream.name)
                 stream.write(content)
                 stream.flush()
                 os.fsync(stream.fileno())
             if (path.read_bytes() if path.exists() else None) != previous:
-                raise ValueError(f"Ground truth wurde während des Speicherns geändert: {path}")
+                raise ValueError(
+                    f"Ground truth wurde während des Speicherns geändert: {path}"
+                )
             if previous is not None:
                 history = path.parent / "ground_truth_history"
                 history.mkdir(exist_ok=True)
@@ -218,16 +268,26 @@ class NotebookLabeler:
 
     def __init__(self, session: LabelingSession):
         import ipywidgets as widgets
+
         self.session = session
         self.header = widgets.HTML()
         self.message = widgets.HTML()
-        self.camera = widgets.Image(format="jpg", layout=widgets.Layout(
-            max_height="350px", max_width="100%", object_fit="contain"))
+        self.camera = widgets.Image(
+            format="jpg",
+            layout=widgets.Layout(
+                max_height="350px", max_width="100%", object_fit="contain"
+            ),
+        )
         self.camera_note = widgets.HTML()
         self.plots = [widgets.HTML(), widgets.HTML()]
-        self.code = widgets.Text(placeholder="1–5 eingeben, dann Enter", description="Action-Code:")
-        self.description = widgets.Textarea(placeholder="Optional: eigene Situationsbeschreibung",
-                                            description="Notiz:", layout=widgets.Layout(width="100%"))
+        self.code = widgets.Text(
+            placeholder="1–5 eingeben, dann Enter", description="Action-Code:"
+        )
+        self.description = widgets.Textarea(
+            placeholder="Optional: eigene Situationsbeschreibung",
+            description="Notiz:",
+            layout=widgets.Layout(width="100%"),
+        )
         # on_submit handles Enter explicitly; losing focus must never save a label.
         self.code.on_submit(self._save)
         save = widgets.Button(description="Speichern + weiter", button_style="success")
@@ -235,22 +295,34 @@ class NotebookLabeler:
         self.action_row = widgets.HBox(layout=widgets.Layout(flex_flow="row wrap"))
         previous = widgets.Button(description="← Zurück")
         previous.on_click(lambda _: self._navigate(-1))
-        skip = widgets.Button(description="Weiter ohne Speichern →", layout=widgets.Layout(width="auto"))
+        skip = widgets.Button(
+            description="Weiter ohne Speichern →", layout=widgets.Layout(width="auto")
+        )
         skip.on_click(lambda _: self._navigate(1))
-        resume = widgets.Button(description="Erstes offenes Sample", layout=widgets.Layout(width="auto"))
+        resume = widgets.Button(
+            description="Erstes offenes Sample", layout=widgets.Layout(width="auto")
+        )
         resume.on_click(lambda _: self._resume())
         self.controls = [self.code, self.description, save]
         visuals = widgets.GridBox(
             [widgets.VBox([self.camera_note, self.camera]), *self.plots],
-            layout=widgets.Layout(grid_template_columns="repeat(auto-fit, minmax(280px, 1fr))",
-                                  grid_gap="12px", width="100%"),
+            layout=widgets.Layout(
+                grid_template_columns="repeat(auto-fit, minmax(280px, 1fr))",
+                grid_gap="12px",
+                width="100%",
+            ),
         )
-        self.widget = widgets.VBox([
-            self.header,
-            self.action_row,
-            widgets.HBox([self.code, save]), self.message, visuals, self.description,
-            widgets.HBox([previous, skip, resume]),
-        ])
+        self.widget = widgets.VBox(
+            [
+                self.header,
+                self.action_row,
+                widgets.HBox([self.code, save]),
+                self.message,
+                visuals,
+                self.description,
+                widgets.HBox([previous, skip, resume]),
+            ]
+        )
         self._view_sample = None
         self.render()
 
@@ -258,21 +330,29 @@ class NotebookLabeler:
         """Save only on Enter or an explicit save button."""
         self._save_code(self.code.value)
 
-    def _save_code(self, code: int | str, expected_sample: LabelSample | None = None) -> None:
+    def _save_code(
+        self, code: int | str, expected_sample: LabelSample | None = None
+    ) -> None:
         """Preserve the current view and error on failure; advance after durable save."""
         if self._view_sample != self.session.current or self._view_sample is None:
-            self.message.value = "<p>Die Sampleansicht ist nicht vollständig geladen.</p>"
+            self.message.value = (
+                "<p>Die Sampleansicht ist nicht vollständig geladen.</p>"
+            )
             return
         if expected_sample is not None and expected_sample != self.session.current:
             return  # A queued double-click must not label the next, unseen sample.
         try:
             path = self.session.save(code, self.description.value)
         except (OSError, ValueError, yaml.YAMLError) as error:
-            self.message.value = f'<p style="color:#b00020">Nicht gespeichert: {escape(str(error))}</p>'
+            self.message.value = (
+                f'<p style="color:#b00020">Nicht gespeichert: {escape(str(error))}</p>'
+            )
             return
         self.render()
-        self.message.value = (f'<p style="color:#187034">Gespeichert: {escape(str(path))}</p>'
-                              + self.message.value)
+        self.message.value = (
+            f'<p style="color:#187034">Gespeichert: {escape(str(path))}</p>'
+            + self.message.value
+        )
 
     def _navigate(self, offset: int) -> None:
         """Discard unsaved form input and navigate without writing any annotation."""
@@ -303,9 +383,11 @@ class NotebookLabeler:
         except (OSError, ValueError, yaml.YAMLError) as error:
             sample = self.session.current
             path = sample.directory if sample else self.session.dataset_root
-            self.message.value = (f'<p style="color:#b00020">Ansicht nicht vollständig geladen: '
-                                  f'{escape(str(path))}: {escape(str(error))}. '
-                                  'Speichern ist gesperrt. Navigation bleibt möglich.</p>')
+            self.message.value = (
+                f'<p style="color:#b00020">Ansicht nicht vollständig geladen: '
+                f"{escape(str(path))}: {escape(str(error))}. "
+                "Speichern ist gesperrt. Navigation bleibt möglich.</p>"
+            )
             return
         if self.session.current is not None:
             self._view_sample = self.session.current
@@ -315,14 +397,21 @@ class NotebookLabeler:
     def _render_content(self) -> None:
         """Populate one view; the public render method keeps saving locked on error."""
         import ipywidgets as widgets
+
         sample = self.session.current
         buttons = []
         if sample is not None:
             for number, action in ACTION_CODES.items():
-                button = widgets.Button(description=f"{number}: {action}", disabled=True,
-                                        layout=widgets.Layout(width="auto"))
-                button.on_click(lambda _, number=number, sample=sample:
-                                self._save_code(number, sample))
+                button = widgets.Button(
+                    description=f"{number}: {action}",
+                    disabled=True,
+                    layout=widgets.Layout(width="auto"),
+                )
+                button.on_click(
+                    lambda _, number=number, sample=sample: self._save_code(
+                        number, sample
+                    )
+                )
                 buttons.append(button)
         old_buttons = self.action_row.children
         self.action_row.children = tuple(buttons)
@@ -333,16 +422,22 @@ class NotebookLabeler:
         self.description.value = ""
         self.message.value = ""
         if sample is None:
-            self.header.value = (f"<h3>Ende erreicht · {complete}/{len(self.session.samples)} gelabelt</h3>"
-                                 "<p>Offene/übersprungene Samples: „Erstes offenes Sample“ anklicken. "
-                                 "Mit „Zurück“ können vorhandene Labels korrigiert werden.</p>")
+            self.header.value = (
+                f"<h3>Ende erreicht · {complete}/{len(self.session.samples)} gelabelt</h3>"
+                "<p>Offene/übersprungene Samples: „Erstes offenes Sample“ anklicken. "
+                "Mit „Zurück“ können vorhandene Labels korrigiert werden.</p>"
+            )
             self.camera.value = b""
             self.camera_note.value = ""
             for plot in self.plots:
                 plot.value = ""
             return
-        group = [item for item in self.session.samples
-                 if item.scene_id == sample.scene_id and item.directory.parent == sample.directory.parent]
+        group = [
+            item
+            for item in self.session.samples
+            if item.scene_id == sample.scene_id
+            and item.directory.parent == sample.directory.parent
+        ]
         elapsed_s = (sample.decision_time_ns - group[0].decision_time_ns) / 1e9
         annotation = self.session.read_annotation(sample)
         expected = annotation.get("expected") if annotation else None
@@ -363,21 +458,26 @@ class NotebookLabeler:
         )
         image = sample.directory / "camera.jpg"
         self.camera.value = image.read_bytes() if image.is_file() else b""
-        self.camera_note.value = "<b>Kamerabild</b>" if image.is_file() else "<b>Kamerabild fehlt.</b>"
+        self.camera_note.value = (
+            "<b>Kamerabild</b>" if image.is_file() else "<b>Kamerabild fehlt.</b>"
+        )
         panels = []
         for name in ("scene_relevant.html", "scene_all.html"):
             path = sample.directory / name
             if path.is_file():
                 html = escape(path.read_text(encoding="utf-8"), quote=True)
-                panel = (f'<iframe title="{name}" sandbox="allow-scripts" srcdoc="{html}" '
-                         'style="width:100%;height:480px;border:1px solid #ddd"></iframe>')
+                panel = (
+                    f'<iframe title="{name}" sandbox="allow-scripts" srcdoc="{html}" '
+                    'style="width:100%;height:480px;border:1px solid #ddd"></iframe>'
+                )
             else:
                 panel = "<p>Plotdatei fehlt.</p>"
-            panels.append(f'<section><b>{name}</b>{panel}</section>')
+            panels.append(f"<section><b>{name}</b>{panel}</section>")
         for plot, panel in zip(self.plots, panels):
             plot.value = panel
 
     def show(self) -> None:
         """Display one persistent view; callbacks replace its current sample content."""
         from IPython.display import display
+
         display(self.widget)

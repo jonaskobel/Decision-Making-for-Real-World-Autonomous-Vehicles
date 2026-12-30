@@ -9,9 +9,8 @@ import unittest
 import yaml
 
 from dev.sample_labeling import ACTION_CODES, LabelingSession, NotebookLabeler
-from llm_pipeline.types import PreparedPrompt
-from llm_pipeline.validation import ground_truth_status
-
+from llm_pipeline_old.types import PreparedPrompt
+from llm_pipeline_old.validation import ground_truth_status
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ACTION_FILE = PROJECT_ROOT / "experiments/actions/readable_actions_v1.yaml"
@@ -43,8 +42,10 @@ class SampleLabelingTests(unittest.TestCase):
     def annotation(self, directory, *, status="draft", action=None):
         """Write a version-correct reference fixture and return its mapping."""
         document = {
-            "schema_version": "1.0", "sample_id": directory.name,
-            "action_set": "readable_actions_v1", "status": status,
+            "schema_version": "1.0",
+            "sample_id": directory.name,
+            "action_set": "readable_actions_v1",
+            "status": status,
             "description": "Test situation" if status == "complete" else "",
             "expected": {"action": action},
         }
@@ -63,10 +64,16 @@ class SampleLabelingTests(unittest.TestCase):
 
     def assert_valid_reference(self, document, sample_id):
         """Use the downstream validator to establish model-comparison compatibility."""
-        schema = yaml.safe_load(ACTION_FILE.read_text(encoding="utf-8"))["response_schema"]
+        schema = yaml.safe_load(ACTION_FILE.read_text(encoding="utf-8"))[
+            "response_schema"
+        ]
         prompt = PreparedPrompt(
-            sample_id=sample_id, variant_id="test", text="", image=None,
-            response_schema=schema, provenance={"action_set": "readable_actions_v1"},
+            sample_id=sample_id,
+            variant_id="test",
+            text="",
+            image=None,
+            response_schema=schema,
+            provenance={"action_set": "readable_actions_v1"},
         )
         self.assertEqual(ground_truth_status(document, prompt), ("complete", []))
 
@@ -81,7 +88,9 @@ class SampleLabelingTests(unittest.TestCase):
             [earlier_time, later_time, later_scene],
         )
         self.assertEqual([s.decision_time_ns for s in session.samples], [20, 100, 1])
-        self.assertTrue(all(isinstance(s.decision_time_ns, int) for s in session.samples))
+        self.assertTrue(
+            all(isinstance(s.decision_time_ns, int) for s in session.samples)
+        )
         self.assertEqual(len({s.directory for s in session.samples}), 3)
 
     def test_nanosecond_precision_survives_indexing(self):
@@ -130,8 +139,11 @@ class SampleLabelingTests(unittest.TestCase):
     def test_each_number_saves_the_requested_action_and_validates_downstream(self):
         """The UI number is a convenience code, never the persisted action value."""
         expected_codes = {
-            1: "WAIT", 2: "CONTINUE_ROUTE", 3: "CONSIDER_PASSING_LEFT",
-            4: "CONSIDER_PASSING_RIGHT", 5: "STOP",
+            1: "WAIT",
+            2: "CONTINUE_ROUTE",
+            3: "CONSIDER_PASSING_LEFT",
+            4: "CONSIDER_PASSING_RIGHT",
+            5: "STOP",
         }
         self.assertEqual(ACTION_CODES, expected_codes)
         directories = [self.sample(timestamp=n) for n in range(1, 6)]
@@ -213,7 +225,9 @@ class SampleLabelingTests(unittest.TestCase):
         """Returning to a completed sample permits a traceable correction."""
         directory = self.sample()
         self.annotation(directory, status="complete", action="WAIT")
-        original = (directory / "ground_truth.yaml").read_bytes() + b"# Existing comment\n"
+        original = (
+            directory / "ground_truth.yaml"
+        ).read_bytes() + b"# Existing comment\n"
         (directory / "ground_truth.yaml").write_bytes(original)
         session = self.session()
         session.move(-1)
@@ -256,7 +270,10 @@ class SampleLabelingTests(unittest.TestCase):
         """An existing unrelated reference cannot be relabeled into this contract."""
         directory = self.sample()
         original = self.annotation(directory)
-        for key, value in (("sample_id", "another_sample"), ("action_set", "compact_actions_v2")):
+        for key, value in (
+            ("sample_id", "another_sample"),
+            ("action_set", "compact_actions_v2"),
+        ):
             with self.subTest(field=key):
                 foreign = deepcopy(original)
                 foreign[key] = value
@@ -276,7 +293,9 @@ class SampleLabelingTests(unittest.TestCase):
                 with self.assertRaises((ValueError, yaml.YAMLError)):
                     session = self.session()
                     session.save(1)
-                self.assertEqual((directory / "ground_truth.yaml").read_bytes(), content)
+                self.assertEqual(
+                    (directory / "ground_truth.yaml").read_bytes(), content
+                )
 
     def test_backup_failure_keeps_annotation_and_current_position(self):
         """A filesystem failure must not lose the old label or consume a sample."""
@@ -299,7 +318,11 @@ class SampleLabelingTests(unittest.TestCase):
         snapshot.mkdir(parents=True)
         frozen_truth = snapshot / "ground_truth.yaml"
         frozen_truth.write_text("status: draft\n# Immutable snapshot\n")
-        protected = [directory / "scene.json", directory / "manifest.json", frozen_truth]
+        protected = [
+            directory / "scene.json",
+            directory / "manifest.json",
+            frozen_truth,
+        ]
         originals = {p: p.read_bytes() for p in protected}
         session = self.session()
         session.save(1)
@@ -314,7 +337,9 @@ class SampleLabelingTests(unittest.TestCase):
         old_button = ui.action_row.children[0]
         old_button.click()
         first_truth = first / "ground_truth.yaml"
-        self.assertEqual(yaml.safe_load(first_truth.read_text())["expected"]["action"], "WAIT")
+        self.assertEqual(
+            yaml.safe_load(first_truth.read_text())["expected"]["action"], "WAIT"
+        )
         original = first_truth.read_bytes()
         old_button.click()
         self.assertEqual(ui.session.current.directory, second)
@@ -328,7 +353,9 @@ class SampleLabelingTests(unittest.TestCase):
         second = self.sample(timestamp=20)
         (first / "camera.jpg").write_bytes(b"first-camera-fixture")
         for name in ("scene_relevant.html", "scene_all.html"):
-            (first / name).write_text("<html>First sample plot</html>", encoding="utf-8")
+            (first / name).write_text(
+                "<html>First sample plot</html>", encoding="utf-8"
+            )
         (second / "scene_relevant.html").write_text("<html>Second relevant plot</html>")
         (second / "scene_all.html").write_bytes(b"\xff")
         ui = NotebookLabeler(self.session())

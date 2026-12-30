@@ -14,10 +14,10 @@ if str(SOURCE_ROOT) not in sys.path:
     sys.path.insert(0, str(SOURCE_ROOT))
 
 from experiment_selection import load_scenes_from_experiment
-from llm_pipeline.config import load_config
-from llm_pipeline.pipeline import LLMPipeline
+from llm_pipeline_old.config import load_config
+from llm_pipeline_old.pipeline import LLMPipeline
 from datetime import datetime, timezone
-from llm_pipeline.sample_loader import discover_samples
+from llm_pipeline_old.sample_loader import discover_samples
 
 
 EXPERIMENT = PROJECT_ROOT / "experiments" / "selection" / "exp001.yaml"
@@ -78,8 +78,8 @@ def run_one_scene(
     ) -> Path:
 
     from contextlib import closing
-    from scene_pipeline import PipelineConfig, SampleWriter, ScenePipeline, TimeFrame
-    from scene_pipeline.config import AnalysisConfig, StoppedVehicleConfig, QueueConfig
+    from scenes import PipelineConfig, SampleWriter, ScenePipeline, TimeFrame
+    from scenes.config import AnalysisConfig, StoppedVehicleConfig, QueueConfig
 
      # define sample output folder:
     if OUTPUT_DIR is None:

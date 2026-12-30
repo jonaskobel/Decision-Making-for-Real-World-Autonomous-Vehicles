@@ -6,7 +6,7 @@ import logging
 from tempfile import TemporaryDirectory
 import unittest
 
-from app_logging.logger import ActionCodeFormatter, Logger
+from logging.logger import ActionCodeFormatter, Logger
 
 
 class LoggerTests(unittest.TestCase):
@@ -14,7 +14,12 @@ class LoggerTests(unittest.TestCase):
 
     def test_action_colours_and_plain_file(self):
         """Only terminal codes get coloured; absent references keep plain text."""
-        for expected, colour in (("WAIT", "\033[32m"), ("STOP", "\033[31m"), (None, ""), ("", "")):
+        for expected, colour in (
+            ("WAIT", "\033[32m"),
+            ("STOP", "\033[31m"),
+            (None, ""),
+            ("", ""),
+        ):
             with self.subTest(expected=expected), TemporaryDirectory() as directory:
                 terminal = StringIO()
                 with redirect_stderr(terminal):
@@ -34,7 +39,9 @@ class LoggerTests(unittest.TestCase):
                             handler.close()
                             logger.logger.removeHandler(handler)
                 code = f"{colour}WAIT\033[0m" if colour else "WAIT"
-                self.assertIn(f"model=test action={code} status=ok", terminal.getvalue())
+                self.assertIn(
+                    f"model=test action={code} status=ok", terminal.getvalue()
+                )
                 self.assertIn("ordinary message", terminal.getvalue())
                 self.assertIn("ordinary warning", terminal.getvalue())
                 self.assertIn("ordinary error", terminal.getvalue())
@@ -45,12 +52,14 @@ class LoggerTests(unittest.TestCase):
 
     def test_standard_logging_arguments_and_record_isolation(self):
         """Repeated-run records retain interpolation and stay plain for file handlers."""
-        record = logging.makeLogRecord({
-            "msg": "sample=WAIT previous_action=WAIT action=%s duration=%.3f s",
-            "args": ("WAIT", 0.125),
-            "predicted_action_code": "WAIT",
-            "ground_truth_action_code": "WAIT",
-        })
+        record = logging.makeLogRecord(
+            {
+                "msg": "sample=WAIT previous_action=WAIT action=%s duration=%.3f s",
+                "args": ("WAIT", 0.125),
+                "predicted_action_code": "WAIT",
+                "ground_truth_action_code": "WAIT",
+            }
+        )
         self.assertEqual(
             ActionCodeFormatter("%(message)s").format(record),
             "sample=WAIT previous_action=WAIT action=\033[32mWAIT\033[0m duration=0.125 s",
@@ -63,4 +72,6 @@ class LoggerTests(unittest.TestCase):
     def test_legacy_record_is_unchanged(self):
         """Existing logging calls need no metadata and preserve their exact format."""
         record = logging.makeLogRecord({"msg": "action=%s", "args": ("WAIT",)})
-        self.assertEqual(ActionCodeFormatter("%(message)s").format(record), "action=WAIT")
+        self.assertEqual(
+            ActionCodeFormatter("%(message)s").format(record), "action=WAIT"
+        )

@@ -23,17 +23,22 @@ SOURCE_ROOT = PROJECT_ROOT / "src"
 if str(SOURCE_ROOT) not in sys.path:
     sys.path.insert(0, str(SOURCE_ROOT))
 
-from app_logging.logger import ActionCodeFormatter
-from llm_pipeline.config import ExperimentConfig, ModelConfig, identifier, load_config
-from llm_pipeline.inference.registry import default_models
-from llm_pipeline.inference.runner import generate_one
-from llm_pipeline.pipeline import new_run_id
-from llm_pipeline.prompting.builder import PromptBuilder
-from llm_pipeline.review import ReviewExporter
-from llm_pipeline.sample_loader import SampleLoader, discover_samples
-from llm_pipeline.types import LoadedSample, ModelSession, PreparedPrompt
-from llm_pipeline.validation import compare_output, load_ground_truth
-from llm_pipeline.writer import ExperimentWriter, write_json
+from logging.logger import ActionCodeFormatter
+from llm_pipeline_old.config import (
+    ExperimentConfig,
+    ModelConfig,
+    identifier,
+    load_config,
+)
+from llm_pipeline_old.inference.registry import default_models
+from llm_pipeline_old.inference.runner import generate_one
+from llm_pipeline_old.pipeline import new_run_id
+from llm_pipeline_old.prompting.builder import PromptBuilder
+from llm_pipeline_old.review import ReviewExporter
+from llm_pipeline_old.sample_loader import SampleLoader, discover_samples
+from llm_pipeline_old.types import LoadedSample, ModelSession, PreparedPrompt
+from llm_pipeline_old.validation import compare_output, load_ground_truth
+from llm_pipeline_old.writer import ExperimentWriter, write_json
 
 LOGGER = logging.getLogger("repeated_scene_runs")
 
@@ -296,7 +301,8 @@ def run_samples(
                                         (
                                             row["expected"]
                                             for row in comparison["comparison"]
-                                            if row["field"] in ("action", "recommendation")
+                                            if row["field"]
+                                            in ("action", "recommendation")
                                         ),
                                         None,
                                     ),
@@ -360,7 +366,7 @@ def main(argv: list[str] | None = None) -> tuple[Path, ...]:
         n_runs=args.n_runs,
         run_id=args.run_id,
     )
-    
+
     for root in outputs:
         print(root)
     return outputs

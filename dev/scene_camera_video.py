@@ -18,11 +18,10 @@ import tempfile
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from scene_pipeline.extraction.helpers import stamp
-from scene_pipeline.io.bag_reader import BagReader
-from scene_pipeline.io.scene_loader import load_scene
-from scene_pipeline.types import SceneSource, TimeFrame
-
+from scenes.extraction.helpers import stamp
+from scenes.io.bag_reader import BagReader
+from scenes.io.scene_loader import load_scene
+from scenes.types import SceneSource, TimeFrame
 
 BLUE = (40, 130, 255)
 RED = (255, 70, 70)
@@ -57,9 +56,15 @@ class OverlayEvent:
     def __post_init__(self) -> None:
         """Reject ambiguous time and empty action/track contracts."""
         _nanoseconds(self.timestamp_ns, "timestamp_ns")
-        if self.timestamp_ns is None or not isinstance(self.track, str) or not self.track:
+        if (
+            self.timestamp_ns is None
+            or not isinstance(self.track, str)
+            or not self.track
+        ):
             raise ValueError("Events need an integer timestamp and nonempty track")
-        if self.action is not None and (not isinstance(self.action, str) or not self.action.strip()):
+        if self.action is not None and (
+            not isinstance(self.action, str) or not self.action.strip()
+        ):
             raise ValueError("Event action must be a nonempty string or None")
         if not isinstance(self.status, str) or not self.status:
             raise ValueError("Event status must be a nonempty string")
@@ -89,13 +94,21 @@ class OverlayTimeline:
         order. trigger_ns is the stored trigger activation, not inference time.
     """
 
-    def __init__(self, events: Iterable[OverlayEvent], model_labels: Mapping[str, str],
-                 trigger_ns: int | None = None):
+    def __init__(
+        self,
+        events: Iterable[OverlayEvent],
+        model_labels: Mapping[str, str],
+        trigger_ns: int | None = None,
+    ):
         """Index each track once; reject conflicting simultaneous updates."""
         self.trigger_ns = _nanoseconds(trigger_ns, "trigger_ns")
         self.model_labels = dict(model_labels)
-        if GROUND_TRUTH in self.model_labels or any(not key or not label for key, label in self.model_labels.items()):
-            raise ValueError("Model labels need nonempty names and cannot use ground_truth")
+        if GROUND_TRUTH in self.model_labels or any(
+            not key or not label for key, label in self.model_labels.items()
+        ):
+            raise ValueError(
+                "Model labels need nonempty names and cannot use ground_truth"
+            )
         grouped = {track: [] for track in [GROUND_TRUTH, *self.model_labels]}
         for event in events:
             if event.track not in grouped:
@@ -128,8 +141,14 @@ class OverlayTimeline:
         if _nanoseconds(timestamp_ns, "timestamp_ns") is None:
             raise ValueError("timestamp_ns cannot be None")
         truth = self._latest(GROUND_TRUTH, timestamp_ns)
-        truth_action = truth.action if truth is not None and truth.status in {"valid", "format_wrapped"} else None
-        predictions = {track: self._latest(track, timestamp_ns) for track in self.model_labels}
+        truth_action = (
+            truth.action
+            if truth is not None and truth.status in {"valid", "format_wrapped"}
+            else None
+        )
+        predictions = {
+            track: self._latest(track, timestamp_ns) for track in self.model_labels
+        }
         lines = []
         if self.trigger_ns is None:
             lines.append(OverlayLine("Trigger time unknown", UNKNOWN))
@@ -138,20 +157,46 @@ class OverlayTimeline:
         else:
             lines.append(OverlayLine("Trigger Activated", BLUE))
         if not any(predictions.values()):
-            lines.append(OverlayLine("Load Models", WHITE if self.trigger_ns is not None and timestamp_ns >= self.trigger_ns else UNKNOWN))
+            lines.append(
+                OverlayLine(
+                    "Load Models",
+                    (
+                        WHITE
+                        if self.trigger_ns is not None
+                        and timestamp_ns >= self.trigger_ns
+                        else UNKNOWN
+                    ),
+                )
+            )
         for track, label in self.model_labels.items():
             event = predictions[track]
             if event is None:
                 lines.append(OverlayLine(f"{label}: NO ANSWER YET", UNKNOWN))
                 continue
-            action = event.action if event.status in {"valid", "format_wrapped"} else None
+            action = (
+                event.action if event.status in {"valid", "format_wrapped"} else None
+            )
             if action is None:
-                lines.append(OverlayLine(f"{label}: INVALID OUTPUT", RED if truth_action is not None else UNKNOWN))
+                lines.append(
+                    OverlayLine(
+                        f"{label}: INVALID OUTPUT",
+                        RED if truth_action is not None else UNKNOWN,
+                    )
+                )
                 continue
-            color = UNKNOWN if truth_action is None else (BLUE if action == truth_action else RED)
+            color = (
+                UNKNOWN
+                if truth_action is None
+                else (BLUE if action == truth_action else RED)
+            )
             suffix = " *" if event.status == "format_wrapped" else ""
             lines.append(OverlayLine(f"{label}: {action}{suffix}", color))
-        lines.append(OverlayLine(f"Ground truth: {truth_action or 'UNKNOWN'}", BLUE if truth_action else UNKNOWN))
+        lines.append(
+            OverlayLine(
+                f"Ground truth: {truth_action or 'UNKNOWN'}",
+                BLUE if truth_action else UNKNOWN,
+            )
+        )
         return tuple(lines)
 
 
@@ -191,8 +236,10 @@ def draw_overlay(image: Image.Image, lines: Iterable[OverlayLine]) -> Image.Imag
         boxes = [drawer.textbbox((0, 0), line.text, font=font) for line in values]
         text_width = max(box[2] - box[0] for box in boxes)
         line_height = max(box[3] - min(box[1], 0) for box in boxes) + max(2, size // 5)
-        if (text_width + 2 * padding <= width - 2 * margin
-                and len(values) * line_height + 2 * padding <= height - 2 * margin) or size <= 1:
+        if (
+            text_width + 2 * padding <= width - 2 * margin
+            and len(values) * line_height + 2 * padding <= height - 2 * margin
+        ) or size <= 1:
             break
         size -= 1
     panel_width = min(width - 2 * margin, text_width + 2 * padding)
@@ -200,17 +247,27 @@ def draw_overlay(image: Image.Image, lines: Iterable[OverlayLine]) -> Image.Imag
     left, top = max(0, width - margin - panel_width), margin
     layer = Image.new("RGBA", output.size)
     layer_drawer = ImageDraw.Draw(layer)
-    layer_drawer.rounded_rectangle((left, top, width - margin, top + panel_height),
-                                  radius=max(1, padding), fill=(0, 0, 0, 205))
+    layer_drawer.rounded_rectangle(
+        (left, top, width - margin, top + panel_height),
+        radius=max(1, padding),
+        fill=(0, 0, 0, 205),
+    )
     for index, line in enumerate(values):
-        layer_drawer.text((left + padding, top + padding + index * line_height),
-                          line.text, font=font, fill=(*line.color, 255))
+        layer_drawer.text(
+            (left + padding, top + padding + index * line_height),
+            line.text,
+            font=font,
+            fill=(*line.color, 255),
+        )
     return Image.alpha_composite(output.convert("RGBA"), layer).convert("RGB")
 
 
-def iter_front_camera_frames(source: SceneSource, topic: str,
-                             start_ns: int | None = None,
-                             end_ns: int | None = None) -> Iterator[CameraVideoFrame]:
+def iter_front_camera_frames(
+    source: SceneSource,
+    topic: str,
+    start_ns: int | None = None,
+    end_ns: int | None = None,
+) -> Iterator[CameraVideoFrame]:
     """Decode EVERY selected compressed camera envelope in receipt order.
 
     Lower bound is inclusive and explicitly filtered, because BagReader supplies
@@ -222,8 +279,13 @@ def iter_front_camera_frames(source: SceneSource, topic: str,
     topic_types = reader.topics()
     if topic not in topic_types:
         raise ValueError(f"Front-camera topic absent from scene {source.name}: {topic}")
-    if topic_types[topic] not in {"sensor_msgs/msg/CompressedImage", "sensor_msgs/CompressedImage"}:
-        raise ValueError(f"Expected CompressedImage, got {topic_types[topic]} for {topic}")
+    if topic_types[topic] not in {
+        "sensor_msgs/msg/CompressedImage",
+        "sensor_msgs/CompressedImage",
+    }:
+        raise ValueError(
+            f"Expected CompressedImage, got {topic_types[topic]} for {topic}"
+        )
     messages = reader.iter_messages((topic,), timeframe)
     try:
         for message in messages:
@@ -234,15 +296,18 @@ def iter_front_camera_frames(source: SceneSource, topic: str,
             payload = bytes(message.data.data)
             with Image.open(BytesIO(payload)) as image:
                 rgb = image.convert("RGB")
-            yield CameraVideoFrame(message.received_ns, stamp(message.data.header.stamp), rgb)
+            yield CameraVideoFrame(
+                message.received_ns, stamp(message.data.header.stamp), rgb
+            )
     finally:
         close = getattr(messages, "close", None)
         if close is not None:
             close()
 
 
-def _video_image(image: Image.Image, size: tuple[int, int] | None,
-                 max_width: int | None) -> Image.Image:
+def _video_image(
+    image: Image.Image, size: tuple[int, int] | None, max_width: int | None
+) -> Image.Image:
     """Resize only when explicitly requested; pad to stable even encoder dimensions."""
     if size is None:
         width, height = image.size
@@ -256,10 +321,18 @@ def _video_image(image: Image.Image, size: tuple[int, int] | None,
 
 
 def write_annotated_video(
-    scene_alias: str, scenes_file: Path, events: Iterable[OverlayEvent],
-    model_labels: Mapping[str, str], output_path: Path, *, camera_topic: str,
-    trigger_ns: int | None = None, start_ns: int | None = None,
-    end_ns: int | None = None, codec: str = "h264", max_width: int | None = None,
+    scene_alias: str,
+    scenes_file: Path,
+    events: Iterable[OverlayEvent],
+    model_labels: Mapping[str, str],
+    output_path: Path,
+    *,
+    camera_topic: str,
+    trigger_ns: int | None = None,
+    start_ns: int | None = None,
+    end_ns: int | None = None,
+    codec: str = "h264",
+    max_width: int | None = None,
 ) -> dict:
     """Stream all selected MCAP camera frames to a new MP4 comparison video.
 
@@ -300,9 +373,13 @@ def write_annotated_video(
     try:
         first = next(frames, None)
         if first is None:
-            raise ValueError(f"No front-camera frames in selected interval for {scene_alias}")
+            raise ValueError(
+                f"No front-camera frames in selected interval for {scene_alias}"
+            )
         output.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=output.parent, prefix=f".{output.stem}_", suffix=".mp4", delete=False) as handle:
+        with tempfile.NamedTemporaryFile(
+            dir=output.parent, prefix=f".{output.stem}_", suffix=".mp4", delete=False
+        ) as handle:
             temporary = Path(handle.name)
         with av.open(str(temporary), mode="w", format="mp4") as container:
             stream = container.add_stream(codec, rate=30)
@@ -337,14 +414,26 @@ def write_annotated_video(
                 container.mux(packet)
         # Publish atomically and exclusively, including concurrent existing targets.
         os.link(temporary, output)
-        return {"output_path": str(output), "scene_alias": scene_alias,
-                "n_frames": count, "first_received_ns": first_ns, "last_received_ns": last_ns,
-                "first_source_ns": first_source_ns, "last_source_ns": last_source_ns,
-                "duration_s": (last_ns - first_ns) / 1e9, "source_span_s": (last_ns - first_ns) / 1e9,
-                "width": dimensions[0], "height": dimensions[1], "codec": encoder.name,
-                "time_base": str(VIDEO_TIME_BASE), "pts_adjustments": adjustments,
-                "timing_mode": "sample_time_comparison", "clock": "received_ns",
-                "start_ns": start_ns, "end_ns": end_ns}
+        return {
+            "output_path": str(output),
+            "scene_alias": scene_alias,
+            "n_frames": count,
+            "first_received_ns": first_ns,
+            "last_received_ns": last_ns,
+            "first_source_ns": first_source_ns,
+            "last_source_ns": last_source_ns,
+            "duration_s": (last_ns - first_ns) / 1e9,
+            "source_span_s": (last_ns - first_ns) / 1e9,
+            "width": dimensions[0],
+            "height": dimensions[1],
+            "codec": encoder.name,
+            "time_base": str(VIDEO_TIME_BASE),
+            "pts_adjustments": adjustments,
+            "timing_mode": "sample_time_comparison",
+            "clock": "received_ns",
+            "start_ns": start_ns,
+            "end_ns": end_ns,
+        }
     finally:
         close = getattr(frames, "close", None)
         if close is not None:
